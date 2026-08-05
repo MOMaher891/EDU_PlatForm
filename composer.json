@@ -12,6 +12,7 @@
         "laravel/tinker": "^2.10.1",
         "laravel/ui": "^4.6",
         "spatie/laravel-sitemap": "^8.0",
+        "stancl/tenancy": "^3.10",
         "stripe/stripe-php": "^16.6"
     },
     "require-dev": {

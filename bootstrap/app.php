@@ -32,6 +32,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'instructor' => InstructorMiddleware::class,
             'student' => StudentMiddleware::class,
             'section.access' => SectionAccessMiddleware::class,
+            'tenant' => \App\Http\Middleware\TenantMiddleware::class,
+            'central' => \App\Http\Middleware\CentralDomainMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
