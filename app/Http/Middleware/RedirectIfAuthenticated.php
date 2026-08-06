@@ -25,10 +25,24 @@ class RedirectIfAuthenticated
             if (Auth::guard($guard)->check()) {
                 $user = Auth::user();
                 
-                // Redirect based on user role
+                $host = $request->getHost();
+                $centralDomains = config('tenancy.central_domains', []);
+                $isCentral = in_array($host, $centralDomains);
+
+                if ($isCentral) {
+                    if ($user->isAdmin()) {
+                        return redirect()->route('central.admin.dashboard');
+                    }
+                    Auth::logout();
+                    return redirect()->route('central.login')->with('error', 'Unauthorized access to central dashboard.');
+                }
+
+                // Redirect based on user role in tenant domain
+                if ($user->isAdmin()) {
+                    return redirect()->route('admin.dashboard');
+                }
+
                 switch ($user->role) {
-                    case 'admin':
-                        return redirect()->route('admin.dashboard');
                     case 'instructor':
                         return redirect()->route('instructor.dashboard');
                     case 'student':

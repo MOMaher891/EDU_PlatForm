@@ -21,7 +21,7 @@ class AdminMiddleware
             return redirect()->route('login');
         }
 
-        if (Auth::user()->role !== 'admin') {
+        if (!Auth::user()->isAdmin()) {
             abort(403, 'غير مصرح لك بالوصول إلى هذه الصفحة');
         }
 

@@ -149,10 +149,8 @@ class StudentController extends Controller
         try {
             $user = Auth::user();
 
-            // Get all categories for filtering (cached for TTFB optimization)
-            $categories = Cache::remember('public_all_categories', 86400, function () {
-                return Category::all();
-            });
+            // Get all categories for filtering
+            $categories = Category::all();
 
             // Build query for courses
             $query = Course::where('is_published', true)

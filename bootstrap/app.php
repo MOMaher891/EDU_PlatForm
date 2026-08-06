@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'section.access' => SectionAccessMiddleware::class,
             'tenant' => \App\Http\Middleware\TenantMiddleware::class,
             'central' => \App\Http\Middleware\CentralDomainMiddleware::class,
+            'super_admin' => \App\Http\Middleware\SuperAdminMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -43,16 +43,18 @@
                         </div>
                     </div>
                     <div class="hero-actions d-flex flex-column flex-md-row gap-3">
-                        <a href="{{ route('student.courses.index') }}" class="btn btn-primary btn-lg px-4 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
+                        <a href="{{ in_array(request()->getHost(), config('tenancy.central_domains', [])) ? route('central.login') : route('student.courses.index') }}" class="btn btn-primary btn-lg px-4 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
                             <i class="fas fa-rocket me-2"></i>
                             <span>ابدأ التعلم الآن</span>
                         </a>
-                        @guest
-                            <a href="{{ route('register') }}" class="btn btn-outline-primary btn-lg px-4 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
-                                <i class="fas fa-user-plus me-2"></i>
-                                <span>إنشاء حساب مجاني</span>
-                            </a>
-                        @endguest
+                        @if(!in_array(request()->getHost(), config('tenancy.central_domains', [])))
+                            @guest
+                                <a href="{{ route('register') }}" class="btn btn-outline-primary btn-lg px-4 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    <span>إنشاء حساب مجاني</span>
+                                </a>
+                            @endguest
+                        @endif
                         <button class="btn btn-link btn-lg text-decoration-none w-100 w-md-auto d-inline-flex align-items-center justify-content-center" 
                                 data-bs-toggle="modal" data-bs-target="#videoModal" aria-label="شاهد الفيديو التعريفي للمنصة">
                             <i class="fas fa-play-circle me-2"></i>
@@ -357,10 +359,17 @@
         </div>
 
         <div class="text-center mt-5" data-aos="fade-up">
-            <a href="{{ route('student.courses.index') }}" class="btn btn-outline-primary btn-lg px-5">
-                عرض جميع الكورسات
-                <i class="fas fa-arrow-left ms-2" aria-hidden="true"></i>
-            </a>
+            @if(in_array(request()->getHost(), config('tenancy.central_domains', [])))
+                <a href="{{ route('central.login') }}" class="btn btn-outline-primary btn-lg px-5">
+                    تسجيل الدخول للمنصة
+                    <i class="fas fa-arrow-left ms-2" aria-hidden="true"></i>
+                </a>
+            @else
+                <a href="{{ route('student.courses.index') }}" class="btn btn-outline-primary btn-lg px-5">
+                    عرض جميع الكورسات
+                    <i class="fas fa-arrow-left ms-2" aria-hidden="true"></i>
+                </a>
+            @endif
         </div>
     </div>
 </section>
@@ -430,16 +439,18 @@
                         ابدأ اليوم واحصل على خصم 50% على أول كورس لك!
                     </p>
                     <div class="cta-actions d-flex flex-column flex-md-row justify-content-center gap-3">
-                        <a href="{{ route('student.courses.index') }}" class="btn btn-primary btn-lg px-5 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
+                        <a href="{{ in_array(request()->getHost(), config('tenancy.central_domains', [])) ? route('central.login') : route('student.courses.index') }}" class="btn btn-primary btn-lg px-5 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
                             <i class="fas fa-rocket me-2" aria-hidden="true"></i>
                             <span>ابدأ التعلم الآن</span>
                         </a>
-                        @guest
-                            <a href="{{ route('register') }}" class="btn btn-outline-primary btn-lg px-5 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
-                                <i class="fas fa-user-plus me-2" aria-hidden="true"></i>
-                                <span>إنشاء حساب مجاني</span>
-                            </a>
-                        @endguest
+                        @if(!in_array(request()->getHost(), config('tenancy.central_domains', [])))
+                            @guest
+                                <a href="{{ route('register') }}" class="btn btn-outline-primary btn-lg px-5 py-3 w-100 w-md-auto d-inline-flex align-items-center justify-content-center">
+                                    <i class="fas fa-user-plus me-2" aria-hidden="true"></i>
+                                    <span>إنشاء حساب مجاني</span>
+                                </a>
+                            @endguest
+                        @endif
                     </div>
                     <div class="cta-features mt-4">
                         <div class="row g-3 justify-content-center">

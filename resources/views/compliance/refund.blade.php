@@ -10,7 +10,7 @@
                 <!-- Navigation Breadcrumb -->
                 <nav aria-label="breadcrumb" class="mb-4">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-decoration-none">الرئيسية</a></li>
                         <li class="breadcrumb-item active" aria-current="page">سياسة الاسترجاع</li>
                     </ol>
                 </nav>

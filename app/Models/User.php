@@ -42,20 +42,30 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    public function roleRelation()
+    {
+        return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    public function isSuperAdmin()
+    {
+        return optional($this->roleRelation)->slug === 'super_admin' || ($this->attributes['role'] ?? null) === 'super_admin';
+    }
+
     // Role checking methods
     public function isAdmin()
     {
-        return optional($this->role)->slug === 'admin' || $this->attributes['role'] === 'admin';
+        return optional($this->roleRelation)->slug === 'admin' || ($this->attributes['role'] ?? null) === 'admin';
     }
 
     public function isInstructor()
     {
-        return optional($this->role)->slug === 'instructor' || $this->attributes['role'] === 'instructor';
+        return optional($this->roleRelation)->slug === 'instructor' || ($this->attributes['role'] ?? null) === 'instructor';
     }
 
     public function isStudent()
     {
-        return optional($this->role)->slug === 'student' || $this->attributes['role'] === 'student';
+        return optional($this->roleRelation)->slug === 'student' || ($this->attributes['role'] ?? null) === 'student';
     }
 
     // Relationships

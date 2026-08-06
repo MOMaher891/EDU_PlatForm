@@ -40,7 +40,7 @@
 
                 <!-- Navigation Quick Buttons -->
                 <div class="d-flex justify-content-center gap-3 flex-wrap mb-5">
-                    <a href="{{ route('home') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                    <a href="{{ url('/') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
                         <i class="fas fa-home me-2"></i> العودة للصفحة الرئيسية
                     </a>
                     <a href="{{ route('student.courses.index') }}" class="btn btn-outline-primary btn-lg rounded-pill px-4 shadow-sm">

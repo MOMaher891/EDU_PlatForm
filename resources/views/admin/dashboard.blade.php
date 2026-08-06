@@ -144,6 +144,14 @@
                             إجراءات سريعة
                         </h5>
                         <div class="row g-3">
+                            @if(config('tenancy.central_domains') && in_array(request()->getHost(), config('tenancy.central_domains')))
+                            <div class="col-lg-2 col-md-4 col-6">
+                                <a href="{{ route('central.admin.tenants.index') }}" class="quick-action-btn btn btn-outline-danger w-100 py-3">
+                                    <i class="fas fa-school fa-2x mb-2"></i>
+                                    <div class="fw-semibold">إدارة الأكاديميات (Tenants)</div>
+                                </a>
+                            </div>
+                            @endif
                             <div class="col-lg-2 col-md-4 col-6">
                                 <a href="{{ route('admin.users.index') }}" class="quick-action-btn btn btn-outline-primary w-100 py-3">
                                     <i class="fas fa-users fa-2x mb-2"></i>
@@ -162,12 +170,12 @@
                                     <div class="fw-semibold">التصنيفات</div>
                                 </a>
                             </div>
-                            <div class="col-lg-2 col-md-4 col-6">
+                            <!-- <div class="col-lg-2 col-md-4 col-6">
                                 <a href="{{ route('admin.lesson-payments.index') }}" class="quick-action-btn btn btn-outline-info w-100 py-3">
                                     <i class="fas fa-credit-card fa-2x mb-2"></i>
                                     <div class="fw-semibold">المدفوعات</div>
                                 </a>
-                            </div>
+                            </div> -->
                             <div class="col-lg-2 col-md-4 col-6">
                                 <a href="{{ route('admin.reports.index') }}" class="quick-action-btn btn btn-outline-secondary w-100 py-3">
                                     <i class="fas fa-chart-bar fa-2x mb-2"></i>

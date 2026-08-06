@@ -103,6 +103,11 @@ class TenancyServiceProvider extends ServiceProvider
         $this->mapRoutes();
 
         $this->makeTenancyMiddlewareHighestPriority();
+
+        // Use the custom database_name column from the tenant model if available
+        \Stancl\Tenancy\DatabaseConfig::generateDatabaseNamesUsing(function ($tenant) {
+            return $tenant->database_name ?? 'tenant_' . $tenant->id;
+        });
     }
 
     protected function bootEvents()
@@ -121,9 +126,14 @@ class TenancyServiceProvider extends ServiceProvider
     protected function mapRoutes()
     {
         $this->app->booted(function () {
-            if (file_exists(base_path('routes/tenant.php'))) {
-                Route::namespace(static::$controllerNamespace)
-                    ->group(base_path('routes/tenant.php'));
+            $host = request()->getHost();
+            $centralDomains = config('tenancy.central_domains', []);
+
+            if (app()->runningInConsole() || !in_array($host, $centralDomains)) {
+                if (file_exists(base_path('routes/tenant.php'))) {
+                    Route::namespace(static::$controllerNamespace)
+                        ->group(base_path('routes/tenant.php'));
+                }
             }
         });
     }

@@ -23,7 +23,7 @@ class TenantMiddleware
 
         // Check if the current host is a central domain
         if (in_array($host, $centralDomains)) {
-            return $next($request);
+            abort(Response::HTTP_NOT_FOUND, 'Page not found.');
         }
 
         // Extract subdomain (e.g., "client.example.com" -> "client")

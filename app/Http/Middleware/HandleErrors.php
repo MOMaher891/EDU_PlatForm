@@ -22,6 +22,15 @@ class HandleErrors
         try {
             return $next($request);
         } catch (Throwable $e) {
+            // Exclude native Laravel flow exceptions from interception
+            if ($e instanceof \Illuminate\Auth\AuthenticationException ||
+                $e instanceof \Illuminate\Validation\ValidationException ||
+                $e instanceof \Illuminate\Auth\Access\AuthorizationException ||
+                $e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException ||
+                $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                throw $e;
+            }
+
             // Log the error
             Log::error('Unhandled error in middleware: ' , [
                 'url' => $request->fullUrl(),

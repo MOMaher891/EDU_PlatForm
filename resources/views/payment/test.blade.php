@@ -154,7 +154,7 @@
                                 <i class="fas fa-shopping-cart me-2"></i>
                                 Test Checkout (Course ID: 1)
                             </a>
-                            <a href="{{ route('home') }}" class="btn btn-secondary">
+                            <a href="{{ url('/') }}" class="btn btn-secondary">
                                 <i class="fas fa-home me-2"></i>
                                 Back to Home
                             </a>

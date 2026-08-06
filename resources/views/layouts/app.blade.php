@@ -373,10 +373,13 @@
     @stack('styles')
 </head>
 <body>
+    @if(session()->has('impersonator_id'))
+        @include('partials.impersonation-banner')
+    @endif
     <!-- Modern Navigation -->
     <nav class="navbar navbar-expand-lg fixed-top" aria-label="شريط التنقل الرئيسي">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}" aria-label="الانتقال إلى الرئيسية">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url('/') }}" aria-label="الانتقال إلى الرئيسية">
                 @if(!empty($appSettings->platform_logo))
                     <img src="{{ $appSettings->platform_logo_url }}" alt="Logo" class="me-2" style="height: 35px; max-width: 120px; object-fit: contain;">
                 @else
@@ -395,7 +398,7 @@
 
                 <!-- Profile Dropdown or Login Link for Mobile -->
                 @guest
-                    <a class="nav-link p-0 d-flex align-items-center justify-content-center text-muted" href="{{ route('login') }}" style="width: 36px; height: 36px; border-radius: 50%;" title="تسجيل الدخول" aria-label="تسجيل الدخول">
+                    <a class="nav-link p-0 d-flex align-items-center justify-content-center text-muted" href="{{ in_array(request()->getHost(), config('tenancy.central_domains', [])) ? route('central.login') : route('login') }}" style="width: 36px; height: 36px; border-radius: 50%;" title="تسجيل الدخول" aria-label="تسجيل الدخول">
                         <i class="far fa-user-circle fs-4" aria-hidden="true"></i>
                     </a>
                 @else
@@ -412,6 +415,9 @@
                             <li><hr class="dropdown-divider my-1"></li>
                             @if(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.profile') }}"><i class="fas fa-user me-2 text-primary"></i>الملف الشخصي</a></li>
+                                @if(in_array(request()->getHost(), config('tenancy.central_domains', [])))
+                                    <li><a class="dropdown-item py-2 text-start" href="{{ route('central.admin.tenants.index') }}"><i class="fas fa-school me-2 text-danger"></i>إدارة الأكاديميات (Tenants)</a></li>
+                                @endif
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.settings.index') }}"><i class="fas fa-cog me-2 text-secondary"></i>إعدادات النظام</a></li>
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.payment-gateways.index') }}"><i class="fas fa-wallet me-2 text-warning"></i>بوابات الدفع الإلكتروني</a></li>
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.transactions.index') }}"><i class="fas fa-file-invoice-dollar me-2 text-info"></i>سجل المعاملات والمدفوعات</a></li>
@@ -422,7 +428,7 @@
                             @if(auth()->user()->isStudent())
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('student.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-success"></i>لوحة التحكم</a></li>
                             @elseif(auth()->user()->isAdmin())
-                                <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.dashboard') }}"><i class="fas fa-cog me-2 text-info"></i>إدارة النظام</a></li>
+                                <li><a class="dropdown-item py-2 text-start" href="{{ in_array(request()->getHost(), config('tenancy.central_domains', [])) ? route('central.admin.dashboard') : route('admin.dashboard') }}"><i class="fas fa-cog me-2 text-info"></i>إدارة النظام</a></li>
                             @endif
                             
                             <li><hr class="dropdown-divider my-1"></li>
@@ -448,6 +454,7 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
+                    @if(!in_array(request()->getHost(), config('tenancy.central_domains', [])))
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('student.courses.index') ? 'active' : '' }}" href="{{ route('student.courses.index') }}">
                             <i class="fas fa-book me-1"></i>
@@ -477,7 +484,16 @@
                             <li><a class="dropdown-item text-start" href="{{ route('compliance.refund') }}">سياسة الاسترجاع</a></li>
                         </ul>
                     </li>
+                    @endif
                     @auth
+                        @if(auth()->user()->isAdmin() && in_array(request()->getHost(), config('tenancy.central_domains', [])))
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('central.admin.tenants.index') }}">
+                                    <i class="fas fa-school me-1"></i>
+                                    إدارة الأكاديميات (Tenants)
+                                </a>
+                            </li>
+                        @endif
                         @if(auth()->user()->isStudent())
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ route('student.dashboard') }}">
@@ -487,7 +503,7 @@
                             </li>
                         @elseif(auth()->user()->isAdmin())
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('admin.dashboard') }}">
+                                <a class="nav-link" href="{{ in_array(request()->getHost(), config('tenancy.central_domains', [])) ? route('central.admin.dashboard') : route('admin.dashboard') }}">
                                     <i class="fas fa-cog me-1"></i>
                                     إدارة النظام
                                 </a>
@@ -506,17 +522,19 @@
                     </li>
                     @guest
                         <li class="nav-item me-2">
-                            <a class="btn btn-outline-primary" href="{{ route('login') }}">
+                            <a class="btn btn-outline-primary" href="{{ in_array(request()->getHost(), config('tenancy.central_domains', [])) ? route('central.login') : route('login') }}">
                                 <i class="fas fa-sign-in-alt me-1"></i>
                                 تسجيل الدخول
                             </a>
                         </li>
+                        @if(!in_array(request()->getHost(), config('tenancy.central_domains', [])))
                         <li class="nav-item">
                             <a class="btn btn-primary" href="{{ route('register') }}">
                                 <i class="fas fa-user-plus me-1"></i>
                                 إنشاء حساب
                             </a>
                         </li>
+                        @endif
                     @else
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-label="قائمة حسابي الشخصي">
@@ -529,6 +547,9 @@
                             <ul class="dropdown-menu dropdown-menu-end">
                                 @if(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item" href="{{ route('admin.profile') }}"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
+                                @if(in_array(request()->getHost(), config('tenancy.central_domains', [])))
+                                <li><a class="dropdown-item" href="{{ route('central.admin.tenants.index') }}"><i class="fas fa-school me-2 text-danger"></i>إدارة الأكاديميات (Tenants)</a></li>
+                                @endif
                                 @else
                                 <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
                                 @endif
