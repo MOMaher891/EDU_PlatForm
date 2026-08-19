@@ -15,7 +15,7 @@
     $defaultCurrency = $settings->default_currency ?? 'EGP';
 
     // Handle course vs section
-    $payable = isset($section) ? $section : $course;
+    $payable = isset($payable) ? $payable : (isset($section) ? $section : $course);
 
     // Get effective price and calculate tax & commission
     $effectivePrice = $payable->getEffectivePrice();
@@ -31,7 +31,11 @@
     $exchangeRates = \App\Models\Setting::getRates();
 
     // Define process payment route dynamically
-    $processRoute = isset($section) ? route('payment.section.process', [$course, $section]) : route('payment.process', $course);
+    if ($payable instanceof \App\Models\LessonPayment) {
+        $processRoute = route('payment.lessons.process', [$course, $payable]);
+    } else {
+        $processRoute = isset($section) ? route('payment.section.process', [$course, $section]) : route('payment.process', $course);
+    }
 @endphp
 
 @section('title', 'إتمام الشراء - ' . $course->title)
@@ -374,7 +378,15 @@
                             <!-- Receipt Breakdown Table -->
                             <div class="receipt-breakdown mb-4">
                                 <div class="receipt-row">
-                                    <span>{{ isset($section) ? 'قيمة القسم: ' . $section->title : 'قيمة الدورة التدريبية' }}</span>
+                                    <span>
+                                        @if($payable instanceof \App\Models\LessonPayment)
+                                            شراء مجموعة دروس مختارة ({{ count($payable->selected_lessons) }} درس)
+                                        @elseif(isset($section))
+                                            قيمة القسم: {{ $section->title }}
+                                        @else
+                                            قيمة الدورة التدريبية
+                                        @endif
+                                    </span>
                                     <span class="price-val" data-base-amount="{{ $payable->price }}">{{ \App\Models\Setting::formatPrice($payable->price) }}</span>
                                 </div>
 

@@ -457,7 +457,18 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label for="filePrice" class="form-label fw-bold">سعر الدرس (إذا كان منفصلاً بالدولار)</label>
+                                    @php
+                                        $currencyMap = [
+                                            'USD' => 'بالدولار',
+                                            'EGP' => 'بالجنيه المصري',
+                                            'SAR' => 'بالريال السعودي',
+                                            'EUR' => 'باليورو',
+                                            'GBP' => 'بالجنيه الإسترليني',
+                                        ];
+                                        $currentCurrency = \App\Models\Setting::getCached()->default_currency ?? 'USD';
+                                        $currencyLabel = $currencyMap[$currentCurrency] ?? "بـ $currentCurrency";
+                                    @endphp
+                                    <label for="filePrice" class="form-label fw-bold">سعر الدرس (إذا كان منفصلاً {{ $currencyLabel }})</label>
                                     <input type="number" class="form-control" id="filePrice" step="0.01" min="0" x-model="modalForms.file.price" placeholder="0.00">
                                 </div>
 

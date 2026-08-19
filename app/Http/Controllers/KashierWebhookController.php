@@ -173,6 +173,12 @@ class KashierWebhookController extends Controller
         } elseif ($payable instanceof CourseSection) {
             $this->sectionAccessService->grantAccess($user, $payable, $transaction->id, $transaction->amount);
             Log::info("Student [{$user->id}] granted access to CourseSection [{$payable->id}] via Kashier.");
+        } elseif ($payable instanceof \App\Models\LessonPayment) {
+            $payable->update([
+                'status' => 1,
+                'attachment_path' => 'gateway:kashier'
+            ]);
+            Log::info("Student [{$user->id}] granted access to LessonPayment [{$payable->id}] via Kashier.");
         }
 
         event(new StudentEnrolled($user, $payable));

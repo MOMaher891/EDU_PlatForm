@@ -180,11 +180,20 @@ class LessonPaymentController extends Controller
 
     public function store(Request $request, Course $course)
     {
-        $data = $request->validate([
-            'lessons' => 'required|array|min:1',
-            'lessons.*' => 'integer|exists:lessons,id',
-            'attachment' => 'required|file|max:10240',
-        ]);
+        $paymentOption = $request->input('payment_option', 'manual');
+
+        if ($paymentOption === 'online') {
+            $data = $request->validate([
+                'lessons' => 'required|array|min:1',
+                'lessons.*' => 'integer|exists:lessons,id',
+            ]);
+        } else {
+            $data = $request->validate([
+                'lessons' => 'required|array|min:1',
+                'lessons.*' => 'integer|exists:lessons,id',
+                'attachment' => 'required|file|max:10240',
+            ]);
+        }
 
         $lessons = Lesson::whereIn('id', $data['lessons'])
             ->where('course_id', $course->id)
@@ -193,6 +202,19 @@ class LessonPaymentController extends Controller
         $total = $lessons->sum(function ($l) {
             return (float) ($l->price ?? 0);
         });
+
+        if ($paymentOption === 'online') {
+            $payment = LessonPayment::create([
+                'student_id' => Auth::id(),
+                'course_id' => $course->id,
+                'lessons_ids' => implode(',', $lessons->pluck('id')->all()),
+                'total_cost' => $total,
+                'attachment_path' => 'pending_online',
+                'status' => 0,
+            ]);
+
+            return redirect()->route('payment.lessons.checkout', [$course, $payment]);
+        }
 
         $path = $request->file('attachment')->store('lesson-payments', 'permanent');
 

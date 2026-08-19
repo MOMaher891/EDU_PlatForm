@@ -6,6 +6,11 @@
             <span class="transition-transform" :style="open ? 'transform: rotate(-90deg);' : ''" style="transition: transform 0.2s ease;">
                 <i class="fas fa-chevron-left text-muted small"></i>
             </span>
+            <input class="form-check-input folder-checkbox me-1" 
+                   type="checkbox" 
+                   @click.stop 
+                   @change="let checked = $event.target.checked; $el.closest('.student-pay-folder').querySelector('.folder-children').querySelectorAll('.lesson-checkbox, .folder-checkbox').forEach(cb => { if(cb.checked !== checked) { cb.checked = checked; cb.dispatchEvent(new Event('change')); } })"
+                   style="width: 1.15rem; height: 1.15rem; margin-top: 0;">
             <i class="fas fa-folder text-warning"></i>
             <span class="fw-bold text-dark">{{ $folder['title'] }}</span>
         </div>

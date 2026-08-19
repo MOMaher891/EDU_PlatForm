@@ -334,8 +334,10 @@ Route::get('/refund-policy', [ComplianceController::class, 'refund'])->name('com
 Route::middleware('auth')->group(function () {
     Route::get('/payment/{course}/checkout', [PaymentController::class, 'checkout'])->name('payment.checkout');
     Route::get('/payment/{course}/section/{section}/checkout', [PaymentController::class, 'checkout'])->name('payment.section.checkout');
+    Route::get('/payment/{course}/lessons/{lessonPayment}/checkout', [PaymentController::class, 'checkoutLessons'])->name('payment.lessons.checkout');
     Route::post('/payment/{course}/process', [PaymentController::class, 'process'])->name('payment.process');
     Route::post('/payment/{course}/section/{section}/process', [PaymentController::class, 'process'])->name('payment.section.process');
+    Route::post('/payment/{course}/lessons/{lessonPayment}/process', [PaymentController::class, 'processLessons'])->name('payment.lessons.process');
     Route::post('/payment/confirm-stripe', [PaymentController::class, 'confirmStripePayment'])->name('payment.confirm.stripe');
     Route::get('/payment/success/{order?}', [PaymentController::class, 'paymentSuccess'])->name('payment.success.order');
     Route::get('/payment/failed', [PaymentController::class, 'paymentFailed'])->name('payment.failed');

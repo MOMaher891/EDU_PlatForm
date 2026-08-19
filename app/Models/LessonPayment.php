@@ -23,6 +23,16 @@ class LessonPayment extends Model
         'status' => 'integer',
     ];
 
+    public function getEffectivePrice()
+    {
+        return (float) ($this->total_cost ?? 0);
+    }
+
+    public function getPriceAttribute()
+    {
+        return $this->total_cost ?? 0;
+    }
+
     public function getAttachmentUrlAttribute()
     {
         if ($this->attachment_path) {
