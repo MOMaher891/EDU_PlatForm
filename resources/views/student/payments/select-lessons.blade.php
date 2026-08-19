@@ -9,35 +9,21 @@
     <form action="{{ route('student.courses.lessons.pay.store', $course) }}" method="POST" enctype="multipart/form-data" id="lessonPaymentForm">
         @csrf
 
-        <div class="accordion" id="sectionsAccordion">
-            @foreach($course->sections as $section)
-                <div class="accordion-item mb-2">
-                    <h2 class="accordion-header" id="heading-{{ $section->id }}">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $section->id }}" aria-expanded="false" aria-controls="collapse-{{ $section->id }}">
-                            {{ $section->title }}
-                        </button>
-                    </h2>
-                    <div id="collapse-{{ $section->id }}" class="accordion-collapse collapse show" aria-labelledby="heading-{{ $section->id }}" data-bs-parent="#sectionsAccordion">
-                        <div class="accordion-body">
-                            <ul class="list-group">
-                                @foreach($section->lessons as $lesson)
-                                    @php $isPaid = isset($paidLessonIds) && in_array($lesson->id, $paidLessonIds); @endphp
-                                    @if($isPaid)
-                                        @continue
-                                    @endif
-                                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                                        <div>
-                                            <input class="form-check-input me-2 lesson-checkbox" type="checkbox" value="{{ $lesson->id }}" id="lesson-{{ $lesson->id }}" name="lessons[]" data-price="{{ $lesson->price ?? 0 }}" {{ in_array($lesson->id, (array) request()->input('lessons', [])) ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="lesson-{{ $lesson->id }}">{{ $lesson->title }}</label>
-                                        </div>
-                                        <span class="badge bg-secondary">{{ number_format($lesson->price ?? 0, 2) }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
-                </div>
+        <div class="student-curriculum-pay-tree mb-4">
+            @foreach($treeData as $node)
+                @if($node['type'] === 'folder')
+                    <x-student-pay-folder-node :folder="$node" />
+                @else
+                    <x-student-pay-lesson-node :lesson="$node" />
+                @endif
             @endforeach
+
+            @if(count($treeData) === 0)
+                <div class="text-center py-5 text-muted border rounded bg-white shadow-sm">
+                    <i class="fas fa-folder-open fa-3x mb-3 opacity-50 text-secondary"></i>
+                    <h6 class="fw-bold text-dark">لا توجد دروس إضافية متاحة للشراء حالياً في هذا الكورس.</h6>
+                </div>
+            @endif
         </div>
 
         <div class="card mt-4">

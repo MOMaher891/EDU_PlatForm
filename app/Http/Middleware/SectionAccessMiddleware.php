@@ -47,7 +47,7 @@ class SectionAccessMiddleware
             $lesson = $request->route('lesson');
 
             if (!$this->sectionAccessService->hasLessonAccess($user, $lesson->id)) {
-                return redirect()->route('student.courses.show', $lesson->section->course_id)
+                return redirect()->route('student.courses.show', $lesson->course_id)
                     ->with('error', 'You do not have access to this lesson. Please purchase access to continue.');
             }
         }

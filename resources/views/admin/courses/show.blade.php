@@ -40,8 +40,8 @@
                             العودة للقائمة
                         </a>
                         <a href="{{ route('admin.sections.index', $course) }}" class="btn btn-success me-2">
-                            <i class="fas fa-list me-1"></i>
-                            إدارة الأقسام
+                            <i class="fas fa-folder-open me-1"></i>
+                            إدارة المحتوى والملفات
                         </a>
                         <a href="{{ route('admin.courses.edit', $course) }}" class="btn btn-primary">
                             <i class="fas fa-edit me-1"></i>
@@ -92,8 +92,8 @@
                                     </div>
                                     <div class="col-3">
                                         <div class="stat-item">
-                                            <h4 class="stat-number">{{ $course->sections->count() }}</h4>
-                                            <p class="stat-label">الأقسام</p>
+                                            <h4 class="stat-number">{{ $course->folders()->count() }}</h4>
+                                            <p class="stat-label">المجلدات</p>
                                         </div>
                                     </div>
                                     <div class="col-3">
@@ -104,8 +104,8 @@
                                     </div>
                                     <div class="col-3">
                                         <div class="stat-item">
-                                            <h4 class="stat-number">{{ $course->duration_hours }}</h4>
-                                            <p class="stat-label">الساعات</p>
+                                            <h4 class="stat-number">{{ $course->duration_minutes }}</h4>
+                                            <p class="stat-label">الدقائق</p>
                                         </div>
                                     </div>
                                 </div>
@@ -114,54 +114,17 @@
                     </div>
                 </div>
 
-                <!-- Course Content -->
+                <!-- Course Contents Folder Tree -->
                 <div class="card border-0 shadow-sm mb-4" data-aos="fade-up" data-aos-delay="100">
                     <div class="card-header bg-white">
                         <h5 class="card-title mb-0">
-                            <i class="fas fa-list me-2"></i>
-                            محتوى الكورس
+                            <i class="fas fa-folder-open me-2 text-primary"></i>
+                            مستكشف ملفات ومحتوى الكورس
                         </h5>
                     </div>
                     <div class="card-body">
-                        @if($course->sections->count() > 0)
-                            <div class="course-sections">
-                                @foreach($course->sections as $section)
-                                    <div class="section-item mb-3">
-                                        <div class="section-header" data-bs-toggle="collapse"
-                                             data-bs-target="#section{{ $section->id }}" aria-expanded="false">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <div>
-                                                    <h6 class="section-title mb-0">{{ $section->title }}</h6>
-                                                    <small class="text-muted">{{ $section->lessons->count() }} درس</small>
-                                                </div>
-                                                <i class="fas fa-chevron-down"></i>
-                                            </div>
-                                        </div>
-                                        <div class="collapse" id="section{{ $section->id }}">
-                                            <div class="section-content">
-                                                <div class="lessons-list">
-                                                    @foreach($section->lessons as $lesson)
-                                                        <div class="lesson-item">
-                                                            <div class="d-flex align-items-center">
-                                                                <i class="fas fa-play-circle text-primary me-2"></i>
-                                                                <span class="lesson-title">{{ $lesson->title }}</span>
-                                                                <span class="lesson-duration ms-auto">{{ $lesson->duration_minutes }} دقيقة</span>
-                                                            </div>
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="text-center py-4">
-                                <i class="fas fa-list fa-3x text-muted mb-3"></i>
-                                <h5 class="text-muted">لا توجد أقسام</h5>
-                                <p class="text-muted">لم يتم إضافة أي قسم لهذا الكورس بعد</p>
-                            </div>
-                        @endif
+                        <!-- Embed the new File Explorer component -->
+                        <x-file-explorer :course="$course" />
                     </div>
                 </div>
 

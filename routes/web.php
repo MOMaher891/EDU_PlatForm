@@ -194,28 +194,39 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
             abort(403, 'Unauthorized');
         }
 
-        // Check if user is enrolled or has section access
-        $enrollment = $user->enrollments()
-            ->where('course_id', $lesson->section->course_id)
-            ->first();
+        $hasAccess = false;
+        if ($lesson->is_free) {
+            $hasAccess = true;
+        } elseif ($user->isAdmin() || $user->isInstructor()) {
+            $hasAccess = true;
+        } else {
+            // Check if user is enrolled or has section access
+            $enrollment = $user->enrollments()
+                ->where('course_id', $lesson->course_id)
+                ->exists();
 
-        $hasSectionAccess = $user->sectionAccess()
-            ->active()
-            ->where('course_id', $lesson->section->course_id)
-            ->exists();
+            $hasSectionAccess = $user->sectionAccess()
+                ->active()
+                ->where('course_id', $lesson->course_id)
+                ->exists();
 
-        // Check if user has paid for this individual lesson
-        $hasPaidLesson = \App\Models\LessonPayment::where('student_id', $user->id)
-            ->where('course_id', $lesson->section->course_id)
-            ->where('status', 1)
-            ->get()
-            ->flatMap(function ($p) {
-                return collect(explode(',', (string) $p->lessons_ids));
-            })
-            ->filter()
-            ->contains((string) $lesson->id);
+            // Check if user has paid for this individual lesson
+            $hasPaidLesson = \App\Models\LessonPayment::where('student_id', $user->id)
+                ->where('course_id', $lesson->course_id)
+                ->where('status', 1)
+                ->get()
+                ->flatMap(function ($p) {
+                    return collect(explode(',', (string) $p->lessons_ids));
+                })
+                ->filter()
+                ->contains((string) $lesson->id);
 
-        if (!$user->isAdmin() && !$user->isInstructor() && !$enrollment && !$hasSectionAccess && !$hasPaidLesson) {
+            if ($enrollment || $hasSectionAccess || $hasPaidLesson) {
+                $hasAccess = true;
+            }
+        }
+
+        if (!$hasAccess) {
             abort(403, 'Access denied');
         }
 
@@ -362,15 +373,29 @@ Route::get('/debug-payment-table', function() {
     }
 })->name('debug.payment.table');
 
+// API routes for Folder Tree system (Admin & Instructor authorized)
+Route::middleware(['auth'])->prefix('api')->name('api.')->group(function () {
+    Route::get('/courses/{course}/tree', [App\Http\Controllers\Api\CourseFolderController::class, 'tree'])->name('courses.tree');
+    Route::post('/courses/{course}/folders', [App\Http\Controllers\Api\CourseFolderController::class, 'store'])->name('folders.store');
+    Route::put('/folders/{folder}', [App\Http\Controllers\Api\CourseFolderController::class, 'update'])->name('folders.update');
+    Route::put('/folders/{folder}/move', [App\Http\Controllers\Api\CourseFolderController::class, 'move'])->name('folders.move');
+    Route::delete('/folders/{folder}', [App\Http\Controllers\Api\CourseFolderController::class, 'destroy'])->name('folders.destroy');
+
+    Route::post('/courses/{course}/lessons', [App\Http\Controllers\Api\LessonApiController::class, 'store'])->name('lessons.store');
+    Route::put('/lessons/{lesson}', [App\Http\Controllers\Api\LessonApiController::class, 'update'])->name('lessons.update');
+    Route::put('/lessons/{lesson}/move', [App\Http\Controllers\Api\LessonApiController::class, 'move'])->name('lessons.move');
+    Route::delete('/lessons/{lesson}', [App\Http\Controllers\Api\LessonApiController::class, 'destroy'])->name('lessons.destroy');
+});
+
 // Section Access Routes (with middleware)
 Route::middleware(['auth', 'section.access'])->group(function () {
     Route::get('/sections/{section}', function ($section) {
         return redirect()->route('student.courses.show', $section->course_id);
     })->name('sections.show');
 
-    Route::get('/lessons/{lesson}', function ($lesson) {
+    Route::get('/lessons/{lesson}', function (\App\Models\Lesson $lesson) {
         return redirect()->route('student.courses.learn', [
-            'course' => $lesson->section->course_id,
+            'course' => $lesson->course_id,
             'lesson' => $lesson->id,
         ]);
     })->name('lessons.show');
