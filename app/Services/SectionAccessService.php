@@ -74,14 +74,30 @@ class SectionAccessService
             return false;
         }
 
-        // Check full course / section access first
-        if ($this->hasAccess($user, $lesson->section)) {
+        // Check if the lesson is free
+        if ($lesson->is_free) {
             return true;
         }
 
-        // Check individual approved lesson payments
+        // 1. Check if user is enrolled in the full course
+        $hasFullCourseAccess = $user->enrollments()
+            ->where('course_id', $lesson->course_id)
+            ->exists();
+
+        if ($hasFullCourseAccess) {
+            return true;
+        }
+
+        // 2. Check section access if section is present (backward compatibility)
+        if ($lesson->section_id && $lesson->section) {
+            if ($this->hasAccess($user, $lesson->section)) {
+                return true;
+            }
+        }
+
+        // 3. Check individual approved lesson payments
         return \App\Models\LessonPayment::where('student_id', $user->id)
-            ->where('course_id', $lesson->section->course_id)
+            ->where('course_id', $lesson->course_id)
             ->where('status', 1)
             ->get()
             ->flatMap(function ($p) {

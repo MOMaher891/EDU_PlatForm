@@ -23,6 +23,16 @@ class LessonPayment extends Model
         'status' => 'integer',
     ];
 
+    public function getEffectivePrice()
+    {
+        return (float) ($this->total_cost ?? 0);
+    }
+
+    public function getPriceAttribute()
+    {
+        return $this->total_cost ?? 0;
+    }
+
     public function getAttachmentUrlAttribute()
     {
         if ($this->attachment_path) {
@@ -58,7 +68,7 @@ class LessonPayment extends Model
             return $this->selectedLessonsCache = collect();
         }
 
-        return $this->selectedLessonsCache = Lesson::with('section')->whereIn('id', $ids)->get();
+        return $this->selectedLessonsCache = Lesson::with('folder')->whereIn('id', $ids)->get();
     }
 
     public function getSectionsNamesAttribute()
@@ -68,8 +78,8 @@ class LessonPayment extends Model
             return '-';
         }
 
-        $sections = $lessons->pluck('section.title')->filter()->unique();
-        return $sections->isNotEmpty() ? $sections->implode(', ') : '-';
+        $folders = $lessons->pluck('folder.title')->filter()->unique();
+        return $folders->isNotEmpty() ? $folders->implode(', ') : '-';
     }
 
     public function getLessonsNamesAttribute()

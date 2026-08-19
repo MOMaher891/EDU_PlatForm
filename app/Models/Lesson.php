@@ -12,6 +12,8 @@ class Lesson extends Model
 
     protected $fillable = [
         'section_id',
+        'folder_id',
+        'course_id',
         'title',
         'content',
         'video_url',
@@ -40,9 +42,14 @@ class Lesson extends Model
         return $this->belongsTo(CourseSection::class, 'section_id');
     }
 
+    public function folder()
+    {
+        return $this->belongsTo(CourseFolder::class, 'folder_id');
+    }
+
     public function course()
     {
-        return $this->hasOneThrough(Course::class, CourseSection::class, 'id', 'id', 'section_id', 'course_id');
+        return $this->belongsTo(Course::class, 'course_id');
     }
 
     public function progress()

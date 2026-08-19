@@ -204,135 +204,28 @@
                     <div class="tab-pane fade" id="curriculum" role="tabpanel" data-aos="fade-up">
                         <div class="card border-0 shadow-sm">
                             <div class="card-body p-4">
-                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
                                     <h2 class="h4 fw-bold mb-0">محتوى الكورس</h2>
                                     <div class="text-muted">
-                                        <small>{{ $course->sections->count() }} قسم • {{ $totalLessons }} درس • {{ $course->getFormattedDurationHours() }} ساعة</small>
+                                        <small>{{ $totalLessons }} درس • {{ $course->getFormattedDurationHours() }} ساعة</small>
                                     </div>
                                 </div>
 
-                                <div class="accordion" id="curriculumAccordion">
-                                    @foreach($course->sections as $index => $section)
-                                        @php
-                                            $hasAccess = $isEnrolled || in_array($section->id, $accessibleSections->pluck('id')->toArray());
-                                            $isPurchasable = $section->isPurchasable();
-                                        @endphp
-                                        <div class="accordion-item border-0 mb-3 shadow-sm">
-                                            <h2 class="accordion-header">
-                                                <button class="accordion-button {{ $index > 0 ? 'collapsed' : '' }} fw-semibold"
-                                                        type="button" data-bs-toggle="collapse"
-                                                        data-bs-target="#section{{ $section->id }}">
-                                                    <div class="d-flex justify-content-between w-100 me-3">
-                                                        <div class="d-flex align-items-center">
-                                                            <span>
-                                                                <i class="fas fa-folder me-2"></i>
-                                                                {{ $section->title }}
-                                                            </span>
-                                                            @if($hasAccess)
-                                                                <span class="badge bg-success ms-2">
-                                                                    <i class="fas fa-check me-1"></i>
-                                                                    متاح
-                                                                </span>
-                                                            @elseif($isPurchasable)
-                                                                <span class="badge bg-warning ms-2">
-                                                                    <i class="fas fa-shopping-cart me-1"></i>
-                                                                    للشراء
-                                                                </span>
-                                                            @else
-                                                                <span class="badge bg-secondary ms-2">
-                                                                    <i class="fas fa-lock me-1"></i>
-                                                                    مقفل
-                                                                </span>
-                                                            @endif
-                                                        </div>
-                                                        <div class="d-flex align-items-center">
-                                                            @if($isPurchasable && !$hasAccess)
-                                                                <div class="me-3">
-                                                                    <span class="text-primary fw-bold">{{ \App\Models\Setting::formatPrice($section->getEffectivePrice()) }}</span>
-                                                                    @if($section->discount_price)
-                                                                        <small class="text-muted text-decoration-line-through ms-1">{{ \App\Models\Setting::formatPrice($section->price) }}</small>
-                                                                    @endif
-                                                                </div>
-                                                            @endif
-                                                            <small class="text-muted">
-                                                                {{ $section->lessons->count() }} دروس
-                                                            </small>
-                                                        </div>
-                                                    </div>
-                                                </button>
-                                            </h2>
-                                            <div id="section{{ $section->id }}"
-                                                 class="accordion-collapse collapse {{ $index == 0 ? 'show' : '' }}"
-                                                 data-bs-parent="#curriculumAccordion">
-                                                <div class="accordion-body">
-                                                    @if($isPurchasable && !$hasAccess)
-                                                        <div class="alert alert-info border-0 mb-3">
-                                                            <div class="d-flex align-items-center justify-content-between">
-                                                                <div>
-                                                                    <h6 class="fw-bold mb-1">شراء هذا القسم فقط</h6>
-                                                                    <small class="text-muted">احصل على وصول فوري لهذا القسم</small>
-                                                                </div>
-                                                                <a href="{{ route('payment.section.checkout', ['course' => $course, 'section' => $section]) }}"
-                                                                   class="btn btn-primary btn-sm">
-                                                                    <i class="fas fa-shopping-cart me-1"></i>
-                                                                    شراء القسم - {{ \App\Models\Setting::formatPrice($section->getEffectivePrice()) }}
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    @endif
-
-                                                    @foreach($section->lessons as $lesson)
-                                                        <div class="lesson-item d-flex justify-content-between align-items-center py-3 border-bottom">
-                                                            <div class="d-flex align-items-center">
-                                                                <div class="lesson-icon me-3">
-                                                                    @if($lesson->file_type == 'video')
-                                                                        <i class="fas fa-play-circle text-primary"></i>
-                                                                    @elseif($lesson->file_type == 'pdf')
-                                                                        <i class="fas fa-file-pdf text-danger"></i>
-                                                                    @else
-                                                                        <i class="fas fa-file-alt text-secondary"></i>
-                                                                    @endif
-                                                                </div>
-                                                                <div>
-                                                                    <h6 class="mb-1">{{ $lesson->title }}</h6>
-                                                                    @if($lesson->is_free)
-                                                                        <span class="badge bg-success">مجاني</span>
-                                                                    @elseif($hasAccess)
-                                                                        <span class="badge bg-primary">متاح</span>
-                                                                    @elseif(isset($paidLessonIds) && in_array($lesson->id, $paidLessonIds))
-                                                                        <span class="badge bg-success">تم الشراء</span>
-                                                                    @else
-                                                                        <span class="badge bg-secondary">مدفوع</span>
-                                                                        <small class="text-primary d-block mt-1">السعر: {{ \App\Models\Setting::formatPrice($lesson->price ?? 0) }}</small>
-                                                                    @endif
-                                                                </div>
-                                                            </div>
-                                                            <div class="lesson-meta text-end">
-                                                                @if($lesson->video_duration)
-                                                                    <small class="text-muted d-block">
-                                                                        <i class="fas fa-clock me-1"></i>
-                                                                        {{ gmdate('i:s', $lesson->video_duration) }}
-                                                                    </small>
-                                                                @endif
-                                                                @php $isPaid = isset($paidLessonIds) && in_array($lesson->id, $paidLessonIds); @endphp
-                                                                @if($lesson->is_free || $hasAccess || $isPaid)
-                                                                    <a href="{{ route('student.courses.learn', ['course' => $course->id, 'lesson' => $lesson->id]) }}"
-                                                                       class="btn btn-sm btn-outline-primary mt-1">
-                                                                        <i class="fas fa-play me-1"></i>
-                                                                        مشاهدة
-                                                                    </a>
-                                                                @else
-                                                                    <div>
-                                                                        <input type="checkbox" class="form-check-input lesson-select" value="{{ $lesson->id }}" data-price="{{ $lesson->price ?? 0 }}">
-                                                                    </div>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        </div>
+                                <div class="student-curriculum-tree">
+                                    @foreach($treeData as $node)
+                                        @if($node['type'] === 'folder')
+                                            <x-student-folder-node :folder="$node" :isEnrolled="$isEnrolled" :paidLessonIds="$paidLessonIds" :course="$course" />
+                                        @else
+                                            <x-student-lesson-node :lesson="$node" :isEnrolled="$isEnrolled" :paidLessonIds="$paidLessonIds" :course="$course" />
+                                        @endif
                                     @endforeach
+
+                                    @if(count($treeData) === 0)
+                                        <div class="text-center py-5 text-muted">
+                                            <i class="fas fa-folder-open fa-3x mb-3 opacity-50 text-secondary"></i>
+                                            <h6 class="fw-bold">لا توجد دروس أو ملفات مرفوعة حالياً لهذا الكورس.</h6>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>

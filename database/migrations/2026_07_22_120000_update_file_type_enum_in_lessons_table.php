@@ -11,7 +11,9 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        DB::statement("ALTER TABLE lessons MODIFY COLUMN file_type ENUM('video', 'pdf', 'document', 'quiz', 'image') DEFAULT 'video'");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE lessons MODIFY COLUMN file_type ENUM('video', 'pdf', 'document', 'quiz', 'image') DEFAULT 'video'");
+        }
     }
 
     /**
@@ -19,6 +21,8 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE lessons MODIFY COLUMN file_type ENUM('video', 'pdf', 'document', 'quiz') DEFAULT 'video'");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE lessons MODIFY COLUMN file_type ENUM('video', 'pdf', 'document', 'quiz') DEFAULT 'video'");
+        }
     }
 };

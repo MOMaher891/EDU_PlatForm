@@ -370,14 +370,12 @@
 
             <!-- Progress Overview -->
             @php
-                $totalAccessibleLessons = isset($accessibleSections) ? $accessibleSections->sum(fn($sec) => $sec->lessons->count()) : $course->getTotalLessons();
+                $totalAccessibleLessons = isset($flatLessons) ? $flatLessons->count() : $course->getTotalLessons();
                 $totalCompletedLessons = 0;
-                if (isset($accessibleSections) && isset($lessonProgress)) {
-                    foreach ($accessibleSections as $sec) {
-                        foreach ($sec->lessons as $l) {
-                            if (!empty($lessonProgress[$l->id]) && ($lessonProgress[$l->id] == 1 || $lessonProgress[$l->id] === true)) {
-                                $totalCompletedLessons++;
-                            }
+                if (isset($flatLessons) && isset($lessonProgress)) {
+                    foreach ($flatLessons as $l) {
+                        if (!empty($lessonProgress[$l->id]) && ($lessonProgress[$l->id] == 1 || $lessonProgress[$l->id] === true)) {
+                            $totalCompletedLessons++;
                         }
                     }
                 }
@@ -409,83 +407,21 @@
 
             <!-- Curriculum Tab -->
             <div class="tab-content active" data-tab="curriculum">
-                <div class="curriculum-list">
-                    @foreach($accessibleSections as $section)
-                        @php
-                            $isCurrentSection = $currentLesson && $section->lessons->contains('id', $currentLesson->id);
-                            $sectionLessons = $section->lessons;
-                            $totalCount = $sectionLessons->count();
-                            $completedCount = 0;
-                            foreach ($sectionLessons as $sl) {
-                                if (!empty($lessonProgress[$sl->id]) && ($lessonProgress[$sl->id] == 1 || $lessonProgress[$sl->id] === true)) {
-                                    $completedCount++;
-                                }
-                            }
-                            $sectionProgress = $totalCount > 0 ? round(($completedCount / $totalCount) * 100) : 0;
-                        @endphp
-                        <div class="section-item">
-                            <div class="section-header {{ $isCurrentSection ? '' : 'collapsed' }}" 
-                                 data-bs-toggle="collapse" 
-                                 data-bs-target="#section-{{ $section->id }}"
-                                 aria-expanded="{{ $isCurrentSection ? 'true' : 'false' }}">
-                                
-                                <!-- Right Side in RTL: Section Title & Lesson Count -->
-                                <div class="section-info">
-                                    <h6 class="section-title">{{ $section->title }}</h6>
-                                    <span class="section-lessons-count">{{ $totalCount }} درس</span>
-                                </div>
-
-                                <!-- Left Side in RTL: Progress & Chevron -->
-                                <div class="section-left">
-                                    <span class="progress-text">{{ $completedCount }}/{{ $totalCount }}</span>
-                                    <div class="mini-progress-bar">
-                                        <div class="mini-progress-fill" style="width: {{ $sectionProgress }}%"></div>
-                                    </div>
-                                    <i class="fas fa-chevron-up section-toggle"></i>
-                                </div>
-                            </div>
-
-                            <div class="section-lessons collapse {{ $isCurrentSection ? 'show' : '' }}" id="section-{{ $section->id }}">
-                                <div class="lessons-list">
-                                    @foreach($sectionLessons as $lesson)
-                                        @php
-                                            $isActive = $currentLesson && $currentLesson->id == $lesson->id;
-                                            $isCompleted = isset($lessonProgress[$lesson->id]) && $lessonProgress[$lesson->id];
-                                        @endphp
-                                        <a href="{{ route('student.courses.learn', ['course' => $course, 'lesson' => $lesson->id]) }}"
-                                           class="lesson-item {{ $isActive ? 'active' : '' }} {{ $isCompleted ? 'completed' : '' }} text-decoration-none"
-                                           data-lesson-id="{{ $lesson->id }}">
-                                            
-                                            <!-- Right Side in RTL: Play / Completed Icon -->
-                                            <div class="lesson-play-btn">
-                                                @if($isCompleted)
-                                                    <i class="fas fa-check-circle text-success fs-5"></i>
-                                                @else
-                                                    <i class="fas fa-play-circle fs-5"></i>
-                                                @endif
-                                            </div>
-
-                                            <!-- Middle: Title & Duration Badge -->
-                                            <div class="lesson-info-box">
-                                                <div class="lesson-title">{{ $lesson->title }}</div>
-                                                @if($lesson->video_duration)
-                                                    <div class="lesson-duration-pill">
-                                                        <span>{{ gmdate('H:i:s', $lesson->video_duration) }}</span>
-                                                        <i class="far fa-clock"></i>
-                                                    </div>
-                                                @endif
-                                            </div>
-
-                                            <!-- Left Side in RTL: External Link Icon -->
-                                            <div class="lesson-link-icon">
-                                                <i class="fas fa-external-link-alt"></i>
-                                            </div>
-                                        </a>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
+                <div class="curriculum-list p-2">
+                    @foreach($folderTree as $node)
+                        @if($node['type'] === 'folder')
+                            <x-student-learn-folder-node :folder="$node" :currentLesson="$currentLesson" :lessonProgress="$lessonProgress" :course="$course" />
+                        @else
+                            <x-student-learn-lesson-node :lesson="$node" :currentLesson="$currentLesson" :lessonProgress="$lessonProgress" :course="$course" />
+                        @endif
                     @endforeach
+
+                    @if(count($folderTree) === 0)
+                        <div class="text-center py-4 text-muted small">
+                            <i class="fas fa-folder-open fa-2x mb-2 opacity-50 text-secondary"></i>
+                            <div>لا توجد دروس متاحة حالياً.</div>
+                        </div>
+                    @endif
                 </div>
             </div>
 

@@ -419,9 +419,7 @@ class StudentController extends Controller
             $hasSectionAccess = $accessibleSections->count() > 0;
 
             // Load course data
-            $course->load(['sections.lessons' => function($query) {
-                $query->orderBy('order_index');
-            }, 'instructor', 'category'])->loadCount('enrollments');
+            $course->load(['instructor', 'category'])->loadCount('enrollments');
 
             // Calculate total distinct students enrolled in instructor's courses
             $instructorStudentsCount = CourseEnrollment::whereIn('course_id', $course->instructor->instructedCourses()->pluck('id'))
@@ -451,6 +449,70 @@ class StudentController extends Controller
                 ->values()
                 ->all() : [];
 
+            // Build hierarchical folder and lesson tree for student
+            $folders = \App\Models\CourseFolder::where('course_id', $course->id)
+                ->orderBy('order_index')
+                ->get();
+
+            $lessons = \App\Models\Lesson::where('course_id', $course->id)
+                ->where('is_active', true)
+                ->orderBy('order_index')
+                ->get();
+
+            $foldersById = [];
+            $treeData = [];
+
+            foreach ($folders as $folder) {
+                $foldersById[$folder->id] = [
+                    'id' => $folder->id,
+                    'type' => 'folder',
+                    'title' => $folder->title,
+                    'parent_id' => $folder->parent_id,
+                    'order_index' => $folder->order_index,
+                    'children' => []
+                ];
+            }
+
+            foreach ($lessons as $lesson) {
+                $isPaid = in_array($lesson->id, $paidLessonIds);
+                $hasAccess = $isEnrolled || $lesson->is_free || $isPaid;
+
+                $lessonData = [
+                    'id' => $lesson->id,
+                    'type' => 'file',
+                    'title' => $lesson->title,
+                    'content' => $lesson->content,
+                    'file_type' => $lesson->file_type ?? 'file',
+                    'file_name' => $lesson->file_name,
+                    'file_size' => $lesson->file_size_human ?? '0 B',
+                    'file_url' => $lesson->file_url,
+                    'video_url' => $lesson->video_url,
+                    'video_duration' => $lesson->video_duration,
+                    'is_free' => (bool) $lesson->is_free,
+                    'is_active' => (bool) $lesson->is_active,
+                    'price' => $lesson->price,
+                    'order_index' => $lesson->order_index,
+                    'folder_id' => $lesson->folder_id,
+                    'has_access' => $hasAccess,
+                    'is_paid' => $isPaid
+                ];
+
+                if ($lesson->folder_id && isset($foldersById[$lesson->folder_id])) {
+                    $foldersById[$lesson->folder_id]['children'][] = $lessonData;
+                } else {
+                    $treeData[] = $lessonData;
+                }
+            }
+
+            foreach ($foldersById as $folderId => $folderData) {
+                $parentId = $folderData['parent_id'];
+                if ($parentId && isset($foldersById[$parentId])) {
+                    $foldersById[$parentId]['children'][] = &$foldersById[$folderId];
+                } else {
+                    $treeData[] = &$foldersById[$folderId];
+                }
+            }
+
             return view('student.courses.show', compact(
                 'course',
                 'isEnrolled',
@@ -462,7 +524,8 @@ class StudentController extends Controller
                 'averageRating',
                 'totalReviews',
                 'paidLessonIds',
-                'instructorStudentsCount'
+                'instructorStudentsCount',
+                'treeData'
             ));
         } catch (\Exception $e) {
             Log::error('Error in show course: ' , [
@@ -505,31 +568,21 @@ class StudentController extends Controller
                 ->values()
                 ->all();
 
-            if (!$user->isAdmin() && !$user->isInstructor() && !$enrollment && !$hasSectionAccess && count($paidLessonIds) === 0) {
+            $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
+
+            // Check if course has any active free lessons
+            $hasFreeLessons = Lesson::where('course_id', $course->id)
+                ->where('is_active', true)
+                ->where('is_free', true)
+                ->exists();
+
+            if (!$isEnrolledOrAccess && count($paidLessonIds) === 0 && !$hasFreeLessons) {
                 return redirect()->route('student.courses.show', $course)
                     ->with('error', 'يجب شراء الكورس أولاً أو اختيار دروس مدفوعة');
             }
 
-            $course->load(['sections.lessons' => function($query) {
-                $query->orderBy('order_index');
-            }]);
-
-            // Get accessible sections: if enrolled or has section access, use service; otherwise restrict to paid lessons
-            if ($user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess) {
-                $accessibleSections = $this->sectionAccessService->getAccessibleSections($user, $course);
-            } else {
-                // Build sections containing only paid lessons
-                $accessibleSections = $course->sections->map(function ($section) use ($paidLessonIds) {
-                    $clonedSection = clone $section;
-                    $filteredLessons = $section->lessons->filter(function ($lesson) use ($paidLessonIds) {
-                        return in_array((int) $lesson->id, $paidLessonIds);
-                    })->values();
-                    $clonedSection->setRelation('lessons', $filteredLessons);
-                    return $clonedSection;
-                })->filter(function ($section) {
-                    return $section->lessons->count() > 0;
-                })->values();
-            }
+            // Build folder tree and flat lessons list using our new optimized tree builder
+            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);
 
             // Get current lesson or first accessible lesson
             $currentLesson = null;
@@ -538,7 +591,7 @@ class StudentController extends Controller
                 $currentLesson = Lesson::find(request('lesson'));
 
                 if ($currentLesson) {
-                    // Check if user has access to this lesson (section access or paid lesson)
+                    // Check if user has access to this lesson
                     $hasLessonAccess = $user->isAdmin() || $user->isInstructor() || $this->sectionAccessService->hasLessonAccess($user, $currentLesson->id) || in_array((int) $currentLesson->id, $paidLessonIds);
                     if (!$hasLessonAccess) {
                         return redirect()->route('student.courses.show', $course)
@@ -548,27 +601,8 @@ class StudentController extends Controller
             }
 
             if (!$currentLesson) {
-                // Get first accessible lesson from accessibleSections
-                foreach ($accessibleSections as $section) {
-                    if ($section->lessons->count() > 0) {
-                        $currentLesson = $section->lessons->first();
-                        break;
-                    }
-                }
-            }
-
-            // Fallback: If no current lesson found yet, but student has paid lessons
-            if (!$currentLesson && count($paidLessonIds) > 0) {
-                $currentLesson = Lesson::whereIn('id', $paidLessonIds)->first();
-            }
-
-            // Fallback 2: Full course access fallback
-            if (!$currentLesson && ($user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess)) {
-                foreach ($course->sections as $sec) {
-                    if ($sec->lessons->count() > 0) {
-                        $currentLesson = $sec->lessons->first();
-                        break;
-                    }
+                if ($flatLessons->count() > 0) {
+                    $currentLesson = $flatLessons->first();
                 }
             }
 
@@ -590,15 +624,16 @@ class StudentController extends Controller
                 ->pluck('watch_time', 'lesson_id')
                 ->toArray();
 
-            // Get next and previous lessons
-            $nextLesson = $this->getNextLesson($currentLesson, $accessibleSections);
-            $prevLesson = $this->getPreviousLesson($currentLesson, $accessibleSections);
+            // Get next and previous lessons from our flatLessons list
+            $nextLesson = $this->getNextLesson($currentLesson, $flatLessons);
+            $prevLesson = $this->getPreviousLesson($currentLesson, $flatLessons);
 
             return view('student.courses.learn', compact(
                 'course',
                 'currentLesson',
                 'enrollment',
-                'accessibleSections',
+                'folderTree',
+                'flatLessons',
                 'lessonProgress',
                 'lessonWatchTimes',
                 'nextLesson',
@@ -675,7 +710,7 @@ class StudentController extends Controller
             $progress = LessonProgress::updateOrCreate(
                 [
                     'user_id' => $user->id,
-                    'course_id' => $lesson->section->course_id,
+                    'course_id' => $lesson->course_id,
                     'lesson_id' => $lesson->id
                 ],
                 [
@@ -686,13 +721,13 @@ class StudentController extends Controller
             );
 
             // Update course enrollment progress
-            $this->updateCourseProgress($user, $lesson->section->course_id);
+            $this->updateCourseProgress($user, $lesson->course_id);
 
             // Log activity if lesson completed
             if ($data['is_completed'] ?? false) {
                 Activity::create([
                     'user_id' => $user->id,
-                    'course_id' => $lesson->section->course_id,
+                    'course_id' => $lesson->course_id,
                     'type' => 'lesson_completed',
                     'description' => 'تم إكمال الدرس: ' . $lesson->title
                 ]);
@@ -701,7 +736,7 @@ class StudentController extends Controller
             return response()->json([
                 'success' => true,
                 'progress' => $progress,
-                'course_progress' => $user->enrollments()->where('course_id', $lesson->section->course_id)->first()->progress ?? 0
+                'course_progress' => $user->enrollments()->where('course_id', $lesson->course_id)->first()->progress ?? 0
             ]);
         } catch (\Exception $e) {
             Log::error('Error in update lesson progress: ' , [
@@ -731,7 +766,7 @@ class StudentController extends Controller
             $progress = LessonProgress::updateOrCreate(
                 [
                     'user_id' => $user->id,
-                    'course_id' => $lesson->section->course_id,
+                    'course_id' => $lesson->course_id,
                     'lesson_id' => $lesson->id
                 ],
                 [
@@ -742,25 +777,41 @@ class StudentController extends Controller
             );
 
             // Update course enrollment progress
-            $this->updateCourseProgress($user, $lesson->section->course_id);
+            $this->updateCourseProgress($user, $lesson->course_id);
 
             // Log activity
             Activity::create([
                 'user_id' => $user->id,
-                'course_id' => $lesson->section->course_id,
+                'course_id' => $lesson->course_id,
                 'type' => 'lesson_completed',
                 'description' => 'تم إكمال الدرس: ' . $lesson->title
             ]);
 
-            // Get next lesson information
-            $course = $lesson->section->course;
-            $accessibleSections = $this->sectionAccessService->getAccessibleSections($user, $course);
-            $nextLesson = $this->getNextLesson($lesson, $accessibleSections);
+            // Get next lesson information using student accessible flat list
+            $course = $lesson->course;
+            $enrollment = $user->enrollments()->where('course_id', $course->id)->first();
+            $hasSectionAccess = $user->sectionAccess()->active()->where('course_id', $course->id)->exists();
+            
+            $paidLessonIds = \App\Models\LessonPayment::where('student_id', $user->id)
+                ->where('course_id', $course->id)
+                ->where('status', 1)
+                ->get()
+                ->flatMap(function ($p) {
+                    $cleanStr = preg_replace('/[^0-9,]/', '', (string) $p->lessons_ids);
+                    return collect(explode(',', $cleanStr))->filter(fn($id) => $id !== '')->map(fn($id) => (int) $id);
+                })
+                ->unique()
+                ->values()
+                ->all();
+
+            $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
+            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);
+            $nextLesson = $this->getNextLesson($lesson, $flatLessons);
 
             return response()->json([
                 'success' => true,
                 'progress' => $progress,
-                'course_progress' => $user->enrollments()->where('course_id', $lesson->section->course_id)->first()->progress ?? 0,
+                'course_progress' => $user->enrollments()->where('course_id', $lesson->course_id)->first()->progress ?? 0,
                 'next_lesson' => $nextLesson ? [
                     'id' => $nextLesson->id,
                     'title' => $nextLesson->title,
@@ -792,9 +843,25 @@ class StudentController extends Controller
                 return response()->json(['error' => 'No access to this lesson'], 403);
             }
 
-            $course = $lesson->section->course;
-            $accessibleSections = $this->sectionAccessService->getAccessibleSections($user, $course);
-            $nextLesson = $this->getNextLesson($lesson, $accessibleSections);
+            $course = $lesson->course;
+            $enrollment = $user->enrollments()->where('course_id', $course->id)->first();
+            $hasSectionAccess = $user->sectionAccess()->active()->where('course_id', $course->id)->exists();
+            
+            $paidLessonIds = \App\Models\LessonPayment::where('student_id', $user->id)
+                ->where('course_id', $course->id)
+                ->where('status', 1)
+                ->get()
+                ->flatMap(function ($p) {
+                    $cleanStr = preg_replace('/[^0-9,]/', '', (string) $p->lessons_ids);
+                    return collect(explode(',', $cleanStr))->filter(fn($id) => $id !== '')->map(fn($id) => (int) $id);
+                })
+                ->unique()
+                ->values()
+                ->all();
+
+            $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
+            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);
+            $nextLesson = $this->getNextLesson($lesson, $flatLessons);
 
             if (!$nextLesson) {
                 return response()->json([
@@ -833,7 +900,7 @@ class StudentController extends Controller
 
             $progress = LessonProgress::where([
                 'user_id' => $user->id,
-                'course_id' => $lesson->section->course_id,
+                'course_id' => $lesson->course_id,
                 'lesson_id' => $lesson->id
             ])->first();
 
@@ -894,46 +961,19 @@ class StudentController extends Controller
         }
     }
 
-    public function getNextLesson(?Lesson $lesson, $accessibleSections)
+    public function getNextLesson(?Lesson $lesson, $flatLessons)
     {
         try {
-            if (!$lesson) {
+            if (!$lesson || !$flatLessons) {
                 return null;
             }
 
-            $currentSection = $lesson->section;
-
-            // Debug: Check if lessons are loaded
-            if (!$currentSection->relationLoaded('lessons')) {
-                $currentSection->load(['lessons' => function($query) {
-                    $query->orderBy('order_index');
-                }]);
-            }
-
-            $currentIndex = $currentSection->lessons->search(function($item) use ($lesson) {
+            $currentIndex = $flatLessons->search(function($item) use ($lesson) {
                 return $item->id === $lesson->id;
             });
 
-            // Check if there's a next lesson in the same section
-            if ($currentIndex !== false && $currentIndex < $currentSection->lessons->count() - 1) {
-                return $currentSection->lessons[$currentIndex + 1];
-            }
-
-            // Check next sections
-            $currentSectionIndex = $accessibleSections->search($currentSection);
-            if ($currentSectionIndex !== false && $currentSectionIndex < $accessibleSections->count() - 1) {
-                $nextSection = $accessibleSections[$currentSectionIndex + 1];
-
-                // Debug: Check if lessons are loaded for next section
-                if (!$nextSection->relationLoaded('lessons')) {
-                    $nextSection->load(['lessons' => function($query) {
-                        $query->orderBy('order_index');
-                    }]);
-                }
-
-                if ($nextSection->lessons->count() > 0) {
-                    return $nextSection->lessons->first();
-                }
+            if ($currentIndex !== false && $currentIndex < $flatLessons->count() - 1) {
+                return $flatLessons[$currentIndex + 1];
             }
 
             return null;
@@ -947,28 +987,19 @@ class StudentController extends Controller
         }
     }
 
-    public function getPreviousLesson(?Lesson $lesson, $accessibleSections)
+    public function getPreviousLesson(?Lesson $lesson, $flatLessons)
     {
         try {
-            if (!$lesson) {
+            if (!$lesson || !$flatLessons) {
                 return null;
             }
 
-            $currentSection = $lesson->section;
-            $currentIndex = $currentSection->lessons->search($lesson);
+            $currentIndex = $flatLessons->search(function($item) use ($lesson) {
+                return $item->id === $lesson->id;
+            });
 
-            // Check if there's a previous lesson in the same section
             if ($currentIndex !== false && $currentIndex > 0) {
-                return $currentSection->lessons[$currentIndex - 1];
-            }
-
-            // Check previous sections
-            $currentSectionIndex = $accessibleSections->search($currentSection);
-            if ($currentSectionIndex !== false && $currentSectionIndex > 0) {
-                $prevSection = $accessibleSections[$currentSectionIndex - 1];
-                if ($prevSection->lessons->count() > 0) {
-                    return $prevSection->lessons->last();
-                }
+                return $flatLessons[$currentIndex - 1];
             }
 
             return null;
@@ -1042,5 +1073,83 @@ class StudentController extends Controller
 
             return false;
         }
+    }
+
+    /**
+     * Build dynamic folder tree and flat lessons array for the student learning interface,
+     * pruning empty subfolders recursively.
+     */
+    private function buildStudentFolderTree(Course $course, $accessibleLessonIds, $isAdminOrInstructorOrEnrolled)
+    {
+        $folders = \App\Models\CourseFolder::where('course_id', $course->id)
+            ->orderBy('order_index')
+            ->get();
+
+        $lessonsQuery = Lesson::where('course_id', $course->id)
+            ->where('is_active', true)
+            ->orderBy('order_index');
+
+        if (!$isAdminOrInstructorOrEnrolled) {
+            $lessonsQuery->where(function ($q) use ($accessibleLessonIds) {
+                $q->whereIn('id', $accessibleLessonIds)
+                  ->orWhere('is_free', true);
+            });
+        }
+        $lessons = $lessonsQuery->get();
+
+        $foldersById = [];
+        $rootNodes = [];
+
+        foreach ($folders as $folder) {
+            $foldersById[$folder->id] = [
+                'id' => $folder->id,
+                'type' => 'folder',
+                'title' => $folder->title,
+                'parent_id' => $folder->parent_id,
+                'order_index' => $folder->order_index,
+                'children' => []
+            ];
+        }
+
+        foreach ($lessons as $lesson) {
+            $lessonData = [
+                'id' => $lesson->id,
+                'type' => 'file',
+                'title' => $lesson->title,
+                'file_type' => $lesson->file_type ?? 'file',
+                'order_index' => $lesson->order_index,
+                'folder_id' => $lesson->folder_id
+            ];
+
+            if ($lesson->folder_id && isset($foldersById[$lesson->folder_id])) {
+                $foldersById[$lesson->folder_id]['children'][] = $lessonData;
+            } else {
+                $rootNodes[] = $lessonData;
+            }
+        }
+
+        foreach ($foldersById as $folderId => $folderData) {
+            $parentId = $folderData['parent_id'];
+            if ($parentId && isset($foldersById[$parentId])) {
+                $foldersById[$parentId]['children'][] = &$foldersById[$folderId];
+            } else {
+                $rootNodes[] = &$foldersById[$folderId];
+            }
+        }
+
+        $pruneEmptyFolders = function (&$nodes) use (&$pruneEmptyFolders) {
+            foreach ($nodes as $key => &$node) {
+                if ($node['type'] === 'folder') {
+                    $pruneEmptyFolders($node['children']);
+                    if (count($node['children']) === 0) {
+                        unset($nodes[$key]);
+                    }
+                }
+            }
+            $nodes = array_values($nodes);
+        };
+        $pruneEmptyFolders($rootNodes);
+
+        return [$rootNodes, $lessons];
     }
 }

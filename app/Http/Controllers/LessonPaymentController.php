@@ -89,7 +89,6 @@ class LessonPaymentController extends Controller
 
     public function create(Course $course)
     {
-        $course->load('sections.lessons');
         $paidLessonIds = LessonPayment::where('student_id', Auth::id())
             ->where('course_id', $course->id)
             ->where('status', 1)
@@ -103,25 +102,119 @@ class LessonPaymentController extends Controller
             ->values()
             ->all();
 
-        return view('student.payments.select-lessons', compact('course', 'paidLessonIds'));
+        // Build hierarchical folder and lesson tree for student to choose lessons to buy
+        $folders = \App\Models\CourseFolder::where('course_id', $course->id)
+            ->orderBy('order_index')
+            ->get();
+
+        // Only get active lessons that are not free (since free lessons don't need purchase)
+        $lessons = \App\Models\Lesson::where('course_id', $course->id)
+            ->where('is_active', true)
+            ->where('is_free', false)
+            ->orderBy('order_index')
+            ->get();
+
+        $foldersById = [];
+        $treeData = [];
+
+        foreach ($folders as $folder) {
+            $foldersById[$folder->id] = [
+                'id' => $folder->id,
+                'type' => 'folder',
+                'title' => $folder->title,
+                'parent_id' => $folder->parent_id,
+                'order_index' => $folder->order_index,
+                'children' => []
+            ];
+        }
+
+        foreach ($lessons as $lesson) {
+            // Check if already paid
+            $isPaid = in_array($lesson->id, $paidLessonIds);
+            if ($isPaid) {
+                continue;
+            }
+
+            $lessonData = [
+                'id' => $lesson->id,
+                'type' => 'file',
+                'title' => $lesson->title,
+                'file_type' => $lesson->file_type ?? 'file',
+                'price' => $lesson->price ?? 0,
+                'order_index' => $lesson->order_index,
+                'folder_id' => $lesson->folder_id
+            ];
+
+            if ($lesson->folder_id && isset($foldersById[$lesson->folder_id])) {
+                $foldersById[$lesson->folder_id]['children'][] = $lessonData;
+            } else {
+                $treeData[] = $lessonData;
+            }
+        }
+
+        foreach ($foldersById as $folderId => $folderData) {
+            $parentId = $folderData['parent_id'];
+            if ($parentId && isset($foldersById[$parentId])) {
+                $foldersById[$parentId]['children'][] = &$foldersById[$folderId];
+            } else {
+                $treeData[] = &$foldersById[$folderId];
+            }
+        }
+
+        // Helper to prune empty subfolders (folders that contain no purchaseable lessons)
+        $pruneEmpty = function (&$nodes) use (&$pruneEmpty) {
+            foreach ($nodes as $key => &$node) {
+                if ($node['type'] === 'folder') {
+                    $pruneEmpty($node['children']);
+                    if (count($node['children']) === 0) {
+                        unset($nodes[$key]);
+                    }
+                }
+            }
+            $nodes = array_values($nodes);
+        };
+        $pruneEmpty($treeData);
+
+        return view('student.payments.select-lessons', compact('course', 'paidLessonIds', 'treeData'));
     }
 
     public function store(Request $request, Course $course)
     {
-        $data = $request->validate([
-            'lessons' => 'required|array|min:1',
-            'lessons.*' => 'integer|exists:lessons,id',
-            'attachment' => 'required|file|max:10240',
-        ]);
+        $paymentOption = $request->input('payment_option', 'manual');
+
+        if ($paymentOption === 'online') {
+            $data = $request->validate([
+                'lessons' => 'required|array|min:1',
+                'lessons.*' => 'integer|exists:lessons,id',
+            ]);
+        } else {
+            $data = $request->validate([
+                'lessons' => 'required|array|min:1',
+                'lessons.*' => 'integer|exists:lessons,id',
+                'attachment' => 'required|file|max:10240',
+            ]);
+        }
 
         $lessons = Lesson::whereIn('id', $data['lessons'])
-            ->whereHas('section', function ($q) use ($course) {
-                $q->where('course_id', $course->id);
-            })->get();
+            ->where('course_id', $course->id)
+            ->get();
 
         $total = $lessons->sum(function ($l) {
             return (float) ($l->price ?? 0);
         });
+
+        if ($paymentOption === 'online') {
+            $payment = LessonPayment::create([
+                'student_id' => Auth::id(),
+                'course_id' => $course->id,
+                'lessons_ids' => implode(',', $lessons->pluck('id')->all()),
+                'total_cost' => $total,
+                'attachment_path' => 'pending_online',
+                'status' => 0,
+            ]);
+
+            return redirect()->route('payment.lessons.checkout', [$course, $payment]);
+        }
 
         $path = $request->file('attachment')->store('lesson-payments', 'permanent');
 

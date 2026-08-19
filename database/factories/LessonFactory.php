@@ -23,6 +23,15 @@ class LessonFactory extends Factory
             'is_free' => false,
             'is_active' => true,
             'section_id' => CourseSection::factory(),
+            'course_id' => function (array $attributes) {
+                if (isset($attributes['section_id'])) {
+                    $section = \App\Models\CourseSection::find($attributes['section_id']);
+                    if ($section) {
+                        return $section->course_id;
+                    }
+                }
+                return \App\Models\Course::factory();
+            },
         ];
     }
 

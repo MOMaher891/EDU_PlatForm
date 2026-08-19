@@ -120,6 +120,21 @@ class Course extends Model
         return $this->hasMany(CourseSection::class)->orderBy('order_index');
     }
 
+    public function folders()
+    {
+        return $this->hasMany(CourseFolder::class);
+    }
+
+    public function rootFolders()
+    {
+        return $this->hasMany(CourseFolder::class)->whereNull('parent_id')->orderBy('order_index');
+    }
+
+    public function rootLessons()
+    {
+        return $this->hasMany(Lesson::class, 'course_id')->whereNull('folder_id')->orderBy('order_index');
+    }
+
     public function enrollments()
     {
         return $this->hasMany(CourseEnrollment::class);
@@ -162,13 +177,7 @@ class Course extends Model
 
     public function getTotalLessons()
     {
-        if ($this->relationLoaded('sections')) {
-            return $this->sections->sum(function ($section) {
-                return $section->relationLoaded('lessons') ? $section->lessons->count() : $section->lessons()->count();
-            });
-        }
-
-        return \App\Models\Lesson::whereIn('section_id', $this->sections()->pluck('id'))->count();
+        return \App\Models\Lesson::where('course_id', $this->id)->count();
     }
 
     public function getFormattedDurationHours()
@@ -177,7 +186,7 @@ class Course extends Model
             return $this->duration_hours;
         }
 
-        $totalSeconds = \App\Models\Lesson::whereIn('section_id', $this->sections()->pluck('id'))->sum('video_duration');
+        $totalSeconds = \App\Models\Lesson::where('course_id', $this->id)->sum('video_duration');
         if ($totalSeconds > 0) {
             $hours = round($totalSeconds / 3600, 1);
             return $hours > 0 ? $hours : 1;

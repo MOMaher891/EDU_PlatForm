@@ -468,9 +468,24 @@ class PaymentController extends Controller
 
             $user = $payment->user;
             $course = $payment->course;
+            $payableType = $payment->transaction_data['payable_type'] ?? null;
+            $payableId = $payment->transaction_data['payable_id'] ?? null;
             $sectionId = $payment->transaction_data['section_id'] ?? null;
 
-            if ($sectionId) {
+            if ($payableType === \App\Models\LessonPayment::class || $payableType === 'App\Models\LessonPayment') {
+                $lessonPayment = \App\Models\LessonPayment::find($payableId);
+                if ($lessonPayment) {
+                    $lessonPayment->update([
+                        'status' => 1,
+                        'attachment_path' => 'gateway:' . $payment->payment_method
+                    ]);
+                    Log::info('Granted lessons access to student via payment complete', [
+                        'user_id' => $user->id,
+                        'lesson_payment_id' => $lessonPayment->id,
+                        'payment_id' => $payment->id
+                    ]);
+                }
+            } else if ($sectionId) {
                 $section = CourseSection::find($sectionId);
                 if ($section) {
                     $this->sectionAccessService->grantAccess($user, $section, $payment->id, $payment->amount);
@@ -662,5 +677,125 @@ class PaymentController extends Controller
 
         return redirect()->route('student.courses.show', $course)
             ->with('success', 'تم تفعيل الوصول للقسم المجاني بنجاح!');
+    }
+
+    /**
+     * Show checkout page for selected lessons.
+     */
+    public function checkoutLessons(Course $course, \App\Models\LessonPayment $lessonPayment)
+    {
+        try {
+            $user = Auth::user();
+
+            if ($lessonPayment->student_id !== $user->id) {
+                abort(403);
+            }
+
+            if ($lessonPayment->status === 1) {
+                return redirect()->route('student.courses.show', $course)
+                    ->with('info', 'لقد قمت بتفعيل هذه الدروس بالفعل.');
+            }
+
+            $activeGateways = \App\Models\PaymentGateway::where('is_active', true)->orderBy('sort_order', 'asc')->get();
+            $payable = $lessonPayment;
+
+            return view('payment.checkout', compact('course', 'payable', 'activeGateways'));
+        } catch (\Exception $e) {
+            Log::error('Error in checkout lessons: ' , [
+                'user_id' => Auth::id(),
+                'course_id' => $course->id ?? null,
+                'lesson_payment_id' => $lessonPayment->id ?? null,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()->back()->with('error', 'حدث خطأ أثناء تحميل صفحة دفع الدروس. يرجى المحاولة مرة أخرى.');
+        }
+    }
+
+    /**
+     * Process checkout request for selected lessons.
+     */
+    public function processLessons(Request $request, Course $course, \App\Models\LessonPayment $lessonPayment)
+    {
+        try {
+            $request->validate([
+                'gateway' => 'required|in:stripe,paypal,paymob,kashier',
+            ]);
+
+            $user = Auth::user();
+
+            if ($lessonPayment->student_id !== $user->id) {
+                abort(403);
+            }
+
+            if ($request->gateway === 'kashier') {
+                return $this->processKashierPayment($request, $lessonPayment, $user);
+            }
+
+            // Create pending payment record
+            $gatewayModel = \App\Models\PaymentGateway::where('code', $request->gateway)->first();
+            $currency = $gatewayModel ? ($gatewayModel->credentials['currency'] ?? \App\Models\Setting::getCached()->default_currency ?? 'USD') : (\App\Models\Setting::getCached()->default_currency ?? 'USD');
+
+            $settings = \App\Models\Setting::getCached();
+            $platformCurrency = $settings->default_currency ?? 'USD';
+            $commissionRate = (float) ($settings->commission_rate ?? 0) / 100;
+            $totalAmountPlatform = $lessonPayment->getEffectivePrice() * (1 + $commissionRate);
+            $convertedAmount = \App\Models\Setting::convert($totalAmountPlatform, $platformCurrency, $currency);
+
+            $payment = Payment::create([
+                'user_id' => $user->id,
+                'course_id' => $course->id,
+                'amount' => $convertedAmount,
+                'currency' => $currency,
+                'payment_method' => $request->gateway,
+                'payment_id' => 'PAY-' . Str::random(10),
+                'status' => 'pending',
+                'transaction_data' => [
+                    'course_title' => $course->title,
+                    'payable_type' => get_class($lessonPayment),
+                    'payable_id' => $lessonPayment->id,
+                    'original_price' => $lessonPayment->total_cost,
+                    'effective_price' => $lessonPayment->getEffectivePrice(),
+                    'platform_currency' => $platformCurrency,
+                    'original_amount' => $totalAmountPlatform,
+                ]
+            ]);
+
+            // Process payment through resolved gateway strategy
+            $result = $this->paymentGatewayService->processPayment($payment, $request, $request->gateway);
+
+            if ($result['success']) {
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json($result);
+                }
+
+                if (isset($result['data']['redirect_url'])) {
+                    return redirect($result['data']['redirect_url']);
+                }
+
+                $this->completePaymentAndEnroll($payment, $result['data'] ?? []);
+
+                return redirect()->route('payment.success', $payment)
+                    ->with('success', 'تم الدفع بنجاح! تم تفعيل الدروس.');
+            } else {
+                $payment->update(['status' => 'failed']);
+
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json($result, 400);
+                }
+
+                return redirect()->route('payment.failed', $payment)
+                    ->with('error', 'فشل في الدفع: ' . $result['message']);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error in process lessons payment: ' , [
+                'user_id' => Auth::id(),
+                'course_id' => $course->id ?? null,
+                'lesson_payment_id' => $lessonPayment->id ?? null,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()->back()->with('error', 'حدث خطأ أثناء معالجة دفع الدروس. يرجى المحاولة مرة أخرى.');
+        }
     }
 }
