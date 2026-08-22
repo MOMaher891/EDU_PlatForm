@@ -165,7 +165,7 @@
                                     <div class="col-md-6">
                                         <div class="d-flex align-items-start">
                                             <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                            <span>الحصول على شهادة معتمدة</span>
+                                            <span>امتحانات وتقييمات دورية مستمرة</span>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -385,10 +385,7 @@
                                     <i class="fas fa-play me-2"></i>
                                     متابعة التعلم
                                 </a>
-                                <button class="btn btn-outline-primary">
-                                    <i class="fas fa-download me-2"></i>
-                                    تحميل الشهادة
-                                </button>
+                                 <!-- Removed certificate download button -->
                             </div>
                         @else
                             @if(isset($paidLessonIds) && count($paidLessonIds) > 0)
@@ -424,7 +421,7 @@
                                         </div>
                                     @endif
                                 @endif
-                                <p class="text-muted mb-0">سعر لمرة واحدة • وصول مدى الحياة</p>
+                                <p class="text-muted mb-0">سعر لمرة واحدة • وصول طوال العام الدراسي</p>
                             </div>
 
                             @auth
@@ -483,12 +480,12 @@
                                 <span>{{ $course->getFormattedDurationHours() }} ساعة من المحتوى</span>
                             </li>
                             <li class="d-flex align-items-center mb-3">
-                                <i class="fas fa-infinity text-info me-3"></i>
-                                <span>وصول مدى الحياة</span>
+                                <i class="fas fa-calendar-alt text-info me-3"></i>
+                                <span>وصول طوال العام الدراسي</span>
                             </li>
                             <li class="d-flex align-items-center mb-3">
-                                <i class="fas fa-certificate text-warning me-3"></i>
-                                <span>شهادة إتمام معتمدة</span>
+                                <i class="fas fa-clipboard-list text-warning me-3"></i>
+                                <span>امتحانات وتقييمات دورية</span>
                             </li>
                             <li class="d-flex align-items-center mb-3">
                                 <i class="fas fa-mobile-alt text-secondary me-3"></i>

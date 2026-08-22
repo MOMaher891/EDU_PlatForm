@@ -20,7 +20,7 @@
                     </h1>
                     <p class="lead text-muted mb-4 fs-5">
                         اكتشف آلاف الكورسات في مختلف المجالات وطور مهاراتك مع خبراء متخصصين.
-                        ابدأ رحلة التعلم اليوم واحصل على شهادات معتمدة.
+                        ابدأ رحلة التعلم اليوم مع امتحانات وتقييمات دورية.
                     </p>
                     <div class="hero-stats row g-3 mb-4">
                         <div class="col-4">
@@ -101,143 +101,6 @@
         <div class="position-absolute" style="top: 10%; right: 10%; width: 100px; height: 100px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; opacity: 0.1;"></div>
         <div class="position-absolute" style="bottom: 20%; left: 15%; width: 150px; height: 150px; background: linear-gradient(135deg, #f093fb, #f5576c); border-radius: 50%; opacity: 0.1;"></div>
         <div class="position-absolute" style="top: 50%; left: 5%; width: 80px; height: 80px; background: linear-gradient(135deg, #4facfe, #00f2fe); border-radius: 50%; opacity: 0.1;"></div>
-    </div>
-</section>
-
-<!-- Features Section -->
-<section class="py-5 bg-light">
-    <div class="container">
-        <div class="row text-center mb-5" data-aos="fade-up">
-            <div class="col-12">
-                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3">
-                    لماذا نحن؟
-                </span>
-                <h2 class="display-5 fw-bold mb-3">مميزات تجعلنا الأفضل</h2>
-                <p class="lead text-muted">نوفر لك تجربة تعليمية متكاملة ومتطورة</p>
-            </div>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-4">
-                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                                <i class="fas fa-play text-primary fa-2x"></i>
-                            </div>
-                        </div>
-                        <h3 class="h4 fw-bold mb-3">فيديوهات عالية الجودة</h3>
-                        <p class="text-muted">محتوى مرئي بدقة 4K مع شرح واضح ومفصل لضمان فهم أفضل وتجربة تعليمية ممتازة</p>
-                        <div class="feature-stats mt-3">
-                            <small class="text-primary fw-bold">
-                                <i class="fas fa-check-circle me-1"></i>
-                                جودة 4K
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-4">
-                            <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                                <i class="fas fa-certificate text-success fa-2x"></i>
-                            </div>
-                        </div>
-                        <h3 class="h4 fw-bold mb-3">شهادات معتمدة</h3>
-                        <p class="text-muted">احصل على شهادات إتمام معتمدة دولياً تضيف قيمة لسيرتك الذاتية وتفتح لك آفاق جديدة</p>
-                        <div class="feature-stats mt-3">
-                            <small class="text-success fw-bold">
-                                <i class="fas fa-award me-1"></i>
-                                معتمدة دولياً
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-4">
-                            <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                                <i class="fas fa-users text-warning fa-2x"></i>
-                            </div>
-                        </div>
-                        <h3 class="h4 fw-bold mb-3">مدربين خبراء</h3>
-                        <p class="text-muted">تعلم من أفضل المتخصصين والخبراء في مجالاتهم مع سنوات من الخبرة العملية والأكاديمية</p>
-                        <div class="feature-stats mt-3">
-                            <small class="text-warning fw-bold">
-                                <i class="fas fa-star me-1"></i>
-                                خبرة +10 سنوات
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-4">
-                            <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                                <i class="fas fa-mobile-alt text-info fa-2x"></i>
-                            </div>
-                        </div>
-                        <h3 class="h4 fw-bold mb-3">تعلم في أي مكان</h3>
-                        <p class="text-muted">منصة متجاوبة تعمل على جميع الأجهزة، تعلم من الهاتف أو الكمبيوتر في أي وقت ومكان</p>
-                        <div class="feature-stats mt-3">
-                            <small class="text-info fw-bold">
-                                <i class="fas fa-clock me-1"></i>
-                                24/7 متاح
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-4">
-                            <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                                <i class="fas fa-headset text-danger fa-2x"></i>
-                            </div>
-                        </div>
-                        <h3 class="h4 fw-bold mb-3">دعم فني متميز</h3>
-                        <p class="text-muted">فريق دعم فني متخصص متاح على مدار الساعة لمساعدتك في أي استفسار أو مشكلة تقنية</p>
-                        <div class="feature-stats mt-3">
-                            <small class="text-danger fw-bold">
-                                <i class="fas fa-phone me-1"></i>
-                                دعم فوري
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-4">
-                            <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                                <i class="fas fa-infinity text-secondary fa-2x"></i>
-                            </div>
-                        </div>
-                        <h3 class="h4 fw-bold mb-3">وصول مدى الحياة</h3>
-                        <p class="text-muted">بمجرد شراء الكورس، يمكنك الوصول إليه مدى الحياة مع جميع التحديثات والإضافات الجديدة</p>
-                        <div class="feature-stats mt-3">
-                            <small class="text-secondary fw-bold">
-                                <i class="fas fa-infinity me-1"></i>
-                                إلى الأبد
-                            </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </section>
 
@@ -365,6 +228,143 @@
     </div>
 </section>
 
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5" data-aos="fade-up">
+            <div class="col-12">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3">
+                    لماذا نحن؟
+                </span>
+                <h2 class="display-5 fw-bold mb-3">مميزات تجعلنا الأفضل</h2>
+                <p class="lead text-muted">نوفر لك تجربة تعليمية متكاملة ومتطورة</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                <i class="fas fa-play text-primary fa-2x"></i>
+                            </div>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">فيديوهات عالية الجودة</h3>
+                        <p class="text-muted">محتوى مرئي بدقة 4K مع شرح واضح ومفصل لضمان فهم أفضل وتجربة تعليمية ممتازة</p>
+                        <div class="feature-stats mt-3">
+                            <small class="text-primary fw-bold">
+                                <i class="fas fa-check-circle me-1"></i>
+                                جودة 4K
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                <i class="fas fa-clipboard-list text-success fa-2x"></i>
+                            </div>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">امتحانات وتقييمات مستمرة</h3>
+                        <p class="text-muted">امتحانات دورية بعد كل وحدة لتقييم مستواك وتجهيزك للامتحانات النهائية بشكل ممتاز</p>
+                        <div class="feature-stats mt-3">
+                            <small class="text-success fw-bold">
+                                <i class="fas fa-check-double me-1"></i>
+                                تقييم دوري
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                <i class="fas fa-users text-warning fa-2x"></i>
+                            </div>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">مدربين خبراء</h3>
+                        <p class="text-muted">تعلم من أفضل المتخصصين والخبراء في مجالاتهم مع سنوات من الخبرة العملية والأكاديمية</p>
+                        <div class="feature-stats mt-3">
+                            <small class="text-warning fw-bold">
+                                <i class="fas fa-star me-1"></i>
+                                خبرة +10 سنوات
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                <i class="fas fa-mobile-alt text-info fa-2x"></i>
+                            </div>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">تعلم في أي مكان</h3>
+                        <p class="text-muted">منصة متجاوبة تعمل على جميع الأجهزة، تعلم من الهاتف أو الكمبيوتر في أي وقت ومكان</p>
+                        <div class="feature-stats mt-3">
+                            <small class="text-info fw-bold">
+                                <i class="fas fa-clock me-1"></i>
+                                24/7 متاح
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                <i class="fas fa-headset text-danger fa-2x"></i>
+                            </div>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">دعم فني متميز</h3>
+                        <p class="text-muted">فريق دعم فني متخصص متاح على مدار الساعة لمساعدتك في أي استفسار أو مشكلة تقنية</p>
+                        <div class="feature-stats mt-3">
+                            <small class="text-danger fw-bold">
+                                <i class="fas fa-phone me-1"></i>
+                                دعم فوري
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                <i class="fas fa-calendar-alt text-secondary fa-2x"></i>
+                            </div>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">متابعة دراسية مستمرة</h3>
+                        <p class="text-muted">إمكانية الوصول للمحتوى والتفاعل مع المدرس طوال فترة العام الدراسي الحالي</p>
+                        <div class="feature-stats mt-3">
+                            <small class="text-secondary fw-bold">
+                                <i class="fas fa-calendar-check me-1"></i>
+                                حتى نهاية العام
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Statistics Section -->
 <section class="py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
     <div class="container position-relative">
@@ -452,7 +452,7 @@
                             <div class="col-auto">
                                 <small class="text-muted">
                                     <i class="fas fa-check text-success me-1" aria-hidden="true"></i>
-                                    شهادات معتمدة
+                                    تقييم وامتحانات دورية
                                 </small>
                             </div>
                             <div class="col-auto">

@@ -192,12 +192,12 @@
                                                 </div>
                                             </div>
                                             <div class="feature-item d-flex align-items-center mb-3">
-                                                <i class="fas fa-certificate fa-2x me-3"></i>
-                                                <div class="text-start">
-                                                    <h6 class="fw-bold mb-1">شهادات معتمدة</h6>
-                                                    <small class="opacity-75">احصل على شهادات معترف بها دولياً</small>
-                                                </div>
-                                            </div>
+                                                 <i class="fas fa-clipboard-list fa-2x me-3"></i>
+                                                 <div class="text-start">
+                                                     <h6 class="fw-bold mb-1">امتحانات وتقييمات مستمرة</h6>
+                                                     <small class="opacity-75">تقييم مستمر لمستوى الطالب طوال العام</small>
+                                                 </div>
+                                             </div>
                                             <div class="feature-item d-flex align-items-center mb-3">
                                                 <i class="fas fa-users fa-2x me-3"></i>
                                                 <div class="text-start">

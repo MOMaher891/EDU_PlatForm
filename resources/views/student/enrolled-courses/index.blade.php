@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'كورساتي المسجلة')
+@section('title', 'كورساتي')
 
 @section('content')
 <div class="enrolled-courses-page">
@@ -11,7 +11,7 @@
                 <div class="col-md-8" data-aos="fade-right">
                     <div class="text-white">
                         <h1 class="display-5 fw-bold mb-2">
-                            كورساتي المسجلة 📚
+                            كورساتي 📚
                         </h1>
                         <p class="lead mb-0">تابع تقدمك في جميع الكورسات المسجلة</p>
                     </div>
@@ -52,7 +52,7 @@
                 </li>
                 <li class="breadcrumb-item active" aria-current="page">
                     <i class="fas fa-graduation-cap me-1"></i>
-                    كورساتي المسجلة
+                    كورساتي
                 </li>
             </ol>
         </nav>
@@ -60,74 +60,96 @@
         <!-- Filters and Search Section -->
         <div class="filters-section mb-4" data-aos="fade-up">
             <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <form action="{{ route('student.enrolled-courses.index') }}" method="GET" class="row g-3">
-                        <!-- Search -->
-                        <div class="col-md-4">
-                            <div class="input-group">
-                                <span class="input-group-text bg-primary text-white">
-                                    <i class="fas fa-search"></i>
-                                </span>
-                                <input type="text"
-                                       name="search"
-                                       class="form-control"
-                                       placeholder="ابحث في الكورسات..."
-                                       value="{{ request('search') }}">
+                <!-- Collapsible Header -->
+                <div class="card-header bg-transparent border-0 py-3 d-flex justify-content-between align-items-center" 
+                     data-bs-toggle="collapse" 
+                     data-bs-target="#filterCollapse" 
+                     aria-expanded="{{ request()->hasAny(['search', 'status', 'category', 'sort']) ? 'true' : 'false' }}" 
+                     aria-controls="filterCollapse"
+                     style="cursor: pointer;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-filter text-primary"></i>
+                        <h5 class="fw-bold mb-0">البحث والتصفية</h5>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        @if(request()->hasAny(['search', 'status', 'category', 'sort']))
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill small px-2 py-1">تصفية نشطة</span>
+                        @endif
+                        <i class="fas fa-chevron-down text-muted transition-transform" id="filterChevron"></i>
+                    </div>
+                </div>
+
+                <!-- Collapsible Body -->
+                <div class="collapse {{ request()->hasAny(['search', 'status', 'category', 'sort']) ? 'show' : '' }}" id="filterCollapse">
+                    <div class="card-body pt-0">
+                        <form action="{{ route('student.enrolled-courses.index') }}" method="GET" class="row g-3">
+                            <!-- Search -->
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-primary text-white">
+                                        <i class="fas fa-search"></i>
+                                    </span>
+                                    <input type="text"
+                                           name="search"
+                                           class="form-control"
+                                           placeholder="ابحث في الكورسات..."
+                                           value="{{ request('search') }}">
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- Status Filter -->
-                        <div class="col-md-2">
-                            <select name="status" class="form-select">
-                                <option value="">جميع الحالات</option>
-                                <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>
-                                    مكتملة
-                                </option>
-                                <option value="in_progress" {{ request('status') == 'in_progress' ? 'selected' : '' }}>
-                                    قيد التقدم
-                                </option>
-                                <option value="not_started" {{ request('status') == 'not_started' ? 'selected' : '' }}>
-                                    لم تبدأ
-                                </option>
-                            </select>
-                        </div>
-
-                        <!-- Category Filter -->
-                        <div class="col-md-2">
-                            <select name="category" class="form-select">
-                                <option value="">جميع التصنيفات</option>
-                                @foreach($categories as $category)
-                                    <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
-                                        {{ $category->name }}
+                            <!-- Status Filter -->
+                            <div class="col-md-2">
+                                <select name="status" class="form-select">
+                                    <option value="">جميع الحالات</option>
+                                    <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>
+                                        مكتملة
                                     </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Sort -->
-                        <div class="col-md-2">
-                            <select name="sort" class="form-select">
-                                <option value="recent" {{ request('sort') == 'recent' ? 'selected' : '' }}>الأحدث</option>
-                                <option value="title" {{ request('sort') == 'title' ? 'selected' : '' }}>العنوان</option>
-                                <option value="progress" {{ request('sort') == 'progress' ? 'selected' : '' }}>التقدم</option>
-                                <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>الأقدم</option>
-                            </select>
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="col-md-2">
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-filter me-1"></i>
-                                    تطبيق
-                                </button>
-                                <a href="{{ route('student.enrolled-courses.index') }}" class="btn btn-outline-secondary">
-                                    <i class="fas fa-undo me-1"></i>
-                                    إعادة تعيين
-                                </a>
+                                    <option value="in_progress" {{ request('status') == 'in_progress' ? 'selected' : '' }}>
+                                        قيد التقدم
+                                    </option>
+                                    <option value="not_started" {{ request('status') == 'not_started' ? 'selected' : '' }}>
+                                        لم تبدأ
+                                    </option>
+                                </select>
                             </div>
-                        </div>
-                    </form>
+
+                            <!-- Category Filter -->
+                            <div class="col-md-2">
+                                <select name="category" class="form-select">
+                                    <option value="">جميع التصنيفات</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                                            {{ $category->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Sort -->
+                            <div class="col-md-2">
+                                <select name="sort" class="form-select">
+                                    <option value="recent" {{ request('sort') == 'recent' ? 'selected' : '' }}>الأحدث</option>
+                                    <option value="title" {{ request('sort') == 'title' ? 'selected' : '' }}>العنوان</option>
+                                    <option value="progress" {{ request('sort') == 'progress' ? 'selected' : '' }}>التقدم</option>
+                                    <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>الأقدم</option>
+                                </select>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="col-md-2">
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-filter me-1"></i>
+                                        تطبيق
+                                    </button>
+                                    <a href="{{ route('student.enrolled-courses.index') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-undo me-1"></i>
+                                        إعادة تعيين
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -263,6 +285,12 @@
 
 @push('styles')
 <style>
+    #filterChevron {
+        transition: transform 0.3s ease;
+    }
+    [aria-expanded="true"] #filterChevron {
+        transform: rotate(180deg);
+    }
     .page-header {
         position: relative;
         overflow: hidden;

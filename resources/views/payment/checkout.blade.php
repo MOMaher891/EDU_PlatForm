@@ -431,9 +431,9 @@
                             <div class="benefits-check-list mb-4">
                                 <p class="list-title mb-2">مميزات العضوية الفورية:</p>
                                 <ul class="list-unstyled mb-0">
-                                    <li><i class="fas fa-check text-emerald-500"></i>وصول فوري ومدى الحياة للمحتوى</li>
+                                    <li><i class="fas fa-check text-emerald-500"></i>وصول فوري طوال العام الدراسي</li>
                                     <li><i class="fas fa-check text-emerald-500"></i>مشاهدة على الهواتف والأجهزة اللوحية</li>
-                                    <li><i class="fas fa-check text-emerald-500"></i>شهادة إتمام معتمدة فورية</li>
+                                    <li><i class="fas fa-check text-emerald-500"></i>امتحانات وتقييمات دورية مستمرة</li>
                                 </ul>
                             </div>
 

@@ -416,11 +416,12 @@
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.payment-gateways.index') }}"><i class="fas fa-wallet me-2 text-warning"></i>بوابات الدفع الإلكتروني</a></li>
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.transactions.index') }}"><i class="fas fa-file-invoice-dollar me-2 text-info"></i>سجل المعاملات والمدفوعات</a></li>
                             @else
-                                <li><a class="dropdown-item py-2 text-start" href="#"><i class="fas fa-user me-2 text-primary"></i>الملف الشخصي</a></li>
+                                <li><a class="dropdown-item py-2 text-start" href="{{ route('profile.edit') }}"><i class="fas fa-user me-2 text-primary"></i>الملف الشخصي</a></li>
                             @endif
                             
                             @if(auth()->user()->isStudent())
-                                <li><a class="dropdown-item py-2 text-start" href="{{ route('student.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-success"></i>لوحة التحكم</a></li>
+                                <li><a class="dropdown-item py-2 text-start {{ request()->routeIs('student.dashboard') ? 'active' : '' }}" href="{{ route('student.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-success"></i>لوحة التحكم</a></li>
+                                <li><a class="dropdown-item py-2 text-start {{ request()->routeIs('student.enrolled-courses.index') ? 'active' : '' }}" href="{{ route('student.enrolled-courses.index') }}"><i class="fas fa-graduation-cap me-2 text-primary"></i>كورساتي</a></li>
                             @elseif(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.dashboard') }}"><i class="fas fa-cog me-2 text-info"></i>إدارة النظام</a></li>
                             @endif
@@ -480,9 +481,15 @@
                     @auth
                         @if(auth()->user()->isStudent())
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('student.dashboard') }}">
+                                <a class="nav-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}" href="{{ route('student.dashboard') }}">
                                     <i class="fas fa-tachometer-alt me-1"></i>
                                     لوحة التحكم
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('student.enrolled-courses.index') ? 'active' : '' }}" href="{{ route('student.enrolled-courses.index') }}">
+                                    <i class="fas fa-graduation-cap me-1"></i>
+                                    كورساتي
                                 </a>
                             </li>
                         @elseif(auth()->user()->isAdmin())
@@ -530,8 +537,14 @@
                                 @if(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item" href="{{ route('admin.profile') }}"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
                                 @else
-                                <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
+                                <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
                                 @endif
+
+                                @if(auth()->user()->isStudent())
+                                <li><a class="dropdown-item" href="{{ route('student.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-success"></i>لوحة التحكم</a></li>
+                                <li><a class="dropdown-item" href="{{ route('student.enrolled-courses.index') }}"><i class="fas fa-graduation-cap me-2 text-primary"></i>كورساتي</a></li>
+                                @endif
+
                                 @if(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i class="fas fa-cog me-2"></i>إعدادات النظام</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.payment-gateways.index') }}"><i class="fas fa-wallet me-2"></i>بوابات الدفع الإلكتروني</a></li>
