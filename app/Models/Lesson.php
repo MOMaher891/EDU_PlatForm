@@ -26,7 +26,11 @@ class Lesson extends Model
         'order_index',
         'price',
         'is_free',
-        'is_active'
+        'is_active',
+        'exam_id',
+        'prerequisite_exam_id',
+        'required_pass_percentage',
+        'is_prerequisite_mandatory'
     ];
 
     protected $casts = [
@@ -34,7 +38,11 @@ class Lesson extends Model
         'is_active' => 'boolean',
         'video_duration' => 'integer',
         'file_size' => 'integer',
-        'price' => 'decimal:2'
+        'price' => 'decimal:2',
+        'exam_id' => 'integer',
+        'prerequisite_exam_id' => 'integer',
+        'required_pass_percentage' => 'integer',
+        'is_prerequisite_mandatory' => 'boolean'
     ];
 
     public function section()
@@ -60,6 +68,64 @@ class Lesson extends Model
     public function activities()
     {
         return $this->hasMany(Activity::class);
+    }
+
+    public function exam()
+    {
+        return $this->belongsTo(Exam::class, 'exam_id');
+    }
+
+    public function prerequisiteExam()
+    {
+        return $this->belongsTo(Exam::class, 'prerequisite_exam_id');
+    }
+
+    public function exceptions()
+    {
+        return $this->hasMany(LessonStudentException::class, 'lesson_id');
+    }
+
+    /**
+     * Get is_free attribute dynamically.
+     * A lesson is free if its database is_free column is true, OR if its price is null or <= 0.
+     */
+    public function getIsFreeAttribute($value)
+    {
+        return (bool) $value || !$this->price || $this->price <= 0;
+    }
+
+    /**
+     * Check if this lesson is accessible by a student.
+     */
+    public function isAccessibleBy(User $student): bool
+    {
+        if ($student->isAdmin() || $student->isInstructor()) {
+            return true;
+        }
+
+        if (!$this->is_prerequisite_mandatory || !$this->prerequisite_exam_id) {
+            return true;
+        }
+
+        $hasException = $this->exceptions()
+            ->where('student_id', $student->id)
+            ->exists();
+
+        if ($hasException) {
+            return true;
+        }
+
+        $bestAttempt = ExamAttempt::where('student_id', $student->id)
+            ->where('exam_id', $this->prerequisite_exam_id)
+            ->where('status', 'completed')
+            ->orderByDesc('percentage')
+            ->first();
+
+        if ($bestAttempt && $bestAttempt->percentage >= $this->required_pass_percentage) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -125,9 +191,9 @@ class Lesson extends Model
     }
 
     /**
-     * Get the video URL (either external URL or uploaded file)
+     * Get the playable video URL (either external URL or uploaded file)
      */
-    public function getVideoUrlAttribute()
+    public function getPlayableVideoUrlAttribute()
     {
         // If there's an external video URL, return it
         if ($this->attributes['video_url'] ?? null) {

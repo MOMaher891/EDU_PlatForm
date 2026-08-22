@@ -1,0 +1,658 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Course;
+use App\Models\Exam;
+use App\Models\Question;
+use App\Models\QuestionOption;
+use App\Models\ExamAttempt;
+use App\Models\StudentAnswer;
+use App\Models\Lesson;
+use App\Models\LessonStudentException;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
+class ExamController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
+    protected function getRoutePrefix()
+    {
+        return request()->is('admin/*') ? 'admin' : 'instructor';
+    }
+
+    /**
+     * List all exams system-wide for the Admin panel.
+     */
+    public function adminIndex(Request $request)
+    {
+        $exams = Exam::with(['course'])->withCount('questions')->latest()->paginate(15);
+        $routePrefix = 'admin';
+        return view('admin.exams.index', compact('exams', 'routePrefix'));
+    }
+
+    /**
+     * Check if user is authorized to manage exams for this course.
+     */
+    protected function authorizeInstructor(Course $course)
+    {
+        $user = Auth::user();
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        if (!$user->isInstructor() || $course->instructor_id !== $user->id) {
+            abort(403, 'غير مصرح لك بإدارة هذا الكورس.');
+        }
+    }
+
+    /**
+     * List all exams, manual grading queues, and exceptions.
+     */
+    public function index(Course $course)
+    {
+        $this->authorizeInstructor($course);
+
+        $exams = $course->exams()->withCount('questions')->get();
+
+        // Attempts with pending grading status
+        $pendingAttempts = ExamAttempt::whereIn('exam_id', $exams->pluck('id'))
+            ->where('grading_status', 'pending_teacher_grade')
+            ->where('status', 'completed')
+            ->with(['exam', 'student'])
+            ->orderBy('submitted_at', 'asc')
+            ->get();
+
+        // Course lessons that can have prerequisites
+        $lessons = Lesson::where('course_id', $course->id)
+            ->where('is_active', true)
+            ->with(['prerequisiteExam', 'exceptions.student', 'exceptions.granter'])
+            ->get();
+
+        // Enrolled students for exceptions dropdown
+        $students = User::whereHas('enrollments', function($q) use ($course) {
+            $q->where('course_id', $course->id);
+        })->get();
+
+        $routePrefix = $this->getRoutePrefix();
+        return view('instructor.courses.exams_manager', compact('course', 'exams', 'pendingAttempts', 'lessons', 'students', 'routePrefix'));
+    }
+
+    /**
+     * Show the exam builder for creating a new exam.
+     */
+    public function create(Course $course)
+    {
+        $this->authorizeInstructor($course);
+        $routePrefix = $this->getRoutePrefix();
+        
+        $lessons = Lesson::where('course_id', $course->id)
+            ->where('file_type', '!=', 'quiz')
+            ->orderBy('order_index')
+            ->get();
+
+        return view('instructor.courses.exam_builder', [
+            'course' => $course,
+            'exam' => null,
+            'questionsJson' => json_encode([]),
+            'routePrefix' => $routePrefix,
+            'lessons' => $lessons,
+            'currentDependentLessonId' => null,
+        ]);
+    }
+
+    /**
+     * Store a newly created exam and its questions.
+     */
+    public function store(Request $request, Course $course)
+    {
+        $this->authorizeInstructor($course);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'duration_minutes' => 'required|integer|min:1',
+            'pass_percentage' => 'required|integer|min:1|max:100',
+            'max_attempts' => 'required|integer|min:1',
+            'is_published' => 'boolean',
+            'show_answers_mode' => 'required|in:immediately,after_exam_ends,specific_date,manual,never',
+            'answers_visible_at' => 'nullable|date_format:Y-m-d\TH:i',
+            'start_time' => 'nullable|date_format:Y-m-d\TH:i',
+            'end_time' => 'nullable|date_format:Y-m-d\TH:i',
+            'questions' => 'required|array|min:1',
+            'questions.*.question_text' => 'required|string',
+            'questions.*.question_type' => 'required|in:mcq,true_false,essay',
+            'questions.*.essay_submission_type' => 'nullable|required_if:questions.*.question_type,essay|in:text_only,file_only,both',
+            'questions.*.marks' => 'required|numeric|min:0.1',
+            'questions.*.explanation' => 'nullable|string',
+            'questions.*.options' => 'nullable|required_if:questions.*.question_type,mcq|array',
+            'questions.*.options.*.option_text' => 'nullable|string',
+            'questions.*.options.*.is_correct' => 'boolean',
+            'questions.*.tf_correct' => 'nullable|string|in:true,false',
+            'dependent_lesson_id' => 'nullable|integer|exists:lessons,id',
+        ]);
+
+        try {
+            DB::transaction(function() use ($validated, $course, $request) {
+                // Compute total marks
+                $totalMarks = collect($validated['questions'])->sum('marks');
+
+                $exam = Exam::create([
+                    'course_id' => $course->id,
+                    'title' => $validated['title'],
+                    'description' => $validated['description'],
+                    'duration_minutes' => $validated['duration_minutes'],
+                    'pass_percentage' => $validated['pass_percentage'],
+                    'total_marks' => $totalMarks,
+                    'max_attempts' => $validated['max_attempts'],
+                    'is_published' => $request->boolean('is_published'),
+                    'show_answers_mode' => $validated['show_answers_mode'],
+                    'answers_visible_at' => ($validated['answers_visible_at'] ?? null) ? \Carbon\Carbon::parse($validated['answers_visible_at']) : null,
+                    'start_time' => ($validated['start_time'] ?? null) ? \Carbon\Carbon::parse($validated['start_time']) : null,
+                    'end_time' => ($validated['end_time'] ?? null) ? \Carbon\Carbon::parse($validated['end_time']) : null,
+                ]);
+
+                // Auto-create/link Lesson
+                $depLessonId = $request->input('dependent_lesson_id');
+                if ($depLessonId) {
+                    $depLesson = Lesson::where('id', $depLessonId)->where('course_id', $course->id)->first();
+                    if ($depLesson) {
+                        // Shift order index of other lessons in target folder
+                        Lesson::where('course_id', $course->id)
+                            ->where('folder_id', $depLesson->folder_id)
+                            ->where('order_index', '>=', $depLesson->order_index)
+                            ->increment('order_index');
+
+                        // Create quiz lesson
+                        Lesson::create([
+                            'course_id' => $course->id,
+                            'folder_id' => $depLesson->folder_id,
+                            'title' => $exam->title,
+                            'file_type' => 'quiz',
+                            'exam_id' => $exam->id,
+                            'order_index' => $depLesson->order_index,
+                            'is_free' => $depLesson->is_free,
+                            'is_active' => true
+                        ]);
+
+                        // Set prerequisite
+                        $depLesson->update([
+                            'prerequisite_exam_id' => $exam->id,
+                            'required_pass_percentage' => $exam->pass_percentage,
+                            'is_prerequisite_mandatory' => true
+                        ]);
+                    }
+                }
+
+                foreach ($validated['questions'] as $qIndex => $qData) {
+                    $question = Question::create([
+                        'exam_id' => $exam->id,
+                        'question_text' => $qData['question_text'],
+                        'question_type' => $qData['question_type'],
+                        'essay_submission_type' => $qData['question_type'] === 'essay' ? ($qData['essay_submission_type'] ?? 'text_only') : null,
+                        'marks' => $qData['marks'],
+                        'explanation' => $qData['explanation'] ?? null,
+                        'sort_order' => $qIndex,
+                    ]);
+
+                    if ($qData['question_type'] === 'mcq' && !empty($qData['options'])) {
+                        foreach ($qData['options'] as $oData) {
+                            QuestionOption::create([
+                                'question_id' => $question->id,
+                                'option_text' => $oData['option_text'],
+                                'is_correct' => isset($oData['is_correct']) ? (bool) $oData['is_correct'] : false,
+                            ]);
+                        }
+                    } elseif ($qData['question_type'] === 'true_false') {
+                        // True/False correct choice is boolean
+                        $correctChoice = isset($qData['tf_correct']) ? $qData['tf_correct'] : 'true';
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => 'صح',
+                            'is_correct' => $correctChoice === 'true',
+                        ]);
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => 'خطأ',
+                            'is_correct' => $correctChoice === 'false',
+                        ]);
+                    }
+                }
+            });
+
+            return response()->json(['success' => true, 'redirect' => route($this->getRoutePrefix() . '.courses.exams.index', $course)]);
+
+        } catch (\Exception $e) {
+            Log::error('Error storing exam: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return response()->json(['success' => false, 'message' => 'حدث خطأ أثناء حفظ الاختبار: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Show the exam builder for editing an exam.
+     */
+    public function edit(Exam $exam)
+    {
+        $this->authorizeInstructor($exam->course);
+
+        // Load questions with options
+        $questions = Question::where('exam_id', $exam->id)
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function($q) {
+                $qArr = [
+                    'question_text' => $q->question_text,
+                    'question_type' => $q->question_type,
+                    'essay_submission_type' => $q->essay_submission_type,
+                    'marks' => (float) $q->marks,
+                    'explanation' => $q->explanation,
+                ];
+
+                if ($q->question_type === 'mcq') {
+                    $qArr['options'] = QuestionOption::where('question_id', $q->id)
+                        ->get()
+                        ->map(fn($o) => [
+                            'option_text' => $o->option_text,
+                            'is_correct' => (bool) $o->is_correct
+                        ])->toArray();
+                } elseif ($q->question_type === 'true_false') {
+                    $trueOpt = QuestionOption::where('question_id', $q->id)->where('option_text', 'صح')->first();
+                    $qArr['tf_correct'] = ($trueOpt && $trueOpt->is_correct) ? 'true' : 'false';
+                }
+
+                return $qArr;
+            });
+
+        $routePrefix = $this->getRoutePrefix();
+        
+        $lessons = Lesson::where('course_id', $exam->course_id)
+            ->where('file_type', '!=', 'quiz')
+            ->orderBy('order_index')
+            ->get();
+            
+        $currentDependentLesson = Lesson::where('prerequisite_exam_id', $exam->id)->first();
+
+        return view('instructor.courses.exam_builder', [
+            'course' => $exam->course,
+            'exam' => $exam,
+            'questionsJson' => json_encode($questions),
+            'routePrefix' => $routePrefix,
+            'lessons' => $lessons,
+            'currentDependentLessonId' => $currentDependentLesson ? $currentDependentLesson->id : null,
+        ]);
+    }
+
+    /**
+     * Update exam and recreate questions.
+     */
+    public function update(Request $request, Exam $exam)
+    {
+        $this->authorizeInstructor($exam->course);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'duration_minutes' => 'required|integer|min:1',
+            'pass_percentage' => 'required|integer|min:1|max:100',
+            'max_attempts' => 'required|integer|min:1',
+            'is_published' => 'boolean',
+            'show_answers_mode' => 'required|in:immediately,after_exam_ends,specific_date,manual,never',
+            'answers_visible_at' => 'nullable|date_format:Y-m-d\TH:i',
+            'start_time' => 'nullable|date_format:Y-m-d\TH:i',
+            'end_time' => 'nullable|date_format:Y-m-d\TH:i',
+            'questions' => 'required|array|min:1',
+            'questions.*.question_text' => 'required|string',
+            'questions.*.question_type' => 'required|in:mcq,true_false,essay',
+            'questions.*.essay_submission_type' => 'nullable|required_if:questions.*.question_type,essay|in:text_only,file_only,both',
+            'questions.*.marks' => 'required|numeric|min:0.1',
+            'questions.*.explanation' => 'nullable|string',
+            'questions.*.options' => 'nullable|required_if:questions.*.question_type,mcq|array',
+            'questions.*.options.*.option_text' => 'nullable|string',
+            'questions.*.options.*.is_correct' => 'boolean',
+            'questions.*.tf_correct' => 'nullable|string|in:true,false',
+            'dependent_lesson_id' => 'nullable|integer|exists:lessons,id',
+        ]);
+
+        try {
+            DB::transaction(function() use ($validated, $exam, $request) {
+                // Compute total marks
+                $totalMarks = collect($validated['questions'])->sum('marks');
+
+                $exam->update([
+                    'title' => $validated['title'],
+                    'description' => $validated['description'],
+                    'duration_minutes' => $validated['duration_minutes'],
+                    'pass_percentage' => $validated['pass_percentage'],
+                    'total_marks' => $totalMarks,
+                    'max_attempts' => $validated['max_attempts'],
+                    'is_published' => $request->boolean('is_published'),
+                    'show_answers_mode' => $validated['show_answers_mode'],
+                    'answers_visible_at' => ($validated['answers_visible_at'] ?? null) ? \Carbon\Carbon::parse($validated['answers_visible_at']) : null,
+                    'start_time' => ($validated['start_time'] ?? null) ? \Carbon\Carbon::parse($validated['start_time']) : null,
+                    'end_time' => ($validated['end_time'] ?? null) ? \Carbon\Carbon::parse($validated['end_time']) : null,
+                ]);
+
+                // Auto-create/link Lesson
+                $depLessonId = $request->input('dependent_lesson_id');
+                
+                // Get the existing quiz lesson for this exam if any
+                $quizLesson = Lesson::where('exam_id', $exam->id)->first();
+                
+                // Find who currently has this exam as a prerequisite and clear it
+                Lesson::where('prerequisite_exam_id', $exam->id)
+                    ->update([
+                        'prerequisite_exam_id' => null,
+                        'required_pass_percentage' => 50,
+                        'is_prerequisite_mandatory' => false
+                    ]);
+
+                if ($depLessonId) {
+                    $depLesson = Lesson::where('id', $depLessonId)->where('course_id', $exam->course_id)->first();
+                    if ($depLesson) {
+                        if ($quizLesson) {
+                            // If folder or order changed, reposition it
+                            if ($quizLesson->folder_id !== $depLesson->folder_id || $quizLesson->order_index >= $depLesson->order_index) {
+                                // Shift other lessons in target folder
+                                Lesson::where('course_id', $exam->course_id)
+                                    ->where('folder_id', $depLesson->folder_id)
+                                    ->where('order_index', '>=', $depLesson->order_index)
+                                    ->increment('order_index');
+
+                                $quizLesson->update([
+                                    'folder_id' => $depLesson->folder_id,
+                                    'title' => $validated['title'],
+                                    'order_index' => $depLesson->order_index
+                                ]);
+                            } else {
+                                $quizLesson->update([
+                                    'title' => $validated['title']
+                                ]);
+                            }
+                        } else {
+                            // Create new quiz lesson
+                            Lesson::where('course_id', $exam->course_id)
+                                ->where('folder_id', $depLesson->folder_id)
+                                ->where('order_index', '>=', $depLesson->order_index)
+                                ->increment('order_index');
+
+                            Lesson::create([
+                                'course_id' => $exam->course_id,
+                                'folder_id' => $depLesson->folder_id,
+                                'title' => $validated['title'],
+                                'file_type' => 'quiz',
+                                'exam_id' => $exam->id,
+                                'order_index' => $depLesson->order_index,
+                                'is_free' => $depLesson->is_free,
+                                'is_active' => true
+                            ]);
+                        }
+
+                        // Set prerequisite
+                        $depLesson->update([
+                            'prerequisite_exam_id' => $exam->id,
+                            'required_pass_percentage' => $validated['pass_percentage'],
+                            'is_prerequisite_mandatory' => true
+                        ]);
+                    }
+                } else {
+                    if ($quizLesson) {
+                        $quizLesson->update([
+                            'title' => $validated['title']
+                        ]);
+                    }
+                }
+
+                // Clear old questions
+                $exam->questions()->delete();
+
+                foreach ($validated['questions'] as $qIndex => $qData) {
+                    $question = Question::create([
+                        'exam_id' => $exam->id,
+                        'question_text' => $qData['question_text'],
+                        'question_type' => $qData['question_type'],
+                        'essay_submission_type' => $qData['question_type'] === 'essay' ? ($qData['essay_submission_type'] ?? 'text_only') : null,
+                        'marks' => $qData['marks'],
+                        'explanation' => $qData['explanation'] ?? null,
+                        'sort_order' => $qIndex,
+                    ]);
+
+                    if ($qData['question_type'] === 'mcq' && !empty($qData['options'])) {
+                        foreach ($qData['options'] as $oData) {
+                            QuestionOption::create([
+                                'question_id' => $question->id,
+                                'option_text' => $oData['option_text'],
+                                'is_correct' => isset($oData['is_correct']) ? (bool) $oData['is_correct'] : false,
+                            ]);
+                        }
+                    } elseif ($qData['question_type'] === 'true_false') {
+                        $correctChoice = isset($qData['tf_correct']) ? $qData['tf_correct'] : 'true';
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => 'صح',
+                            'is_correct' => $correctChoice === 'true',
+                        ]);
+                        QuestionOption::create([
+                            'question_id' => $question->id,
+                            'option_text' => 'خطأ',
+                            'is_correct' => $correctChoice === 'false',
+                        ]);
+                    }
+                }
+            });
+
+            return response()->json(['success' => true, 'redirect' => route($this->getRoutePrefix() . '.courses.exams.index', $exam->course)]);
+
+        } catch (\Exception $e) {
+            Log::error('Error updating exam: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return response()->json(['success' => false, 'message' => 'حدث خطأ أثناء تحديث الاختبار: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Delete an exam.
+     */
+    public function destroy(Exam $exam)
+    {
+        $this->authorizeInstructor($exam->course);
+        $course = $exam->course;
+        $exam->delete();
+
+        return redirect()->route($this->getRoutePrefix() . '.courses.exams.index', $course)
+            ->with('success', 'تم حذف الاختبار بنجاح.');
+    }
+
+    /**
+     * Manual answers visibility toggle action.
+     */
+    public function toggleAnswersVisibility(Request $request, Exam $exam)
+    {
+        $this->authorizeInstructor($exam->course);
+        
+        $exam->update([
+            'is_answers_visible' => !$exam->is_answers_visible,
+            'show_answers_mode' => 'manual'
+        ]);
+
+        $statusMessage = $exam->is_answers_visible ? 'تم إظهار الإجابات النموذجية للطلاب.' : 'تم إخفاء الإجابات النموذجية عن الطلاب.';
+        return redirect()->back()->with('success', $statusMessage);
+    }
+
+    /**
+     * View the manual grading page for an attempt.
+     */
+    public function gradeAttempt(ExamAttempt $attempt)
+    {
+        $this->authorizeInstructor($attempt->exam->course);
+
+        if ($attempt->status !== 'completed') {
+            return redirect()->back()->with('error', 'هذه المحاولة غير مكتملة بعد.');
+        }
+
+        // Fetch essay answers for manual review
+        $essayAnswers = StudentAnswer::where('attempt_id', $attempt->id)
+            ->whereHas('question', function($q) {
+                $q->where('question_type', 'essay');
+            })
+            ->with('question')
+            ->get();
+
+        $routePrefix = $this->getRoutePrefix();
+        return view('instructor.courses.grade_attempt', compact('attempt', 'essayAnswers', 'routePrefix'));
+    }
+
+    /**
+     * Save manual scores and finalize the attempt.
+     */
+    public function saveGrade(Request $request, ExamAttempt $attempt)
+    {
+        $this->authorizeInstructor($attempt->exam->course);
+
+        $validated = $request->validate([
+            'grades' => 'required|array',
+            'grades.*.answer_id' => 'required|exists:student_answers,id',
+            'grades.*.score_obtained' => 'required|numeric|min:0',
+            'grades.*.teacher_feedback' => 'nullable|string',
+        ]);
+
+        try {
+            DB::transaction(function() use ($validated, $attempt) {
+                foreach ($validated['grades'] as $gradeData) {
+                    $answer = StudentAnswer::findOrFail($gradeData['answer_id']);
+                    
+                    // Verify grade does not exceed question limit
+                    $maxMarks = $answer->question->marks;
+                    $score = min((float) $gradeData['score_obtained'], (float) $maxMarks);
+
+                    $answer->update([
+                        'score_obtained' => $score,
+                        'teacher_feedback' => $gradeData['teacher_feedback'] ?? null,
+                        'is_graded' => true,
+                    ]);
+                }
+
+                // Compute new final score
+                $objectiveScore = StudentAnswer::where('attempt_id', $attempt->id)
+                    ->whereHas('question', function($q) {
+                        $q->where('question_type', '!=', 'essay');
+                    })
+                    ->sum('score_obtained');
+
+                $essayScore = StudentAnswer::where('attempt_id', $attempt->id)
+                    ->whereHas('question', function($q) {
+                        $q->where('question_type', 'essay');
+                    })
+                    ->sum('score_obtained');
+
+                $totalScore = (float) $objectiveScore + (float) $essayScore;
+                $examMaxMarks = (float) $attempt->exam->total_marks;
+                
+                $percentage = $examMaxMarks > 0 ? ($totalScore / $examMaxMarks) * 100 : 0;
+
+                $attempt->update([
+                    'score' => $totalScore,
+                    'percentage' => round($percentage, 2),
+                    'grading_status' => 'fully_graded',
+                ]);
+            });
+
+            return redirect()->route($this->getRoutePrefix() . '.courses.exams.index', $attempt->exam->course)
+                ->with('success', 'تم تقييم محاولة الطالب بنجاح وتحديث درجته النهائية.');
+
+        } catch (\Exception $e) {
+            Log::error('Error saving manual grade: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'حدث خطأ أثناء حفظ درجات التقييم.');
+        }
+    }
+
+    /**
+     * Grant a manual bypass exemption for a student.
+     */
+    public function storeException(Request $request, Lesson $lesson)
+    {
+        $this->authorizeInstructor($lesson->course);
+
+        $validated = $request->validate([
+            'student_id' => 'required|exists:users,id',
+        ]);
+
+        // Verify if student is enrolled
+        $isEnrolled = $lesson->course->enrollments()->where('user_id', $validated['student_id'])->exists();
+        if (!$isEnrolled) {
+            return redirect()->back()->with('error', 'هذا الطالب غير مسجل في الكورس.');
+        }
+
+        try {
+            LessonStudentException::firstOrCreate([
+                'lesson_id' => $lesson->id,
+                'student_id' => $validated['student_id']
+            ], [
+                'granted_by' => Auth::id()
+            ]);
+
+            return redirect()->back()->with('success', 'تم منح استثناء للطالب بنجاح.');
+
+        } catch (\Exception $e) {
+            Log::error('Error granting prerequisite exception: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'حدث خطأ أثناء منح الاستثناء.');
+        }
+    }
+
+    /**
+     * Revoke a manual bypass exception.
+     */
+    public function destroyException(Lesson $lesson, LessonStudentException $exception)
+    {
+        $this->authorizeInstructor($lesson->course);
+        $exception->delete();
+
+        return redirect()->back()->with('success', 'تم إلغاء الاستثناء بنجاح.');
+    }
+
+    /**
+     * List all student attempts for a specific exam.
+     */
+    public function examAttempts(Exam $exam)
+    {
+        $this->authorizeInstructor($exam->course);
+        $routePrefix = $this->getRoutePrefix();
+
+        // Get all attempts for this exam
+        $attempts = ExamAttempt::where('exam_id', $exam->id)
+            ->with('student')
+            ->orderByDesc('started_at')
+            ->get();
+
+        return view('instructor.courses.exam_attempts', compact('exam', 'attempts', 'routePrefix'));
+    }
+
+    /**
+     * Review detailed answers of a specific attempt for instructor/admin.
+     */
+    public function reviewAttempt(ExamAttempt $attempt)
+    {
+        $this->authorizeInstructor($attempt->exam->course);
+        $routePrefix = $this->getRoutePrefix();
+        $exam = $attempt->exam;
+        $course = $exam->course;
+
+        // Fetch questions
+        $questions = Question::where('exam_id', $exam->id)
+            ->orderBy('sort_order')
+            ->with('options')
+            ->get();
+
+        // Fetch student answers
+        $studentAnswers = StudentAnswer::where('attempt_id', $attempt->id)
+            ->get()
+            ->keyBy('question_id');
+
+        return view('instructor.courses.review_attempt', compact('attempt', 'exam', 'course', 'questions', 'studentAnswers', 'routePrefix'));
+    }
+}

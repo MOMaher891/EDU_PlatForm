@@ -424,6 +424,7 @@
                                 <li><a class="dropdown-item py-2 text-start {{ request()->routeIs('student.enrolled-courses.index') ? 'active' : '' }}" href="{{ route('student.enrolled-courses.index') }}"><i class="fas fa-graduation-cap me-2 text-primary"></i>كورساتي</a></li>
                             @elseif(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.dashboard') }}"><i class="fas fa-cog me-2 text-info"></i>إدارة النظام</a></li>
+                                <li><a class="dropdown-item py-2 text-start" href="{{ route('admin.exams.index') }}"><i class="fas fa-file-signature me-2 text-danger"></i>إدارة الامتحانات</a></li>
                             @endif
                             
                             <li><hr class="dropdown-divider my-1"></li>
@@ -546,7 +547,8 @@
                                 @endif
 
                                 @if(auth()->user()->isAdmin())
-                                <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i class="fas fa-cog me-2"></i>إعدادات النظام</a></li>
+                                 <li><a class="dropdown-item" href="{{ route('admin.exams.index') }}"><i class="fas fa-file-signature me-2"></i>إدارة الامتحانات</a></li>
+                                 <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i class="fas fa-cog me-2"></i>إعدادات النظام</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.payment-gateways.index') }}"><i class="fas fa-wallet me-2"></i>بوابات الدفع الإلكتروني</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.transactions.index') }}"><i class="fas fa-file-invoice-dollar me-2"></i>سجل المعاملات والمدفوعات</a></li>
                                 @endif

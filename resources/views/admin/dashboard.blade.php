@@ -157,6 +157,12 @@
                                 </a>
                             </div>
                             <div class="col-lg-2 col-md-4 col-6">
+                                <a href="{{ route('admin.exams.index') }}" class="quick-action-btn btn btn-outline-danger w-100 py-3">
+                                    <i class="fas fa-file-signature fa-2x mb-2"></i>
+                                    <div class="fw-semibold">إدارة الامتحانات</div>
+                                </a>
+                            </div>
+                            <div class="col-lg-2 col-md-4 col-6">
                                 <a href="{{ route('admin.categories.index') }}" class="quick-action-btn btn btn-outline-warning w-100 py-3">
                                     <i class="fas fa-folder fa-2x mb-2"></i>
                                     <div class="fw-semibold">التصنيفات</div>

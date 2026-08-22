@@ -1,4 +1,7 @@
 @props(['course'])
+@php
+    $courseExams = \App\Models\Exam::where('course_id', $course->id)->get();
+@endphp
 
 <div class="file-explorer-container my-4" 
      x-data="fileExplorer({{ $course->id }}, '{{ csrf_token() }}')"
@@ -483,6 +486,43 @@
                                     <div class="form-check form-switch mt-2">
                                         <input class="form-check-input" type="checkbox" id="fileIsActive" x-model="modalForms.file.is_active">
                                         <label class="form-check-label fw-bold" for="fileIsActive">نشط / منشور</label>
+                                    </div>
+                                </div>
+
+                                <!-- Exam Dropdown for Quiz Type -->
+                                <div class="col-12 mt-3" x-show="modalForms.file.file_type === 'quiz'">
+                                    <label for="fileExamId" class="form-label fw-bold">اختر الاختبار المربوط بهذا الدرس</label>
+                                    <select class="form-select" id="fileExamId" x-model="modalForms.file.exam_id">
+                                        <option value="">-- اختر اختباراً --</option>
+                                        @foreach($courseExams as $exam)
+                                            <option value="{{ $exam->id }}">{{ $exam->title }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Prerequisite Settings -->
+                                <div class="col-12 mt-3 border-top pt-3">
+                                    <h6 class="fw-bold text-dark mb-2"><i class="fas fa-lock me-1"></i> شروط العبور (متطلبات مسبقة لهذا الدرس)</h6>
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <label for="prereqExam" class="form-label small fw-bold">اختبار متطلب مسبق</label>
+                                            <select class="form-select" id="prereqExam" x-model="modalForms.file.prerequisite_exam_id">
+                                                <option value="">-- بدون اختبار متطلب --</option>
+                                                @foreach($courseExams as $exam)
+                                                    <option value="{{ $exam->id }}">{{ $exam->title }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="prereqPercentage" class="form-label small fw-bold">نسبة المرور (%)</label>
+                                            <input type="number" class="form-control" id="prereqPercentage" x-model.number="modalForms.file.required_pass_percentage" min="0" max="100">
+                                        </div>
+                                        <div class="col-md-3 mt-4">
+                                            <div class="form-check form-switch mt-2">
+                                                <input class="form-check-input" type="checkbox" id="prereqMandatory" x-model="modalForms.file.is_prerequisite_mandatory">
+                                                <label class="form-check-label fw-bold small" for="prereqMandatory">إجباري</label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -1284,6 +1324,10 @@ function fileExplorer(courseId, csrfToken) {
                 price: '',
                 is_free: false,
                 is_active: true,
+                exam_id: '',
+                prerequisite_exam_id: '',
+                required_pass_percentage: 50,
+                is_prerequisite_mandatory: true,
                 isEdit: false
             };
             this.selectedFileObject = null;
@@ -1303,6 +1347,10 @@ function fileExplorer(courseId, csrfToken) {
                 price: file.price || '',
                 is_free: file.is_free,
                 is_active: file.is_active,
+                exam_id: file.exam_id || '',
+                prerequisite_exam_id: file.prerequisite_exam_id || '',
+                required_pass_percentage: file.required_pass_percentage !== undefined ? file.required_pass_percentage : 50,
+                is_prerequisite_mandatory: file.is_prerequisite_mandatory !== undefined ? file.is_prerequisite_mandatory : true,
                 isEdit: true
             };
             this.selectedFileObject = null;
@@ -1328,6 +1376,10 @@ function fileExplorer(courseId, csrfToken) {
             formData.append('price', this.modalForms.file.price || '');
             formData.append('is_free', this.modalForms.file.is_free ? '1' : '0');
             formData.append('is_active', this.modalForms.file.is_active ? '1' : '0');
+            formData.append('exam_id', this.modalForms.file.exam_id || '');
+            formData.append('prerequisite_exam_id', this.modalForms.file.prerequisite_exam_id || '');
+            formData.append('required_pass_percentage', this.modalForms.file.required_pass_percentage !== undefined ? this.modalForms.file.required_pass_percentage : '50');
+            formData.append('is_prerequisite_mandatory', this.modalForms.file.is_prerequisite_mandatory ? '1' : '0');
             
             if (this.selectedFileObject) {
                 formData.append('lesson_file', this.selectedFileObject);
@@ -1352,22 +1404,28 @@ function fileExplorer(courseId, csrfToken) {
             fetch(url, {
                 method: 'POST', // Always POST for file uploads
                 headers: {
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': this.csrfToken
                 },
                 body: formData
             })
-            .then(res => res.json())
+            .then(async res => {
+                const isJson = res.headers.get('content-type')?.includes('application/json');
+                const data = isJson ? await res.json() : null;
+                
+                if (!res.ok) {
+                    const errorMsg = (data && data.message) || (data && data.errors ? Object.values(data.errors).flat().join('\n') : null) || 'حدث خطأ غير معروف على السيرفر';
+                    return Promise.reject(errorMsg);
+                }
+                return data;
+            })
             .then(data => {
                 modal.hide();
-                if (data.success) {
-                    this.fetchTree();
-                } else {
-                    alert('فشلت العملية: ' + (data.error || ''));
-                }
+                this.fetchTree();
             })
             .catch(err => {
                 console.error(err);
-                alert('حدث خطأ أثناء رفع الملف');
+                alert('فشلت العملية: ' + err);
             })
             .finally(() => this.loading = false);
         },

@@ -147,7 +147,7 @@
                                                     @endif
                                                 </p>
                                                 
-                                                <a href="{{ $currentLesson->video_url }}" target="_blank" 
+                                                <a href="{{ $currentLesson->playable_video_url }}" target="_blank" 
                                                    class="btn px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2" 
                                                    style="background-color: #229ED9; 
                                                           color: white; 
@@ -198,11 +198,11 @@
                                              </div>
                                         @endif
                                     </div>
-                                @elseif($currentLesson->video_url)
+                                @elseif($currentLesson->playable_video_url)
                                     <!-- Direct Video URL -->
                                     <div class="external-video-container">
                                         <video id="lessonVideo" class="video-player" controls preload="metadata">
-                                            <source src="{{ $currentLesson->video_url }}" type="video/mp4">
+                                            <source src="{{ $currentLesson->playable_video_url }}" type="video/mp4">
                                             متصفحك لا يدعم تشغيل الفيديو
                                         </video>
                                         <div class="external-video-info">
@@ -293,6 +293,120 @@
                                 <i class="fas fa-chevron-right"></i>
                             </button>
                         </div>
+                    @elseif($currentLesson->file_type === 'quiz' && $currentLesson->exam)
+                        <!-- Quiz / Exam Content Area -->
+                        <div class="quiz-container p-4 rounded bg-white shadow-sm my-3 border text-center mx-auto" style="max-width: 700px;">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-4 text-success d-inline-block mb-3">
+                                <i class="fas fa-file-signature fa-3x"></i>
+                            </div>
+                            <h3 class="fw-bold text-dark mb-2">{{ $currentLesson->exam->title }}</h3>
+                            @if($currentLesson->exam->description)
+                                <p class="text-secondary mb-4">{{ $currentLesson->exam->description }}</p>
+                            @endif
+
+                            <div class="row justify-content-center g-3 mb-4">
+                                <div class="col-md-3 col-6">
+                                    <div class="p-2 border rounded bg-light">
+                                        <span class="text-secondary small d-block">الزمن المتاح</span>
+                                        <strong class="text-dark fs-5 font-monospace">{{ $currentLesson->exam->duration_minutes }} دقيقة</strong>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="p-2 border rounded bg-light">
+                                        <span class="text-secondary small d-block">الدرجة الكلية</span>
+                                        <strong class="text-dark fs-5 font-monospace">{{ (float)$currentLesson->exam->total_marks }} درجة</strong>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="p-2 border rounded bg-light">
+                                        <span class="text-secondary small d-block">نسبة النجاح</span>
+                                        <strong class="text-dark fs-5 font-monospace">{{ $currentLesson->exam->pass_percentage }}%</strong>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="p-2 border rounded bg-light">
+                                        <span class="text-secondary small d-block">أقصى محاولات</span>
+                                        <strong class="text-dark fs-5 font-monospace">{{ $currentLesson->exam->max_attempts }} محاولات</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @php
+                                $attemptsCount = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
+                                    ->where('student_id', auth()->id())
+                                    ->where('status', '!=', 'in_progress')
+                                    ->count();
+
+                                $activeAttempt = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
+                                    ->where('student_id', auth()->id())
+                                    ->where('status', 'in_progress')
+                                    ->first();
+
+                                $bestAttempt = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
+                                    ->where('student_id', auth()->id())
+                                    ->where('status', 'completed')
+                                    ->orderByDesc('percentage')
+                                    ->first();
+                            @endphp
+
+                            @if($bestAttempt)
+                                <div class="alert alert-info border-0 d-inline-block py-2 px-4 mb-4 small font-monospace">
+                                    <i class="fas fa-trophy me-1"></i> أفضل نتيجة لك: {{ (float)$bestAttempt->score }} / {{ (float)$currentLesson->exam->total_marks }} ({{ $bestAttempt->percentage }}%)
+                                    @if($bestAttempt->percentage >= $currentLesson->exam->pass_percentage)
+                                        <span class="badge bg-success ms-2"><i class="fas fa-check"></i> ناجح</span>
+                                    @else
+                                        <span class="badge bg-danger ms-2"><i class="fas fa-times"></i> راسب</span>
+                                    @endif
+                                </div>
+                            @endif
+
+                            <div class="d-flex justify-content-center gap-3">
+                                @if($bestAttempt && $currentLesson->exam->canShowAnswers())
+                                    <a href="{{ route('student.exams.review', $bestAttempt) }}" class="btn btn-outline-info btn-lg px-4 fw-bold">
+                                        <i class="fas fa-eye me-1"></i> عرض الإجابات
+                                    </a>
+                                @endif
+
+                                @if($activeAttempt)
+                                    <a href="{{ route('student.exams.take', $currentLesson->exam) }}" class="btn btn-warning btn-lg px-5 fw-bold text-white">
+                                        <i class="fas fa-play-circle me-1"></i> استئناف محاولة الاختبار
+                                    </a>
+                                @elseif($attemptsCount < $currentLesson->exam->max_attempts)
+                                    @php
+                                        $hasPassed = $bestAttempt && ($bestAttempt->percentage >= $currentLesson->exam->pass_percentage);
+                                    @endphp
+                                    <a href="{{ route('student.exams.take', $currentLesson->exam) }}" class="btn btn-success btn-lg px-5 fw-bold text-white">
+                                        <i class="fas fa-play-circle me-1"></i> {{ $hasPassed ? 'تحسين درجات الامتحان' : 'بدء الاختبار الآن' }}
+                                    </a>
+                                @else
+                                    <button class="btn btn-secondary btn-lg px-5 fw-bold cursor-not-allowed" disabled>
+                                        <i class="fas fa-ban me-1"></i> تم استهلاك جميع المحاولات
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Lesson Navigation - Under Quiz -->
+                        <div class="lesson-navigation mt-3">
+                            <button class="nav-btn prev-btn" id="prevLesson" {{ !$prevLesson ? 'disabled' : '' }}>
+                                <i class="fas fa-chevron-left"></i>
+                                الدرس السابق
+                            </button>
+
+                            <div class="lesson-actions">
+                                <button class="action-btn note-btn" title="إضافة ملاحظة" data-bs-toggle="modal" data-bs-target="#notesModal">
+                                    <i class="fas fa-sticky-note"></i>
+                                </button>
+                                <button class="action-btn fullscreen-btn" title="ملء الشاشة" onclick="toggleFullscreen()">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                            </div>
+
+                            <button class="nav-btn next-btn" id="nextLesson" {{ !$nextLesson ? 'disabled' : '' }}>
+                                الدرس التالي
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
                     @endif
                 </div>
 
@@ -357,6 +471,11 @@
 
     <!-- Sidebar -->
     <div class="course-sidebar">
+        <!-- Sidebar Toggle Trigger -->
+        <button class="sidebar-toggle-trigger" onclick="toggleSidebar()" title="إخفاء/إظهار القائمة الجانبية">
+            <i class="fas fa-chevron-left" id="sidebarToggleIcon"></i>
+        </button>
+
         <!-- Course Header -->
         <div class="sidebar-header">
             <div class="course-info">
@@ -512,6 +631,45 @@
 @endsection
 
 @push('scripts')
+<script>
+function toggleSidebar() {
+    const container = document.querySelector('.learning-interface');
+    const icon = document.getElementById('sidebarToggleIcon');
+    if (container) {
+        container.classList.toggle('sidebar-collapsed');
+        
+        // Save state to localStorage
+        const isCollapsed = container.classList.contains('sidebar-collapsed');
+        localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false');
+        
+        // Update icon direction
+        if (icon) {
+            if (isCollapsed) {
+                icon.className = 'fas fa-chevron-right';
+            } else {
+                icon.className = 'fas fa-chevron-left';
+            }
+        }
+    }
+}
+
+// Load sidebar collapsed state early
+(function() {
+    const isCollapsed = localStorage.getItem('sidebar_collapsed') === 'true';
+    if (isCollapsed) {
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.learning-interface');
+            const icon = document.getElementById('sidebarToggleIcon');
+            if (container) {
+                container.classList.add('sidebar-collapsed');
+            }
+            if (icon) {
+                icon.className = 'fas fa-chevron-right';
+            }
+        });
+    }
+})();
+</script>
 <script src="{{ asset('js/learning-interface.js') }}"></script>
 <script>
 // Comprehensive Video Security System
@@ -1858,12 +2016,31 @@ function testSecuritySystem() {
     flex-direction: column;
     height: calc(100% - 40px);
     max-height: calc(100% - 40px);
-    overflow: hidden;
+    overflow: visible;
+    position: relative;
+}
+
+@media (min-width: 1201px) {
+    .sidebar-collapsed .course-sidebar {
+        width: 0 !important;
+        margin: 20px 0 20px 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .sidebar-collapsed .course-sidebar>*:not(.sidebar-toggle-trigger) {
+        display: none !important;
+    }
+
+    .sidebar-collapsed .sidebar-toggle-trigger {
+        right: -30px !important;
+    }
 }
 
 .sidebar-header {
     padding: 20px;
     border-bottom: 1px solid #e9ecef;
+    border-radius: 8px 8px 0 0;
 }
 
 .course-info {
