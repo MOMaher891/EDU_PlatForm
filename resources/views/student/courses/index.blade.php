@@ -22,101 +22,123 @@
     <div class="row mb-4" data-aos="fade-up" data-aos-delay="100">
         <div class="col-12">
             <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <form method="GET" action="{{ route('student.courses.index') }}" id="filterForm">
-                        <div class="row g-3">
-                            <!-- Search -->
-                            <div class="col-lg-4 col-md-6">
-                                <label class="form-label fw-semibold">
-                                    <i class="fas fa-search me-1"></i>
-                                    البحث
-                                </label>
-                                <div class="input-group">
-                                    <input type="text" name="search" class="form-control"
-                                           placeholder="ابحث في الكورسات..."
-                                           value="{{ request('search') }}">
-                                    <button class="btn btn-outline-secondary" type="button" id="clearSearch" aria-label="مسح البحث">
-                                        <i class="fas fa-times"></i>
-                                    </button>
-                                </div>
-                            </div>
+                <!-- Collapsible Header -->
+                <div class="card-header bg-transparent border-0 py-3 d-flex justify-content-between align-items-center" 
+                     data-bs-toggle="collapse" 
+                     data-bs-target="#filterCollapse" 
+                     aria-expanded="{{ request()->hasAny(['search', 'category', 'level', 'price']) ? 'true' : 'false' }}" 
+                     aria-controls="filterCollapse"
+                     style="cursor: pointer;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-filter text-primary"></i>
+                        <h5 class="fw-bold mb-0">تصفية الكورسات والبحث المتقدم</h5>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        @if(request()->hasAny(['search', 'category', 'level', 'price']))
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill small px-2 py-1">تصفية نشطة</span>
+                        @endif
+                        <i class="fas fa-chevron-down text-muted transition-transform" id="filterChevron"></i>
+                    </div>
+                </div>
 
-                            <!-- Category -->
-                            <div class="col-lg-2 col-md-6">
-                                <label class="form-label fw-semibold">
-                                    <i class="fas fa-folder me-1"></i>
-                                    التصنيف
-                                </label>
-                                <select name="category" class="form-select">
-                                    <option value="">جميع التصنيفات</option>
-                                    @foreach($categories as $category)
-                                        <option value="{{ $category->id }}"
-                                                {{ request('category') == $category->id ? 'selected' : '' }}>
-                                            {{ $category->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Level -->
-                            <div class="col-lg-2 col-md-6">
-                                <label class="form-label fw-semibold">
-                                    <i class="fas fa-layer-group me-1"></i>
-                                    المستوى
-                                </label>
-                                <select name="level" class="form-select">
-                                    <option value="">جميع المستويات</option>
-                                    <option value="beginner" {{ request('level') == 'beginner' ? 'selected' : '' }}>مبتدئ</option>
-                                    <option value="intermediate" {{ request('level') == 'intermediate' ? 'selected' : '' }}>متوسط</option>
-                                    <option value="advanced" {{ request('level') == 'advanced' ? 'selected' : '' }}>متقدم</option>
-                                </select>
-                            </div>
-
-                            <!-- Price Range -->
-                            <div class="col-lg-2 col-md-6">
-                                <label class="form-label fw-semibold">
-                                    <i class="fas fa-dollar-sign me-1"></i>
-                                    السعر
-                                </label>
-                                <select name="price" class="form-select">
-                                    <option value="">جميع الأسعار</option>
-                                    <option value="free" {{ request('price') == 'free' ? 'selected' : '' }}>مجاني</option>
-                                    <option value="0-50" {{ request('price') == '0-50' ? 'selected' : '' }}>$0 - $50</option>
-                                    <option value="50-100" {{ request('price') == '50-100' ? 'selected' : '' }}>$50 - $100</option>
-                                    <option value="100+" {{ request('price') == '100+' ? 'selected' : '' }}>$100+</option>
-                                </select>
-                            </div>
-
-                            <!-- Sort -->
-                            <div class="col-lg-2 col-md-6">
-                                <label class="form-label fw-semibold">
-                                    <i class="fas fa-sort me-1"></i>
-                                    ترتيب حسب
-                                </label>
-                                <select name="sort" class="form-select">
-                                    <option value="created_at" {{ request('sort') == 'created_at' ? 'selected' : '' }}>الأحدث</option>
-                                    <option value="title" {{ request('sort') == 'title' ? 'selected' : '' }}>الاسم</option>
-                                    <option value="price" {{ request('sort') == 'price' ? 'selected' : '' }}>السعر</option>
-                                    <option value="popular" {{ request('sort') == 'popular' ? 'selected' : '' }}>الأكثر شعبية</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="row mt-3">
-                            <div class="col-12">
-                                <div class="d-flex gap-2">
-                                    <button type="submit" class="btn btn-primary">
+                <!-- Collapsible Body -->
+                <div class="collapse {{ request()->hasAny(['search', 'category', 'level', 'price']) ? 'show' : '' }}" id="filterCollapse">
+                    <div class="card-body pt-0">
+                        <form method="GET" action="{{ route('student.courses.index') }}" id="filterForm">
+                            <div class="row g-3">
+                                <!-- Search -->
+                                <div class="col-lg-4 col-md-6">
+                                    <label class="form-label fw-semibold">
                                         <i class="fas fa-search me-1"></i>
-                                        بحث
-                                    </button>
-                                    <a href="{{ route('student.courses.index') }}" class="btn btn-outline-secondary">
-                                        <i class="fas fa-refresh me-1"></i>
-                                        إعادة تعيين
-                                    </a>
+                                        البحث
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="text" name="search" class="form-control"
+                                               placeholder="ابحث في الكورسات..."
+                                               value="{{ request('search') }}">
+                                        <button class="btn btn-outline-secondary" type="button" id="clearSearch" aria-label="مسح البحث">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Category -->
+                                <div class="col-lg-2 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-folder me-1"></i>
+                                        التصنيف
+                                    </label>
+                                    <select name="category" class="form-select">
+                                        <option value="">جميع التصنيفات</option>
+                                        @foreach($categories as $category)
+                                            <option value="{{ $category->id }}"
+                                                    {{ request('category') == $category->id ? 'selected' : '' }}>
+                                                {{ $category->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Level -->
+                                <div class="col-lg-2 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-layer-group me-1"></i>
+                                        المستوى
+                                    </label>
+                                    <select name="level" class="form-select">
+                                        <option value="">جميع المستويات</option>
+                                        <option value="beginner" {{ request('level') == 'beginner' ? 'selected' : '' }}>مبتدئ</option>
+                                        <option value="intermediate" {{ request('level') == 'intermediate' ? 'selected' : '' }}>متوسط</option>
+                                        <option value="advanced" {{ request('level') == 'advanced' ? 'selected' : '' }}>متقدم</option>
+                                    </select>
+                                </div>
+
+                                <!-- Price Range -->
+                                <div class="col-lg-2 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-dollar-sign me-1"></i>
+                                        السعر
+                                    </label>
+                                    <select name="price" class="form-select">
+                                        <option value="">جميع الأسعار</option>
+                                        <option value="free" {{ request('price') == 'free' ? 'selected' : '' }}>مجاني</option>
+                                        <option value="0-50" {{ request('price') == '0-50' ? 'selected' : '' }}>$0 - $50</option>
+                                        <option value="50-100" {{ request('price') == '50-100' ? 'selected' : '' }}>$50 - $100</option>
+                                        <option value="100+" {{ request('price') == '100+' ? 'selected' : '' }}>$100+</option>
+                                    </select>
+                                </div>
+
+                                <!-- Sort -->
+                                <div class="col-lg-2 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-sort me-1"></i>
+                                        ترتيب حسب
+                                    </label>
+                                    <select name="sort" class="form-select">
+                                        <option value="created_at" {{ request('sort') == 'created_at' ? 'selected' : '' }}>الأحدث</option>
+                                        <option value="title" {{ request('sort') == 'title' ? 'selected' : '' }}>الاسم</option>
+                                        <option value="price" {{ request('sort') == 'price' ? 'selected' : '' }}>السعر</option>
+                                        <option value="popular" {{ request('sort') == 'popular' ? 'selected' : '' }}>الأكثر شعبية</option>
+                                    </select>
                                 </div>
                             </div>
-                        </div>
-                    </form>
+
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-search me-1"></i>
+                                            بحث
+                                        </button>
+                                        <a href="{{ route('student.courses.index') }}" class="btn btn-outline-secondary">
+                                            <i class="fas fa-refresh me-1"></i>
+                                            إعادة تعيين
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -345,6 +367,12 @@
 
 @push('styles')
 <style>
+    #filterChevron {
+        transition: transform 0.3s ease;
+    }
+    [aria-expanded="true"] #filterChevron {
+        transform: rotate(180deg);
+    }
     .course-card {
         transition: all 0.3s ease;
         border-radius: 16px !important;
