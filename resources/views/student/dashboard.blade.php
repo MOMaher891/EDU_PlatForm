@@ -29,125 +29,121 @@
     </div>
 
     <div class="container py-4">
-        <!-- Progress Overview -->
-        <div class="row g-4 mb-5">
-            @php
-                $enrolledCourses = $enrolledCourses ?? auth()->user()->enrollments()->with('course')->get();
-                $completedCourses = $completedCourses ?? $enrolledCourses->where('progress', 100);
-                $inProgressCourses = $inProgressCourses ?? $enrolledCourses->where('progress', '>', 0)->where('progress', '<', 100);
-                $totalHours = $totalHours ?? $enrolledCourses->sum(function($enrollment) {
-                    return $enrollment->course->duration_hours ?? 0;
-                });
-            @endphp
+        @php
+            $enrolledCourses = $enrolledCourses ?? auth()->user()->enrollments()->with('course')->get();
+            $completedCourses = $completedCourses ?? $enrolledCourses->where('progress', 100);
+            $inProgressCourses = $inProgressCourses ?? $enrolledCourses->where('progress', '>', 0)->where('progress', '<', 100);
+            $totalHours = $totalHours ?? $enrolledCourses->sum(function($enrollment) {
+                return $enrollment->course->duration_hours ?? 0;
+            });
+        @endphp
 
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                <div class="stat-card card border-0 shadow-sm h-100">
-                    <div class="card-body p-4 text-center">
-                        <div class="stat-icon bg-primary bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                            <i class="fas fa-book fa-2x text-primary"></i>
-                        </div>
-                        <h3 class="fw-bold mb-1 counter" data-target="{{ $enrolledCourses->count() }}">0</h3>
-                        <p class="text-muted mb-0">الكورسات المسجلة</p>
+        <!-- Recommended Courses Section at the top -->
+        @if($recommendedCourses && $recommendedCourses->count() > 0)
+            <div class="mb-5" data-aos="fade-up">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2">
+                            <i class="fas fa-graduation-cap me-1"></i>
+                            ترشيحات مخصصة لك
+                        </span>
+                        <h3 class="fw-bold mb-1 text-dark">استكشف كورسات جديدة</h3>
+                        <p class="text-muted mb-0 small">طوّر مهاراتك مع أحدث وأقوى الكورسات المتاحة على المنصة</p>
                     </div>
+                    <a href="{{ route('student.courses.index') }}" class="btn btn-outline-primary btn-sm px-4">
+                        عرض جميع الكورسات
+                        <i class="fas fa-arrow-left ms-1"></i>
+                    </a>
+                </div>
+
+                <div class="row g-4">
+                    @foreach($recommendedCourses->take(3) as $course)
+                        <div class="col-lg-4 col-md-6">
+                            <div class="card course-card h-100 border-0 shadow-sm" style="border-radius: 16px; overflow: hidden; transition: all 0.3s ease;">
+                                <div class="position-relative overflow-hidden">
+                                    <img src="{{ $course->thumbnail_url }}"
+                                         class="card-img-top" alt="{{ $course->title }}" style="height: 200px; object-fit: cover;">
+                                    
+                                    <!-- Course Level Badge -->
+                                    <span class="badge position-absolute top-0 start-0 m-3
+                                        {{ $course->level == 'beginner' ? 'bg-success' : ($course->level == 'intermediate' ? 'bg-warning' : 'bg-danger') }}">
+                                        {{ $course->level == 'beginner' ? 'مبتدئ' : ($course->level == 'intermediate' ? 'متوسط' : 'متقدم') }}
+                                    </span>
+
+                                    <!-- Discount Badge -->
+                                    @if($course->discount_price)
+                                        <span class="badge bg-danger position-absolute top-0 end-0 m-3">
+                                            خصم {{ $course->getDiscountPercentage() }}%
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ $course->category->name ?? 'عام' }}</span>
+                                        <div class="text-warning small">
+                                            <i class="fas fa-star"></i>
+                                            <span class="fw-bold text-dark ms-1">4.{{ rand(7, 9) }}</span>
+                                        </div>
+                                    </div>
+
+                                    <h5 class="card-title fw-bold mb-2 text-dark" style="font-size: 1.1rem; line-height: 1.5;">
+                                        <a href="{{ route('student.courses.show', $course) }}" class="text-decoration-none text-dark hover-text-primary">
+                                            {{ Str::limit($course->title, 50) }}
+                                        </a>
+                                    </h5>
+                                    
+                                    <p class="card-text text-muted mb-3 small line-clamp-2">
+                                        {{ Str::limit($course->short_description, 100) }}
+                                    </p>
+
+                                    <hr class="my-3 opacity-25">
+
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <img src="https://ui-avatars.com/api/?name={{ urlencode($course->instructor->name) }}&background=6366f1&color=fff"
+                                                 class="rounded-circle me-2" width="28" height="28" alt="{{ $course->instructor->name }}">
+                                            <small class="text-muted">{{ $course->instructor->name }}</small>
+                                        </div>
+                                        <div class="text-muted small">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ $course->duration_hours ?? $course->getFormattedDurationHours() }} ساعة
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="price">
+                                            @if($course->getEffectivePrice() == 0)
+                                                <span class="text-success fw-bold fs-5">مجاني</span>
+                                            @else
+                                                <span class="text-primary fw-bold fs-5">{{ \App\Models\Setting::formatPrice($course->getEffectivePrice()) }}</span>
+                                                @if($course->discount_price)
+                                                    <span class="text-muted text-decoration-line-through ms-2 small" style="font-size: 0.8rem;">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
+                                                @endif
+                                            @endif
+                                        </div>
+                                        <a href="{{ route('student.courses.show', $course) }}" class="btn btn-primary btn-sm px-3">
+                                            عرض التفاصيل
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                <div class="stat-card card border-0 shadow-sm h-100">
-                    <div class="card-body p-4 text-center">
-                        <div class="stat-icon bg-success bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                            <i class="fas fa-check-circle fa-2x text-success"></i>
-                        </div>
-                        <h3 class="fw-bold mb-1 counter" data-target="{{ $completedCourses->count() }}">0</h3>
-                        <p class="text-muted mb-0">كورسات مكتملة</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                <div class="stat-card card border-0 shadow-sm h-100">
-                    <div class="card-body p-4 text-center">
-                        <div class="stat-icon bg-warning bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                            <i class="fas fa-clock fa-2x text-warning"></i>
-                        </div>
-                        <h3 class="fw-bold mb-1 counter" data-target="{{ $totalHours }}">0</h3>
-                        <p class="text-muted mb-0">ساعات التعلم</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
-                <div class="stat-card card border-0 shadow-sm h-100">
-                    <div class="card-body p-4 text-center">
-                        <div class="stat-icon bg-info bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                            <i class="fas fa-certificate fa-2x text-info"></i>
-                        </div>
-                        <h3 class="fw-bold mb-1 counter" data-target="{{ $completedCourses->count() }}">0</h3>
-                        <p class="text-muted mb-0">شهادات حاصل عليها</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @endif
 
         <div class="row">
             <!-- Main Content -->
             <div class="col-lg-8">
-                <!-- Continue Learning -->
-                <div class="card border-0 shadow-sm mb-4" data-aos="fade-up">
-                    <div class="card-header bg-transparent border-0 p-4">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="fw-bold mb-0">
-                                <i class="fas fa-play-circle me-2"></i>
-                                تابع التعلم
-                            </h5>
-                            <a href="{{ route('student.courses.index') }}" class="btn btn-sm btn-outline-primary">
-                                تصفح المزيد
-                            </a>
-                        </div>
-                    </div>
-                    <div class="card-body p-4">
-                        @forelse($inProgressCourses->take(3) as $enrollment)
-                            <div class="course-progress-item d-flex align-items-center mb-4 p-3 rounded-3" style="background: rgba(99, 102, 241, 0.05);">
-                                <img src="{{ $enrollment->course->thumbnail_url }}"
-                                     class="rounded-3 me-3" style="width: 80px; height: 60px; object-fit: cover;"
-                                     alt="{{ $enrollment->course->title }}">
-                                <div class="flex-grow-1">
-                                    <h6 class="fw-bold mb-1">{{ $enrollment->course->title }}</h6>
-                                    <small class="text-muted d-block mb-2">{{ $enrollment->course->instructor->name }}</small>
-                                    <div class="progress mb-2" style="height: 8px;">
-                                        <div class="progress-bar bg-gradient" style="width: {{ $enrollment->progress }}%; background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
-                                    </div>
-                                    <small class="text-muted">{{ $enrollment->progress }}% مكتمل</small>
-                                </div>
-                                <div class="text-end">
-                                    <a href="{{ route('student.courses.learn', $enrollment->course) }}"
-                                       class="btn btn-primary btn-sm">
-                                        <i class="fas fa-play me-1"></i>
-                                        متابعة
-                                    </a>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="text-center py-5">
-                                <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
-                                <h6 class="fw-bold mb-2">لا توجد كورسات قيد التقدم</h6>
-                                <p class="text-muted mb-3">ابدأ رحلة التعلم واكتشف الكورسات المتاحة</p>
-                                <a href="{{ route('student.courses.index') }}" class="btn btn-primary">
-                                    <i class="fas fa-search me-2"></i>
-                                    تصفح الكورسات
-                                </a>
-                            </div>
-                        @endforelse
-                    </div>
-                </div>
-
                 <!-- My Enrolled Courses -->
                 <div class="card border-0 shadow-sm mb-4" data-aos="fade-up" data-aos-delay="100" id="enrolled-courses">
                     <div class="card-header bg-transparent border-0 p-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <h5 class="fw-bold mb-0">
                                 <i class="fas fa-graduation-cap me-2"></i>
-                                كورساتي المسجلة
+                                كورساتي
                             </h5>
                             <div class="d-flex align-items-center gap-3">
                                 <span class="badge bg-primary fs-6">{{ $enrolledCourses->count() }} كورس</span>
@@ -451,10 +447,10 @@
                                 <i class="fas fa-certificate me-2"></i>
                                 شهاداتي
                             </button>
-                            <button class="btn btn-outline-success">
+                            <a href="{{ route('profile.edit') }}" class="btn btn-outline-success">
                                 <i class="fas fa-user-edit me-2"></i>
                                 تحديث الملف الشخصي
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>
