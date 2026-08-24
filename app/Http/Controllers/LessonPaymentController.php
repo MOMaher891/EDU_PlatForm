@@ -89,18 +89,21 @@ class LessonPaymentController extends Controller
 
     public function create(Course $course)
     {
-        $paidLessonIds = LessonPayment::where('student_id', Auth::id())
+        $user = Auth::user();
+        $accessService = app(\App\Services\SectionAccessService::class);
+        $paidLessonIds = $accessService->getAccessibleLessonIds($user, $course);
+
+        // Fetch purchased folder IDs to exclude them from the purchase options
+        $purchasedFolderIds = LessonPayment::where('student_id', $user->id)
             ->where('course_id', $course->id)
             ->where('status', 1)
             ->get()
             ->flatMap(function ($p) {
-                return collect(explode(',', (string) $p->lessons_ids))
-                    ->filter()
-                    ->map(fn($id) => (int) $id);
+                return array_filter(array_map('trim', explode(',', (string) ($p->folders_ids ?? ''))));
             })
+            ->map(fn($id) => (int)$id)
             ->unique()
-            ->values()
-            ->all();
+            ->toArray();
 
         // Build hierarchical folder and lesson tree for student to choose lessons to buy
         $folders = \App\Models\CourseFolder::where('course_id', $course->id)
@@ -118,18 +121,24 @@ class LessonPaymentController extends Controller
         $treeData = [];
 
         foreach ($folders as $folder) {
+            // Exclude already purchased folders
+            if (in_array((int)$folder->id, $purchasedFolderIds)) {
+                continue;
+            }
+
             $foldersById[$folder->id] = [
                 'id' => $folder->id,
                 'type' => 'folder',
                 'title' => $folder->title,
                 'parent_id' => $folder->parent_id,
+                'price' => $folder->price,
                 'order_index' => $folder->order_index,
                 'children' => []
             ];
         }
 
         foreach ($lessons as $lesson) {
-            // Check if already paid
+            // Check if already paid/accessible
             $isPaid = in_array($lesson->id, $paidLessonIds);
             if ($isPaid) {
                 continue;
@@ -182,32 +191,45 @@ class LessonPaymentController extends Controller
     {
         $paymentOption = $request->input('payment_option', 'manual');
 
-        if ($paymentOption === 'online') {
-            $data = $request->validate([
-                'lessons' => 'required|array|min:1',
-                'lessons.*' => 'integer|exists:lessons,id',
-            ]);
-        } else {
-            $data = $request->validate([
-                'lessons' => 'required|array|min:1',
-                'lessons.*' => 'integer|exists:lessons,id',
-                'attachment' => 'required|file|max:10240',
-            ]);
+        $rules = [
+            'folders' => 'nullable|array',
+            'folders.*' => 'integer|exists:course_folders,id',
+            'lessons' => 'nullable|array',
+            'lessons.*' => 'integer|exists:lessons,id',
+        ];
+
+        if ($paymentOption === 'manual') {
+            $rules['attachment'] = 'required|file|max:10240';
         }
 
-        $lessons = Lesson::whereIn('id', $data['lessons'])
+        $data = $request->validate($rules);
+
+        $selectedFolderIds = $data['folders'] ?? [];
+        $selectedLessonIds = $data['lessons'] ?? [];
+
+        if (empty($selectedFolderIds) && empty($selectedLessonIds)) {
+            return back()->withErrors(['lessons' => 'يجب اختيار درس واحد على الأقل أو مجلد للشراء.'])->withInput();
+        }
+
+        $folders = \App\Models\CourseFolder::whereIn('id', $selectedFolderIds)
             ->where('course_id', $course->id)
             ->get();
 
-        $total = $lessons->sum(function ($l) {
-            return (float) ($l->price ?? 0);
-        });
+        $lessons = Lesson::whereIn('id', $selectedLessonIds)
+            ->where('course_id', $course->id)
+            ->get();
+
+        $total = $folders->sum(fn($f) => (float)($f->price ?? 0)) + $lessons->sum(fn($l) => (float)($l->price ?? 0));
+
+        $foldersStr = implode(',', $folders->pluck('id')->all());
+        $lessonsStr = implode(',', $lessons->pluck('id')->all());
 
         if ($paymentOption === 'online') {
             $payment = LessonPayment::create([
                 'student_id' => Auth::id(),
                 'course_id' => $course->id,
-                'lessons_ids' => implode(',', $lessons->pluck('id')->all()),
+                'lessons_ids' => $lessonsStr,
+                'folders_ids' => $foldersStr,
                 'total_cost' => $total,
                 'attachment_path' => 'pending_online',
                 'status' => 0,
@@ -221,7 +243,8 @@ class LessonPaymentController extends Controller
         $payment = LessonPayment::create([
             'student_id' => Auth::id(),
             'course_id' => $course->id,
-            'lessons_ids' => implode(',', $lessons->pluck('id')->all()),
+            'lessons_ids' => $lessonsStr,
+            'folders_ids' => $foldersStr,
             'total_cost' => $total,
             'attachment_path' => $path,
             'status' => 0,

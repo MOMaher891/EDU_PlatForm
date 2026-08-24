@@ -50,6 +50,7 @@ class CourseFolderController extends Controller
                     'type' => 'folder',
                     'title' => $folder->title,
                     'parent_id' => $folder->parent_id,
+                    'price' => $folder->price,
                     'order_index' => $folder->order_index,
                     'children' => []
                 ];
@@ -119,6 +120,7 @@ class CourseFolderController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'parent_id' => 'nullable|integer|exists:course_folders,id',
+            'price' => 'nullable|numeric|min:0',
             'order_index' => 'nullable|integer'
         ]);
 
@@ -136,6 +138,7 @@ class CourseFolderController extends Controller
             'course_id' => $course->id,
             'parent_id' => $request->parent_id,
             'title' => $request->title,
+            'price' => $request->price,
             'order_index' => $request->order_index ?? 0
         ]);
 
@@ -157,11 +160,13 @@ class CourseFolderController extends Controller
         }
 
         $request->validate([
-            'title' => 'required|string|max:255'
+            'title' => 'required|string|max:255',
+            'price' => 'nullable|numeric|min:0'
         ]);
 
         $folder->update([
-            'title' => $request->title
+            'title' => $request->title,
+            'price' => $request->price
         ]);
 
         return response()->json([

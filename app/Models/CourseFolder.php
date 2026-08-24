@@ -14,7 +14,12 @@ class CourseFolder extends Model
         'course_id',
         'parent_id',
         'title',
-        'order_index'
+        'order_index',
+        'price'
+    ];
+
+    protected $casts = [
+        'price' => 'decimal:2'
     ];
 
     /**
