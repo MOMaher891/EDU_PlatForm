@@ -435,19 +435,7 @@ class StudentController extends Controller
             $totalReviews = $course->reviews()->count();
 
             // Compute paid lesson IDs for this student in this course
-            $paidLessonIds = $user ? \App\Models\LessonPayment::where('student_id', $user->id)
-                ->where('course_id', $course->id)
-                ->where('status', 1)
-                ->get()
-                ->flatMap(function ($p) {
-                    $cleanStr = preg_replace('/[^0-9,]/', '', (string) $p->lessons_ids);
-                    return collect(explode(',', $cleanStr))
-                        ->filter(fn($id) => $id !== '')
-                        ->map(fn($id) => (int) $id);
-                })
-                ->unique()
-                ->values()
-                ->all() : [];
+            $paidLessonIds = $user ? $this->sectionAccessService->getAccessibleLessonIds($user, $course) : [];
 
             // Build hierarchical folder and lesson tree for student
             $folders = \App\Models\CourseFolder::where('course_id', $course->id)
@@ -468,6 +456,7 @@ class StudentController extends Controller
                     'type' => 'folder',
                     'title' => $folder->title,
                     'parent_id' => $folder->parent_id,
+                    'price' => $folder->price,
                     'order_index' => $folder->order_index,
                     'children' => []
                 ];
@@ -554,19 +543,7 @@ class StudentController extends Controller
                 ->exists();
 
             // Compute paid lesson IDs for this student in this course (accepted payments only)
-            $paidLessonIds = \App\Models\LessonPayment::where('student_id', $user->id)
-                ->where('course_id', $course->id)
-                ->where('status', 1)
-                ->get()
-                ->flatMap(function ($p) {
-                    $cleanStr = preg_replace('/[^0-9,]/', '', (string) $p->lessons_ids);
-                    return collect(explode(',', $cleanStr))
-                        ->filter(fn($id) => $id !== '')
-                        ->map(fn($id) => (int) $id);
-                })
-                ->unique()
-                ->values()
-                ->all();
+            $paidLessonIds = $this->sectionAccessService->getAccessibleLessonIds($user, $course);
 
             $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
 
@@ -792,17 +769,7 @@ class StudentController extends Controller
             $enrollment = $user->enrollments()->where('course_id', $course->id)->first();
             $hasSectionAccess = $user->sectionAccess()->active()->where('course_id', $course->id)->exists();
             
-            $paidLessonIds = \App\Models\LessonPayment::where('student_id', $user->id)
-                ->where('course_id', $course->id)
-                ->where('status', 1)
-                ->get()
-                ->flatMap(function ($p) {
-                    $cleanStr = preg_replace('/[^0-9,]/', '', (string) $p->lessons_ids);
-                    return collect(explode(',', $cleanStr))->filter(fn($id) => $id !== '')->map(fn($id) => (int) $id);
-                })
-                ->unique()
-                ->values()
-                ->all();
+            $paidLessonIds = $this->sectionAccessService->getAccessibleLessonIds($user, $course);
 
             $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
             list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);
@@ -847,17 +814,7 @@ class StudentController extends Controller
             $enrollment = $user->enrollments()->where('course_id', $course->id)->first();
             $hasSectionAccess = $user->sectionAccess()->active()->where('course_id', $course->id)->exists();
             
-            $paidLessonIds = \App\Models\LessonPayment::where('student_id', $user->id)
-                ->where('course_id', $course->id)
-                ->where('status', 1)
-                ->get()
-                ->flatMap(function ($p) {
-                    $cleanStr = preg_replace('/[^0-9,]/', '', (string) $p->lessons_ids);
-                    return collect(explode(',', $cleanStr))->filter(fn($id) => $id !== '')->map(fn($id) => (int) $id);
-                })
-                ->unique()
-                ->values()
-                ->all();
+            $paidLessonIds = $this->sectionAccessService->getAccessibleLessonIds($user, $course);
 
             $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
             list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);

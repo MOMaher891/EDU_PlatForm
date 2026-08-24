@@ -13,6 +13,7 @@ class LessonPayment extends Model
         'student_id',
         'course_id',
         'lessons_ids',
+        'folders_ids',
         'total_cost',
         'attachment_path',
         'status',
@@ -56,6 +57,7 @@ class LessonPayment extends Model
     }
 
     protected $selectedLessonsCache = null;
+    protected $selectedFoldersCache = null;
 
     public function getSelectedLessonsAttribute()
     {
@@ -71,25 +73,51 @@ class LessonPayment extends Model
         return $this->selectedLessonsCache = Lesson::with('folder')->whereIn('id', $ids)->get();
     }
 
+    public function getSelectedFoldersAttribute()
+    {
+        if ($this->selectedFoldersCache !== null) {
+            return $this->selectedFoldersCache;
+        }
+
+        $ids = array_filter(array_map('trim', explode(',', (string) ($this->folders_ids ?? ''))));
+        if (empty($ids)) {
+            return $this->selectedFoldersCache = collect();
+        }
+
+        return $this->selectedFoldersCache = CourseFolder::whereIn('id', $ids)->get();
+    }
+
     public function getSectionsNamesAttribute()
     {
         $lessons = $this->selected_lessons;
-        if ($lessons->isEmpty()) {
-            return '-';
+        $folders = $this->selected_folders;
+
+        $names = collect();
+        if ($lessons->isNotEmpty()) {
+            $names = $names->merge($lessons->pluck('folder.title')->filter());
+        }
+        if ($folders->isNotEmpty()) {
+            $names = $names->merge($folders->pluck('title'));
         }
 
-        $folders = $lessons->pluck('folder.title')->filter()->unique();
-        return $folders->isNotEmpty() ? $folders->implode(', ') : '-';
+        $names = $names->unique();
+        return $names->isNotEmpty() ? $names->implode(', ') : '-';
     }
 
     public function getLessonsNamesAttribute()
     {
         $lessons = $this->selected_lessons;
-        if ($lessons->isEmpty()) {
-            return '-';
+        $folders = $this->selected_folders;
+
+        $names = collect();
+        if ($lessons->isNotEmpty()) {
+            $names = $names->merge($lessons->pluck('title'));
+        }
+        if ($folders->isNotEmpty()) {
+            $names = $names->merge($folders->map(fn($f) => "مجلد: " . $f->title));
         }
 
-        return $lessons->pluck('title')->implode(', ');
+        return $names->isNotEmpty() ? $names->implode(', ') : '-';
     }
 }
 

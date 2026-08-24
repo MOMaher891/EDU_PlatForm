@@ -102,22 +102,74 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const checkboxes = document.querySelectorAll('.lesson-checkbox');
     const totalEl = document.getElementById('totalAmount');
 
-    function updateTotal() {
+    function refreshTreeStateAndTotal() {
+        // Get all items in the tree in DOM order
+        const allCheckboxes = document.querySelectorAll('.lesson-checkbox, .folder-checkbox');
+        
+        // First, enable all checkboxes to reset the state
+        allCheckboxes.forEach(cb => {
+            cb.disabled = false;
+        });
+
+        // Now, from top to bottom, if a folder checkbox with a price is checked, disable all its descendants
+        const folderCheckboxes = document.querySelectorAll('.folder-checkbox[data-price]');
+        folderCheckboxes.forEach(folderCb => {
+            if (folderCb.checked && !folderCb.disabled) {
+                const folderWrapper = folderCb.closest('.student-pay-folder');
+                if (folderWrapper) {
+                    const childrenContainer = folderWrapper.querySelector('.folder-children');
+                    if (childrenContainer) {
+                        const childCbs = childrenContainer.querySelectorAll('.lesson-checkbox, .folder-checkbox');
+                        childCbs.forEach(cb => {
+                            cb.checked = true;
+                            cb.disabled = true;
+                        });
+                    }
+                }
+            }
+        });
+
+        // Now calculate total price: sum of prices of all CHECKED and ENABLED checkboxes (lessons and folders with price)
         let total = 0;
-        checkboxes.forEach(cb => {
-            if (cb.checked) {
-                total += parseFloat(cb.getAttribute('data-price') || '0');
+        allCheckboxes.forEach(cb => {
+            if (cb.checked && !cb.disabled) {
+                const price = parseFloat(cb.getAttribute('data-price') || '0');
+                total += price;
             }
         });
         totalEl.textContent = total.toFixed(2);
     }
 
-    checkboxes.forEach(cb => cb.addEventListener('change', updateTotal));
-    // Initialize total based on preselected lessons from query
-    updateTotal();
+    // Attach change event listeners to all checkboxes
+    const allCheckboxes = document.querySelectorAll('.lesson-checkbox, .folder-checkbox');
+    allCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function(e) {
+            // For folders without a price, they just act as select-all / deselect-all helpers
+            if (cb.classList.contains('folder-checkbox') && !cb.hasAttribute('data-price')) {
+                const checked = cb.checked;
+                const folderWrapper = cb.closest('.student-pay-folder');
+                if (folderWrapper) {
+                    const childrenContainer = folderWrapper.querySelector('.folder-children');
+                    if (childrenContainer) {
+                        const childCbs = childrenContainer.querySelectorAll('.lesson-checkbox, .folder-checkbox');
+                        childCbs.forEach(child => {
+                            if (child.checked !== checked && !child.disabled) {
+                                child.checked = checked;
+                                child.dispatchEvent(new Event('change'));
+                            }
+                        });
+                    }
+                }
+            }
+            
+            refreshTreeStateAndTotal();
+        });
+    });
+
+    // Initialize
+    refreshTreeStateAndTotal();
 });
 </script>
 @endsection

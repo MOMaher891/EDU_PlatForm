@@ -88,24 +88,136 @@ class SectionAccessService
             return true;
         }
 
-        // 2. Check section access if section is present (backward compatibility)
+        // 2. Check direct lesson purchase
+        $hasDirectLessonPurchase = \App\Models\LessonPayment::where('student_id', $user->id)
+            ->where('course_id', $lesson->course_id)
+            ->where('status', 1)
+            ->get()
+            ->flatMap(function ($p) {
+                return array_filter(array_map('trim', explode(',', (string) $p->lessons_ids)));
+            })
+            ->map(fn($id) => (int)$id)
+            ->contains((int)$lesson->id);
+
+        if ($hasDirectLessonPurchase) {
+            return true;
+        }
+
+        // 3. Check folder purchase (direct parent or any ancestor)
+        if ($lesson->folder_id) {
+            // Find all folders purchased by the user for this course
+            $purchasedFolderIds = \App\Models\LessonPayment::where('student_id', $user->id)
+                ->where('course_id', $lesson->course_id)
+                ->where('status', 1)
+                ->get()
+                ->flatMap(function ($p) {
+                    return array_filter(array_map('trim', explode(',', (string) ($p->folders_ids ?? ''))));
+                })
+                ->map(fn($id) => (int)$id)
+                ->unique()
+                ->toArray();
+
+            if (!empty($purchasedFolderIds)) {
+                // Walk up the folder parent chain starting from the lesson's folder
+                $currentFolderId = $lesson->folder_id;
+                while ($currentFolderId) {
+                    if (in_array((int)$currentFolderId, $purchasedFolderIds)) {
+                        return true;
+                    }
+
+                    // Get parent folder
+                    $folder = \App\Models\CourseFolder::find($currentFolderId);
+                    $currentFolderId = $folder ? $folder->parent_id : null;
+                }
+            }
+        }
+
+        // 4. Backward compatibility with CourseSection
         if ($lesson->section_id && $lesson->section) {
             if ($this->hasAccess($user, $lesson->section)) {
                 return true;
             }
         }
 
-        // 3. Check individual approved lesson payments
-        return \App\Models\LessonPayment::where('student_id', $user->id)
-            ->where('course_id', $lesson->course_id)
+        return false;
+    }
+
+    /**
+     * Check if user has access to a specific lesson (alias for backward compatibility / policy method)
+     */
+    public function canAccessLesson(User $user, $lessonId): bool
+    {
+        return $this->hasLessonAccess($user, $lessonId);
+    }
+
+    /**
+     * Get all accessible lesson IDs for a user in a course
+     */
+    public function getAccessibleLessonIds(User $user, Course $course): array
+    {
+        // 1. If enrolled in full course, they have access to all lessons in the course
+        $hasFullCourseAccess = $user->enrollments()
+            ->where('course_id', $course->id)
+            ->exists();
+
+        if ($hasFullCourseAccess) {
+            return \App\Models\Lesson::where('course_id', $course->id)->pluck('id')->all();
+        }
+
+        // 2. Fetch all approved payments for this course
+        $payments = \App\Models\LessonPayment::where('student_id', $user->id)
+            ->where('course_id', $course->id)
             ->where('status', 1)
-            ->get()
-            ->flatMap(function ($p) {
-                return explode(',', (string) $p->lessons_ids);
-            })
-            ->filter()
-            ->map(fn($id) => (int)$id)
-            ->contains((int)$lesson->id);
+            ->get();
+
+        // 3. Extract direct lesson IDs purchased
+        $lessonIds = $payments->flatMap(function ($p) {
+            return array_filter(array_map('trim', explode(',', (string) $p->lessons_ids)));
+        })->map(fn($id) => (int) $id)->unique()->toArray();
+
+        // 4. Extract folder IDs purchased
+        $folderIds = $payments->flatMap(function ($p) {
+            return array_filter(array_map('trim', explode(',', (string) ($p->folders_ids ?? ''))));
+        })->map(fn($id) => (int) $id)->unique()->toArray();
+
+        if (!empty($folderIds)) {
+            // If they purchased folders, we need to find all subfolders and lessons in those folders recursively!
+            $allAccessibleFolderIds = $this->getAllDescendantFolderIds($folderIds);
+
+            $folderLessonIds = \App\Models\Lesson::where('course_id', $course->id)
+                ->whereIn('folder_id', $allAccessibleFolderIds)
+                ->pluck('id')
+                ->all();
+
+            $lessonIds = array_unique(array_merge($lessonIds, $folderLessonIds));
+        }
+
+        return $lessonIds;
+    }
+
+    /**
+     * Helper to get all descendant folder IDs recursively
+     */
+    private function getAllDescendantFolderIds(array $folderIds): array
+    {
+        $allIds = $folderIds;
+        $currentIds = $folderIds;
+
+        while (!empty($currentIds)) {
+            $nextIds = \App\Models\CourseFolder::whereIn('parent_id', $currentIds)
+                ->pluck('id')
+                ->all();
+
+            // Filter out any IDs we've already collected to prevent infinite loops
+            $nextIds = array_diff($nextIds, $allIds);
+            if (empty($nextIds)) {
+                break;
+            }
+            $allIds = array_merge($allIds, $nextIds);
+            $currentIds = $nextIds;
+        }
+
+        return $allIds;
     }
 
     /**
