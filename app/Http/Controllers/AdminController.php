@@ -1234,11 +1234,17 @@ public function updateCourse(Request $request, Course $course)
             $paymentsQuery = Payment::where('status', 'completed');
             if ($startDate) $paymentsQuery->where('created_at', '>=', $startDate);
             if ($endDate) $paymentsQuery->where('created_at', '<=', $endDate);
-            $payments = $paymentsQuery->get(['amount', 'currency', 'payment_method']);
+            $payments = $paymentsQuery->get(['amount', 'currency', 'payment_method', 'transaction_data']);
             
             $paymentsRevenue = 0.0;
             $paymentMethodsBreakdown = [];
             foreach ($payments as $payment) {
+                // Filter out online lesson payments to avoid double counting
+                $payableType = $payment->transaction_data['payable_type'] ?? null;
+                if ($payableType === \App\Models\LessonPayment::class || $payableType === 'App\Models\LessonPayment') {
+                    continue;
+                }
+
                 $val = Setting::convert((float) $payment->amount, $payment->currency ?? $defaultCurrency, $defaultCurrency);
                 $paymentsRevenue += $val;
                 $method = $payment->payment_method ?: 'manual';
@@ -1249,10 +1255,14 @@ public function updateCourse(Request $request, Course $course)
             $ordersQuery = Order::where('status', 'PAID');
             if ($startDate) $ordersQuery->where('created_at', '>=', $startDate);
             if ($endDate) $ordersQuery->where('created_at', '<=', $endDate);
-            $orders = $ordersQuery->get(['total_amount', 'currency']);
+            $orders = $ordersQuery->get(['total_amount', 'currency', 'payable_type']);
             
             $ordersRevenue = 0.0;
             foreach ($orders as $order) {
+                // Filter out online lesson payments to avoid double counting (since they are in lesson_payments)
+                if ($order->payable_type === \App\Models\LessonPayment::class || $order->payable_type === 'App\Models\LessonPayment') {
+                    continue;
+                }
                 $val = Setting::convert((float) $order->total_amount, $order->currency ?? $defaultCurrency, $defaultCurrency);
                 $ordersRevenue += $val;
                 $paymentMethodsBreakdown['online_gateway'] = ($paymentMethodsBreakdown['online_gateway'] ?? 0.0) + $val;
@@ -1268,7 +1278,17 @@ public function updateCourse(Request $request, Course $course)
             foreach ($lessonPayments as $lp) {
                 $val = (float) $lp->total_cost;
                 $lessonPaymentsRevenue += $val;
-                $method = (strpos((string)$lp->attachment_path, 'pending_online') !== false) ? 'online_gateway' : 'manual';
+                
+                // Parse payment method from attachment_path (e.g. gateway:stripe -> stripe)
+                $attachmentPath = (string)$lp->attachment_path;
+                if (str_starts_with($attachmentPath, 'gateway:')) {
+                    $method = substr($attachmentPath, 8); // e.g. stripe, paypal
+                } elseif (strpos($attachmentPath, 'pending_online') !== false) {
+                    $method = 'online_gateway';
+                } else {
+                    $method = 'manual';
+                }
+                
                 $paymentMethodsBreakdown[$method] = ($paymentMethodsBreakdown[$method] ?? 0.0) + $val;
             }
 
@@ -1315,10 +1335,14 @@ public function updateCourse(Request $request, Course $course)
                 $cPaymentsQuery = Payment::where('course_id', $course->id)->where('status', 'completed');
                 if ($startDate) $cPaymentsQuery->where('created_at', '>=', $startDate);
                 if ($endDate) $cPaymentsQuery->where('created_at', '<=', $endDate);
-                $coursePayments = $cPaymentsQuery->get(['amount', 'currency']);
+                $coursePayments = $cPaymentsQuery->get(['amount', 'currency', 'transaction_data']);
                 
                 $courseRevenue = 0.0;
                 foreach ($coursePayments as $p) {
+                    $payableType = $p->transaction_data['payable_type'] ?? null;
+                    if ($payableType === \App\Models\LessonPayment::class || $payableType === 'App\Models\LessonPayment') {
+                        continue;
+                    }
                     $courseRevenue += Setting::convert((float) $p->amount, $p->currency ?? $defaultCurrency, $defaultCurrency);
                 }
 
@@ -1447,18 +1471,25 @@ public function updateCourse(Request $request, Course $course)
                 $mPayments = Payment::where('status', 'completed')
                     ->whereYear('created_at', $year)
                     ->whereMonth('created_at', $m)
-                    ->get(['amount', 'currency']);
+                    ->get(['amount', 'currency', 'transaction_data']);
                 $mPaymentsSum = 0.0;
                 foreach ($mPayments as $p) {
+                    $payableType = $p->transaction_data['payable_type'] ?? null;
+                    if ($payableType === \App\Models\LessonPayment::class || $payableType === 'App\Models\LessonPayment') {
+                        continue;
+                    }
                     $mPaymentsSum += Setting::convert((float) $p->amount, $p->currency ?? $defaultCurrency, $defaultCurrency);
                 }
 
                 $mOrders = Order::where('status', 'PAID')
                     ->whereYear('created_at', $year)
                     ->whereMonth('created_at', $m)
-                    ->get(['total_amount', 'currency']);
+                    ->get(['total_amount', 'currency', 'payable_type']);
                 $mOrdersSum = 0.0;
                 foreach ($mOrders as $o) {
+                    if ($o->payable_type === \App\Models\LessonPayment::class || $o->payable_type === 'App\Models\LessonPayment') {
+                        continue;
+                    }
                     $mOrdersSum += Setting::convert((float) $o->total_amount, $o->currency ?? $defaultCurrency, $defaultCurrency);
                 }
 

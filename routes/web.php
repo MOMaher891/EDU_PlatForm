@@ -221,37 +221,7 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
             abort(403, 'Unauthorized');
         }
 
-        $hasAccess = false;
-        if ($lesson->is_free) {
-            $hasAccess = true;
-        } elseif ($user->isAdmin() || $user->isInstructor()) {
-            $hasAccess = true;
-        } else {
-            // Check if user is enrolled or has section access
-            $enrollment = $user->enrollments()
-                ->where('course_id', $lesson->course_id)
-                ->exists();
-
-            $hasSectionAccess = $user->sectionAccess()
-                ->active()
-                ->where('course_id', $lesson->course_id)
-                ->exists();
-
-            // Check if user has paid for this individual lesson
-            $hasPaidLesson = \App\Models\LessonPayment::where('student_id', $user->id)
-                ->where('course_id', $lesson->course_id)
-                ->where('status', 1)
-                ->get()
-                ->flatMap(function ($p) {
-                    return collect(explode(',', (string) $p->lessons_ids));
-                })
-                ->filter()
-                ->contains((string) $lesson->id);
-
-            if ($enrollment || $hasSectionAccess || $hasPaidLesson) {
-                $hasAccess = true;
-            }
-        }
+        $hasAccess = app(App\Services\SectionAccessService::class)->hasLessonAccess($user, $lesson->id);
 
         if (!$hasAccess) {
             abort(403, 'Access denied');
