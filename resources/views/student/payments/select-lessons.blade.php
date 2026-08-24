@@ -172,6 +172,19 @@ document.addEventListener('DOMContentLoaded', function() {
     refreshTreeStateAndTotal();
 });
 </script>
+
+@push('styles')
+<style>
+    .student-pay-folder .bg-light, .list-group-item {
+        transition: all 0.25s ease-in-out !important;
+    }
+    .student-pay-folder .bg-light:hover, .list-group-item:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15) !important;
+        border-color: rgba(99, 102, 241, 0.35) !important;
+    }
+</style>
+@endpush
 @endsection
 
 

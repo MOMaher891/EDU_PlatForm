@@ -87,11 +87,30 @@ class Lesson extends Model
 
     /**
      * Get is_free attribute dynamically.
-     * A lesson is free if its database is_free column is true, OR if its price is null or <= 0.
+     * A lesson is free if its database is_free column is true, OR if its price is null or <= 0
+     * and it is not inside any paid folder structure.
      */
     public function getIsFreeAttribute($value)
     {
-        return (bool) $value || !$this->price || $this->price <= 0;
+        if ((bool) $value) {
+            return true;
+        }
+
+        if ($this->price && $this->price > 0) {
+            return false;
+        }
+
+        if ($this->folder_id) {
+            $folder = $this->folder;
+            while ($folder) {
+                if ($folder->price && $folder->price > 0) {
+                    return false;
+                }
+                $folder = $folder->parent;
+            }
+        }
+
+        return true;
     }
 
     /**

@@ -1,7 +1,7 @@
 @props(['folder'])
 
 <div class="student-pay-folder mb-2" x-data="{ open: false }">
-    <div class="d-flex align-items-center justify-content-between p-2 rounded bg-light border cursor-pointer" @click="open = !open">
+    <div class="d-flex align-items-center justify-content-between py-2.5 px-3 rounded bg-light border cursor-pointer transition-all" @click="open = !open">
         <div class="d-flex align-items-center gap-2">
             <span class="transition-transform" :style="open ? 'transform: rotate(-90deg);' : ''" style="transition: transform 0.2s ease;">
                 <i class="fas fa-chevron-left text-muted small"></i>
@@ -30,7 +30,7 @@
         </div>
     </div>
 
-    <div class="folder-children ms-4 ps-2 border-start mt-2" x-show="open" x-transition>
+    <div class="folder-children ms-4 ps-3 border-start mt-2" x-show="open" x-transition>
         @foreach($folder['children'] as $child)
             @if($child['type'] === 'folder')
                 <x-student-pay-folder-node :folder="$child" />

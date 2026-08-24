@@ -548,14 +548,10 @@ class StudentController extends Controller
             $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
 
             // Check if course has any active free lessons
-            $hasFreeLessons = Lesson::where('course_id', $course->id)
+            $activeLessons = Lesson::where('course_id', $course->id)
                 ->where('is_active', true)
-                ->where(function ($q) {
-                    $q->where('is_free', true)
-                      ->orWhereNull('price')
-                      ->orWhere('price', '<=', 0);
-                })
-                ->exists();
+                ->get();
+            $hasFreeLessons = $activeLessons->contains(fn($l) => $l->is_free);
 
             if (!$isEnrolledOrAccess && count($paidLessonIds) === 0 && !$hasFreeLessons) {
                 return redirect()->route('student.courses.show', $course)
@@ -1060,15 +1056,13 @@ class StudentController extends Controller
             ->where('is_active', true)
             ->orderBy('order_index');
 
+        $lessons = $lessonsQuery->get();
+
         if (!$isAdminOrInstructorOrEnrolled) {
-            $lessonsQuery->where(function ($q) use ($accessibleLessonIds) {
-                $q->whereIn('id', $accessibleLessonIds)
-                  ->orWhere('is_free', true)
-                  ->orWhereNull('price')
-                  ->orWhere('price', '<=', 0);
+            $lessons = $lessons->filter(function ($lesson) use ($accessibleLessonIds) {
+                return in_array($lesson->id, $accessibleLessonIds) || $lesson->is_free;
             });
         }
-        $lessons = $lessonsQuery->get();
 
         $foldersById = [];
         $rootNodes = [];

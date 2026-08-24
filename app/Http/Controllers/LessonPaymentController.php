@@ -113,9 +113,9 @@ class LessonPaymentController extends Controller
         // Only get active lessons that are not free (since free lessons don't need purchase)
         $lessons = \App\Models\Lesson::where('course_id', $course->id)
             ->where('is_active', true)
-            ->where('is_free', false)
             ->orderBy('order_index')
-            ->get();
+            ->get()
+            ->filter(fn($l) => !$l->is_free);
 
         $foldersById = [];
         $treeData = [];

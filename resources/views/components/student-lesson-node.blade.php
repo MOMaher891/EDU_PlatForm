@@ -56,13 +56,19 @@
                 <span>مشاهدة</span>
             </a>
         @else
-            <div class="form-check">
-                <input type="checkbox" 
-                       class="form-check-input lesson-select cursor-pointer border-primary" 
-                       value="{{ $lesson['id'] }}" 
-                       data-price="{{ $lesson['price'] ?? 0 }}"
-                       style="width: 1.2rem; height: 1.2rem;">
-            </div>
+            @if(isset($lesson['price']) && $lesson['price'] > 0)
+                <div class="form-check">
+                    <input type="checkbox" 
+                           class="form-check-input lesson-select cursor-pointer border-primary" 
+                           value="{{ $lesson['id'] }}" 
+                           data-price="{{ $lesson['price'] }}"
+                           style="width: 1.2rem; height: 1.2rem;">
+                </div>
+            @else
+                <span class="text-muted small" title="يتطلب شراء المجلد بالكامل">
+                    <i class="fas fa-lock text-secondary opacity-75"></i>
+                </span>
+            @endif
         @endif
     </div>
 </div>
