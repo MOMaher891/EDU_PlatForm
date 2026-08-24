@@ -36,7 +36,7 @@
                         </div>
                         <div>
                             <h6 class="text-muted small fw-bold mb-1">إجمالي الإيرادات (EGP)</h6>
-                            <h3 class="fw-bold mb-0 text-emerald-600">{{ number_format($totalRevenueEGP, 2) }} ج.م</h3>
+                            <h3 class="fw-bold mb-0 text-emerald-600">{{ number_format($totalRevenueEGP, 1) }} ج.م</h3>
                         </div>
                     </div>
                 </div>
@@ -45,11 +45,11 @@
                 <div class="card stat-card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body d-flex align-items-center p-4">
                         <div class="stat-icon-wrap bg-indigo-50 text-indigo-600 rounded-3 p-3 me-3">
-                            <i class="fas fa-dollar-sign fa-2x"></i>
+                            <i class="fas fa-coins fa-2x"></i>
                         </div>
                         <div>
-                            <h6 class="text-muted small fw-bold mb-1">إجمالي الإيرادات (USD)</h6>
-                            <h3 class="fw-bold mb-0 text-indigo-600">${{ number_format($totalRevenueUSD, 2) }}</h3>
+                            <h6 class="text-muted small fw-bold mb-1">إجمالي الإيرادات (SAR)</h6>
+                            <h3 class="fw-bold mb-0 text-indigo-600">{{ number_format($totalRevenueSAR, 1) }} ر.س</h3>
                         </div>
                     </div>
                 </div>

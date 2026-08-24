@@ -66,7 +66,7 @@ class TransactionAdminController extends Controller
         $totalTransactions = Transaction::count();
         $successCount = Transaction::where('status', 'SUCCESS')->count();
         $totalRevenueEGP = Transaction::where('status', 'SUCCESS')->where('currency', 'EGP')->sum('amount');
-        $totalRevenueUSD = Transaction::where('status', 'SUCCESS')->where('currency', 'USD')->sum('amount');
+        $totalRevenueSAR = Transaction::where('status', 'SUCCESS')->where('currency', 'SAR')->sum('amount');
         $pendingCount = Transaction::where('status', 'PENDING')->count();
         $failedCount = Transaction::where('status', 'FAILED')->count();
 
@@ -80,7 +80,7 @@ class TransactionAdminController extends Controller
             'totalTransactions',
             'successCount',
             'totalRevenueEGP',
-            'totalRevenueUSD',
+            'totalRevenueSAR',
             'pendingCount',
             'failedCount'
         ));

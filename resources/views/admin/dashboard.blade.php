@@ -113,13 +113,13 @@
                             <div class="flex-grow-1">
                                 <h3 class="fw-bold mb-1">
                                     @if($currency === 'USD')
-                                        $<span class="counter" data-target="{{ $totalRevenue }}">0</span>
+                                        $<span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span>
                                     @elseif($currency === 'EUR')
-                                        €<span class="counter" data-target="{{ $totalRevenue }}">0</span>
+                                        €<span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span>
                                     @elseif($currency === 'GBP')
-                                        £<span class="counter" data-target="{{ $totalRevenue }}">0</span>
+                                        £<span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span>
                                     @else
-                                        <span class="counter" data-target="{{ $totalRevenue }}">0</span> <small class="fs-6 fw-normal">{{ $currency === 'EGP' ? 'ج.م' : ($currency === 'SAR' ? 'ر.س' : $currency) }}</small>
+                                        <span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span> <small class="fs-6 fw-normal">{{ $currency === 'EGP' ? 'ج.م' : ($currency === 'SAR' ? 'ر.س' : $currency) }}</small>
                                     @endif
                                 </h3>
                                 <p class="text-muted mb-0">إجمالي الإيرادات</p>
@@ -473,17 +473,18 @@
         const counters = document.querySelectorAll('.counter');
 
         counters.forEach(counter => {
-            const target = parseInt(counter.getAttribute('data-target'));
+            const decimals = parseInt(counter.getAttribute('data-decimals') || '0');
+            const target = parseFloat(counter.getAttribute('data-target'));
             const increment = target / 100;
             let current = 0;
 
             const updateCounter = () => {
                 if (current < target) {
                     current += increment;
-                    counter.textContent = Math.ceil(current);
+                    counter.textContent = decimals > 0 ? current.toFixed(decimals) : Math.ceil(current).toLocaleString();
                     setTimeout(updateCounter, 20);
                 } else {
-                    counter.textContent = target;
+                    counter.textContent = decimals > 0 ? target.toFixed(decimals) : Math.ceil(target).toLocaleString();
                 }
             };
 

@@ -80,17 +80,17 @@ class Setting extends Model
 		
 		switch ($currency) {
 			case 'USD':
-				return '$' . number_format($amount, 2);
+				return '$' . number_format($amount, 1);
 			case 'EGP':
-				return number_format($amount, 2) . ' ج.م';
+				return number_format($amount, 1) . ' ج.م';
 			case 'SAR':
-				return number_format($amount, 2) . ' ر.س';
+				return number_format($amount, 1) . ' ر.س';
 			case 'EUR':
-				return '€' . number_format($amount, 2);
+				return '€' . number_format($amount, 1);
 			case 'GBP':
-				return '£' . number_format($amount, 2);
+				return '£' . number_format($amount, 1);
 			default:
-				return $currency . ' ' . number_format($amount, 2);
+				return $currency . ' ' . number_format($amount, 1);
 		}
 	}
 

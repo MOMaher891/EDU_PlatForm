@@ -1258,10 +1258,16 @@ public function updateCourse(Request $request, Course $course)
             if ($endDate) $ordersQuery->where('created_at', '<=', $endDate);
             $orders = $ordersQuery->get(['id', 'total_amount', 'currency', 'payable_type']);
             
-            $ordersRevenue = 0.0;
+            $courseOrdersRevenue = 0.0;
+            $onlineLessonPaymentsRevenue = 0.0;
             foreach ($orders as $order) {
                 $val = Setting::convert((float) $order->total_amount, $order->currency ?? $defaultCurrency, $defaultCurrency);
-                $ordersRevenue += $val;
+                
+                if ($order->payable_type === \App\Models\LessonPayment::class || $order->payable_type === 'App\Models\LessonPayment') {
+                    $onlineLessonPaymentsRevenue += $val;
+                } else {
+                    $courseOrdersRevenue += $val;
+                }
                 
                 // Determine payment gateway method
                 $transaction = Transaction::where('order_id', $order->id)->where('status', 'SUCCESS')->first();
@@ -1270,25 +1276,42 @@ public function updateCourse(Request $request, Course $course)
                 $paymentMethodsBreakdown[$method] = ($paymentMethodsBreakdown[$method] ?? 0.0) + $val;
             }
 
-            // Lesson Payments (manual approved payments only to prevent double counting online orders)
-            $lessonPaymentsQuery = LessonPayment::where('status', 1)
-                ->where('attachment_path', 'not like', 'gateway:%')
-                ->where('attachment_path', '!=', 'pending_online');
+            // Lesson Payments (dynamic exclusion of online orders to prevent double counting while allowing fallbacks)
+            $lessonPaymentsQuery = LessonPayment::where('status', 1);
             if ($startDate) $lessonPaymentsQuery->where('created_at', '>=', $startDate);
             if ($endDate) $lessonPaymentsQuery->where('created_at', '<=', $endDate);
-            $lessonPayments = $lessonPaymentsQuery->get(['total_cost', 'attachment_path']);
+            $lessonPayments = $lessonPaymentsQuery->get(['id', 'total_cost', 'attachment_path']);
             
-            $lessonPaymentsRevenue = 0.0;
+            $manualLessonPaymentsRevenue = 0.0;
             foreach ($lessonPayments as $lp) {
-                $val = (float) $lp->total_cost;
-                $lessonPaymentsRevenue += $val;
+                $attachmentPath = (string)$lp->attachment_path;
+                $isOnline = str_starts_with($attachmentPath, 'gateway:') || strpos($attachmentPath, 'pending_online') !== false;
                 
-                // Purely manual since online ones are filtered out
-                $method = 'manual';
+                if ($isOnline) {
+                    // Skip if there is an associated PAID order which is already counted in $onlineLessonPaymentsRevenue
+                    $lpOrderExists = Order::where('status', 'PAID')
+                        ->where(function($q) {
+                            $q->where('payable_type', LessonPayment::class)
+                              ->orWhere('payable_type', 'App\Models\LessonPayment');
+                        })
+                        ->where('payable_id', $lp->id)
+                        ->exists();
+                    
+                    if ($lpOrderExists) {
+                        continue;
+                    }
+                }
+                
+                $val = (float) $lp->total_cost;
+                $manualLessonPaymentsRevenue += $val;
+                
+                $method = $isOnline ? 'online_gateway' : 'manual';
                 $paymentMethodsBreakdown[$method] = ($paymentMethodsBreakdown[$method] ?? 0.0) + $val;
             }
 
-            $totalRevenue = $paymentsRevenue + $ordersRevenue + $lessonPaymentsRevenue;
+            $courseRevenue = $paymentsRevenue + $courseOrdersRevenue;
+            $lessonRevenue = $onlineLessonPaymentsRevenue + $manualLessonPaymentsRevenue;
+            $totalRevenue = $courseRevenue + $lessonRevenue;
 
             // 3. User Statistics (Filter registrations by period, count totals)
             $userStats = [
@@ -1364,34 +1387,41 @@ public function updateCourse(Request $request, Course $course)
                     $courseRevenue += Setting::convert((float) $order->total_amount, $order->currency ?? $defaultCurrency, $defaultCurrency);
                 }
 
-                // Calculate lesson payments correctly matching either total_cost or order amount
-                $cLessonPaymentsQuery = LessonPayment::where('course_id', $course->id)->where('status', 1);
-                if ($startDate) $cLessonPaymentsQuery->where('created_at', '>=', $startDate);
-                if ($endDate) $cLessonPaymentsQuery->where('created_at', '<=', $endDate);
-                
+                // Calculate lesson payments correctly (both manual and online)
                 $courseLessonPaymentsSum = 0.0;
                 $courseLessonPurchasesCount = 0;
-                $courseLessonPayments = $cLessonPaymentsQuery->get(['id', 'total_cost', 'attachment_path']);
-                foreach ($courseLessonPayments as $lp) {
-                    $attachmentPath = (string)$lp->attachment_path;
-                    $isOnline = str_starts_with($attachmentPath, 'gateway:') || strpos($attachmentPath, 'pending_online') !== false;
-                    
-                    if ($isOnline) {
-                        $lpOrder = Order::where('status', 'PAID')
-                            ->where(function($q) {
-                                $q->where('payable_type', LessonPayment::class)
-                                  ->orWhere('payable_type', 'App\Models\LessonPayment');
-                            })
-                            ->where('payable_id', $lp->id)
-                            ->first();
-                        
-                        $val = $lpOrder ? (float)$lpOrder->total_amount : (float)$lp->total_cost;
-                    } else {
-                        $val = (float)$lp->total_cost;
-                    }
-                    
-                    $courseLessonPaymentsSum += $val;
+
+                // A. Manual approved lesson payments
+                $cManualLessonPaymentsQuery = LessonPayment::where('course_id', $course->id)
+                    ->where('status', 1)
+                    ->where('attachment_path', 'not like', 'gateway:%')
+                    ->where('attachment_path', '!=', 'pending_online');
+                if ($startDate) $cManualLessonPaymentsQuery->where('created_at', '>=', $startDate);
+                if ($endDate) $cManualLessonPaymentsQuery->where('created_at', '<=', $endDate);
+                
+                $manualLPs = $cManualLessonPaymentsQuery->get(['total_cost']);
+                foreach ($manualLPs as $lp) {
+                    $courseLessonPaymentsSum += (float) $lp->total_cost;
                     $courseLessonPurchasesCount++;
+                }
+
+                // B. Online lesson purchases (using Order table to fetch actual paid amount)
+                $allCourseLPIds = LessonPayment::where('course_id', $course->id)->pluck('id');
+                if ($allCourseLPIds->isNotEmpty()) {
+                    $cOnlineOrdersQuery = Order::where('status', 'PAID')
+                        ->where(function($q) {
+                            $q->where('payable_type', LessonPayment::class)
+                              ->orWhere('payable_type', 'App\Models\LessonPayment');
+                        })
+                        ->whereIn('payable_id', $allCourseLPIds);
+                    if ($startDate) $cOnlineOrdersQuery->where('created_at', '>=', $startDate);
+                    if ($endDate) $cOnlineOrdersQuery->where('created_at', '<=', $endDate);
+                    
+                    $onlineOrders = $cOnlineOrdersQuery->get(['total_amount', 'currency']);
+                    foreach ($onlineOrders as $order) {
+                        $courseLessonPaymentsSum += Setting::convert((float) $order->total_amount, $order->currency ?? $defaultCurrency, $defaultCurrency);
+                        $courseLessonPurchasesCount++;
+                    }
                 }
 
                 $totalCoursePeriodRevenue = $courseRevenue + $courseLessonPaymentsSum;
@@ -1528,16 +1558,24 @@ public function updateCourse(Request $request, Course $course)
                     ->whereMonth('created_at', $m)
                     ->get(['total_amount', 'currency', 'payable_type']);
                 $mOrdersSum = 0.0;
+                $mOnlineLessonsSum = 0.0;
                 foreach ($mOrders as $o) {
-                    $mOrdersSum += Setting::convert((float) $o->total_amount, $o->currency ?? $defaultCurrency, $defaultCurrency);
+                    $val = Setting::convert((float) $o->total_amount, $o->currency ?? $defaultCurrency, $defaultCurrency);
+                    if ($o->payable_type === \App\Models\LessonPayment::class || $o->payable_type === 'App\Models\LessonPayment') {
+                        $mOnlineLessonsSum += $val;
+                    } else {
+                        $mOrdersSum += $val;
+                    }
                 }
 
-                $m_lessonPaymentsSum = (float) LessonPayment::where('status', 1)
+                $m_manualLessonPaymentsSum = (float) LessonPayment::where('status', 1)
                     ->whereYear('created_at', $year)
                     ->whereMonth('created_at', $m)
                     ->where('attachment_path', 'not like', 'gateway:%')
                     ->where('attachment_path', '!=', 'pending_online')
                     ->sum('total_cost');
+
+                $m_lessonPaymentsSum = $mOnlineLessonsSum + $m_manualLessonPaymentsSum;
 
                 $totalMonthRevenue = $mPaymentsSum + $mOrdersSum + $m_lessonPaymentsSum;
                 
@@ -1583,8 +1621,8 @@ public function updateCourse(Request $request, Course $course)
                 'total_enrollments' => CourseEnrollment::count(),
                 'new_enrollments' => $periodNewEnrollments,
                 'total_revenue' => $totalRevenue,
-                'course_revenue' => $paymentsRevenue + $ordersRevenue,
-                'lesson_revenue' => $lessonPaymentsRevenue,
+                'course_revenue' => $courseRevenue,
+                'lesson_revenue' => $lessonRevenue,
                 'exams_attempts' => $totalAttemptsCount,
                 'exams_average' => $averageExamScore,
                 'exams_violations' => $totalViolationsCount,

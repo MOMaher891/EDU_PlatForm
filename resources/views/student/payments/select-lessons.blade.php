@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 total += price;
             }
         });
-        totalEl.textContent = total.toFixed(2);
+        totalEl.textContent = total.toFixed(1);
     }
 
     // Attach change event listeners to all checkboxes

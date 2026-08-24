@@ -1344,12 +1344,12 @@ document.querySelectorAll('.payment-method-card').forEach(card => {
 const defaultCurrency = "{{ $defaultCurrency }}";
 
 function formatPriceJs(amount, currency) {
-    if (currency === 'USD') return '$' + amount.toFixed(2);
-    if (currency === 'EGP') return amount.toFixed(2) + ' ج.م';
-    if (currency === 'SAR') return amount.toFixed(2) + ' ر.س';
-    if (currency === 'EUR') return '€' + amount.toFixed(2);
-    if (currency === 'GBP') return '£' + amount.toFixed(2);
-    return currency + ' ' + amount.toFixed(2);
+    if (currency === 'USD') return '$' + amount.toFixed(1);
+    if (currency === 'EGP') return amount.toFixed(1) + ' ج.م';
+    if (currency === 'SAR') return amount.toFixed(1) + ' ر.س';
+    if (currency === 'EUR') return '€' + amount.toFixed(1);
+    if (currency === 'GBP') return '£' + amount.toFixed(1);
+    return currency + ' ' + amount.toFixed(1);
 }
 
 function updateCurrencyDisplay(currency) {
