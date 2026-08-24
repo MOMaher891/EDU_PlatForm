@@ -557,6 +557,11 @@
         });
     });
 
+    const statsSection = document.querySelector('.counter')?.closest('section');
+    if (statsSection) {
+        observer.observe(statsSection);
+    }
+
     // Dynamic YouTube Modal Lazy Loader (No third-party cookies on initial page load)
     const videoModal = document.getElementById('videoModal');
     const youtubeIframe = document.getElementById('youtubeVideoIframe');
