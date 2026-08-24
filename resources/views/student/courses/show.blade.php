@@ -85,12 +85,15 @@
                         <!-- Course Preview Video/Image -->
                         <div class="preview-container position-relative mb-3">
                             <img src="{{ $course->thumbnail_url }}"
+                                 onerror="this.onerror=null; this.src='{{ asset('images/default.png') }}';"
                                  class="img-fluid rounded-4 shadow-lg" alt="{{ $course->title }}" fetchpriority="high" decoding="async" width="800" height="450" style="width: 100%; height: 250px; object-fit: cover;">
-                            <div class="position-absolute top-50 start-50 translate-middle">
-                                <button class="btn btn-light btn-lg rounded-circle" data-bs-toggle="modal" data-bs-target="#previewModal" aria-label="معاينة كورس {{ $course->title }}">
-                                    <i class="fas fa-play text-primary"></i>
-                                </button>
-                            </div>
+                            @if($course->preview_video)
+                                <div class="position-absolute top-50 start-50 translate-middle">
+                                    <button class="btn btn-light btn-lg rounded-circle" data-bs-toggle="modal" data-bs-target="#previewModal" aria-label="معاينة كورس {{ $course->title }}">
+                                        <i class="fas fa-play text-primary"></i>
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -145,57 +148,16 @@
                             </div>
                         </div>
 
-                        <!-- What You'll Learn -->
-                        <div class="card border-0 shadow-sm mb-4">
+                        <!-- Announcement Card -->
+                        <div class="card border-0 shadow-sm mb-4 announcement-card text-center py-5" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%); border-radius: 16px; border: 1px solid rgba(99, 102, 241, 0.15) !important;">
                             <div class="card-body p-4">
-                                <h2 class="h4 fw-bold mb-3">ما ستتعلمه في هذا الكورس</h2>
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-start">
-                                            <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                            <span>إتقان المفاهيم الأساسية والمتقدمة</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-start">
-                                            <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                            <span>تطبيق عملي على مشاريع حقيقية</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-start">
-                                            <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                            <span>امتحانات وتقييمات دورية مستمرة</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-start">
-                                            <i class="fas fa-check-circle text-success me-3 mt-1"></i>
-                                            <span>دعم مستمر من المدرب</span>
-                                        </div>
-                                    </div>
+                                <div class="announcement-icon mb-3">
+                                    <span class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle" style="width: 64px; height: 64px; font-size: 24px; animation: pulse 2s infinite;">
+                                        <i class="fas fa-bullhorn"></i>
+                                    </span>
                                 </div>
-                            </div>
-                        </div>
-
-                        <!-- Requirements -->
-                        <div class="card border-0 shadow-sm">
-                            <div class="card-body p-4">
-                                <h2 class="h4 fw-bold mb-3">المتطلبات</h2>
-                                <ul class="list-unstyled">
-                                    <li class="mb-2">
-                                        <i class="fas fa-laptop text-primary me-2"></i>
-                                        جهاز كمبيوتر أو هاتف ذكي
-                                    </li>
-                                    <li class="mb-2">
-                                        <i class="fas fa-wifi text-primary me-2"></i>
-                                        اتصال بالإنترنت
-                                    </li>
-                                    <li class="mb-2">
-                                        <i class="fas fa-heart text-primary me-2"></i>
-                                        الرغبة في التعلم والتطوير
-                                    </li>
-                                </ul>
+                                <h3 class="h5 fw-bold text-dark mb-2">تنبيه هام للطلاب</h3>
+                                <p class="fs-5 text-muted mb-0 fw-semibold">سيتم اضافة الدروس تدريجيا خلال اسابيع الدراسة</p>
                             </div>
                         </div>
                     </div>
@@ -527,6 +489,7 @@
     </div>
 </div>
 
+@if($course->preview_video)
 <!-- Preview Modal -->
 <div class="modal fade" id="previewModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -537,19 +500,16 @@
             </div>
             <div class="modal-body p-0">
                 <div class="ratio ratio-16x9">
-                    @if($course->preview_video)
-                        <video id="previewLocalVideo" controls class="w-100 rounded-bottom">
-                            <source src="{{ $course->preview_video_url }}" type="video/mp4">
-                            متصفحك لا يدعم تشغيل الفيديو.
-                        </video>
-                    @else
-                        <iframe id="previewYoutubeVideo" src="https://www.youtube.com/embed/ScMzIvxBSi4" allowfullscreen></iframe>
-                    @endif
+                    <video id="previewLocalVideo" controls class="w-100 rounded-bottom">
+                        <source src="{{ $course->preview_video_url }}" type="video/mp4">
+                        متصفحك لا يدعم تشغيل الفيديو.
+                    </video>
                 </div>
             </div>
         </div>
     </div>
 </div>
+@endif
 
 @push('styles')
 <style>
@@ -641,6 +601,21 @@
             top: auto !important;
         }
     }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4);
+        }
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+        }
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
 </style>
 @endpush
 
@@ -701,16 +676,32 @@
     });
 
     // Auto-play preview video when modal opens
-    document.getElementById('previewModal').addEventListener('shown.bs.modal', function() {
-        const iframe = this.querySelector('iframe');
-        const src = iframe.src;
-        iframe.src = src + '?autoplay=1';
-    });
+    const previewModal = document.getElementById('previewModal');
+    if (previewModal) {
+        previewModal.addEventListener('shown.bs.modal', function() {
+            const video = this.querySelector('video');
+            if (video) {
+                video.play();
+            }
+            const iframe = this.querySelector('iframe');
+            if (iframe) {
+                const src = iframe.src;
+                iframe.src = src + '?autoplay=1';
+            }
+        });
 
-    document.getElementById('previewModal').addEventListener('hidden.bs.modal', function() {
-        const iframe = this.querySelector('iframe');
-        iframe.src = iframe.src.replace('?autoplay=1', '');
-    });
+        previewModal.addEventListener('hidden.bs.modal', function() {
+            const video = this.querySelector('video');
+            if (video) {
+                video.pause();
+                video.currentTime = 0;
+            }
+            const iframe = this.querySelector('iframe');
+            if (iframe) {
+                iframe.src = iframe.src.replace('?autoplay=1', '');
+            }
+        });
+    }
 
     // Collect selected lessons and go to lessons pay page with query
     document.getElementById('proceedLessonsBtn')?.addEventListener('click', function(e) {

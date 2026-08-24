@@ -70,6 +70,101 @@ class Course extends Model
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('public_all_categories');
         });
+
+        static::deleting(function (Course $course) {
+            // 1. Delete course physical files from disk
+            if ($course->thumbnail && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($course->thumbnail)) {
+                \Illuminate\Support\Facades\Storage::disk('permanent')->delete($course->thumbnail);
+            }
+            if ($course->thumbnail && \Illuminate\Support\Facades\Storage::disk('public')->exists($course->thumbnail)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($course->thumbnail);
+            }
+            if ($course->preview_video && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($course->preview_video)) {
+                \Illuminate\Support\Facades\Storage::disk('permanent')->delete($course->preview_video);
+            }
+            if ($course->preview_video && \Illuminate\Support\Facades\Storage::disk('public')->exists($course->preview_video)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($course->preview_video);
+            }
+
+            // 2. Detach favorites pivot relation
+            $course->favoritedBy()->detach();
+
+            // 3. Delete general course relations
+            $course->enrollments()->delete();
+            $course->reviews()->delete();
+            $course->payments()->delete();
+            $course->activities()->delete();
+            StudentSectionAccess::where('course_id', $course->id)->delete();
+            Session::where('course_id', $course->id)->delete();
+
+            // 4. Delete LessonPayments and their physical attachments
+            LessonPayment::where('course_id', $course->id)->get()->each(function ($payment) {
+                if ($payment->attachment_path && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($payment->attachment_path)) {
+                    \Illuminate\Support\Facades\Storage::disk('permanent')->delete($payment->attachment_path);
+                }
+                if ($payment->attachment_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($payment->attachment_path)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($payment->attachment_path);
+                }
+                $payment->delete();
+            });
+
+            // 5. Delete lessons to trigger their file cleanup
+            Lesson::where('course_id', $course->id)->get()->each(function ($lesson) use ($course) {
+                $lesson->progress()->delete();
+                $lesson->activities()->delete();
+                $lesson->exceptions()->delete();
+                if ($course->isForceDeleting()) {
+                    $lesson->forceDelete();
+                } else {
+                    $lesson->delete();
+                }
+            });
+
+            // 6. Delete folders to trigger folder deleting lifecycle
+            $course->folders()->get()->each(function ($folder) use ($course) {
+                if ($course->isForceDeleting()) {
+                    $folder->forceDelete();
+                } else {
+                    $folder->delete();
+                }
+            });
+
+            // 7. Delete sections
+            $course->sections()->get()->each(function ($section) {
+                $section->studentAccess()->delete();
+                $section->delete();
+            });
+
+            // 8. Delete exams (along with questions, question options, attempts, answers, and student files)
+            $course->exams()->get()->each(function ($exam) {
+                $exam->questions()->get()->each(function ($question) {
+                    if ($question->image_path && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($question->image_path)) {
+                        \Illuminate\Support\Facades\Storage::disk('permanent')->delete($question->image_path);
+                    }
+                    if ($question->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($question->image_path)) {
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($question->image_path);
+                    }
+                    $question->options()->delete();
+                    $question->studentAnswers()->delete();
+                    $question->delete();
+                });
+                
+                $exam->attempts()->get()->each(function ($attempt) {
+                    $attempt->answers()->get()->each(function ($answer) {
+                        if ($answer->student_file_path && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($answer->student_file_path)) {
+                            \Illuminate\Support\Facades\Storage::disk('permanent')->delete($answer->student_file_path);
+                        }
+                        if ($answer->student_file_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($answer->student_file_path)) {
+                            \Illuminate\Support\Facades\Storage::disk('public')->delete($answer->student_file_path);
+                        }
+                        $answer->delete();
+                    });
+                    $attempt->delete();
+                });
+
+                $exam->delete();
+            });
+        });
     }
 
     /**
@@ -208,13 +303,15 @@ class Course extends Model
             }
             $cleanPath = ltrim(str_replace(['/storage/', '/media/'], '', $this->thumbnail), '/');
 
-            // Automatic WebP fallback detection for optimized image delivery
-            $webpPath = preg_replace('/\.(jpg|jpeg|png)$/i', '.webp', $cleanPath);
-            if ($webpPath !== $cleanPath && file_exists(public_path('media/' . $webpPath))) {
-                return url('media/' . $webpPath);
-            }
+            if (file_exists(public_path('media/' . $cleanPath))) {
+                // Automatic WebP fallback detection for optimized image delivery
+                $webpPath = preg_replace('/\.(jpg|jpeg|png)$/i', '.webp', $cleanPath);
+                if ($webpPath !== $cleanPath && file_exists(public_path('media/' . $webpPath))) {
+                    return url('media/' . $webpPath);
+                }
 
-            return url('media/' . $cleanPath);
+                return url('media/' . $cleanPath);
+            }
         }
         return asset('images/default.png');
     }

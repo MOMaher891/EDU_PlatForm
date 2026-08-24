@@ -349,6 +349,11 @@
     transition: transform 0.3s ease;
 }
 
+[data-bs-theme="dark"] .stats-card {
+    background: #1e293b;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+}
+
 .stats-card:hover {
     transform: translateY(-5px);
 }
@@ -377,10 +382,18 @@
     color: var(--dark-color);
 }
 
+[data-bs-theme="dark"] .stats-number {
+    color: #f8fafc;
+}
+
 .stats-label {
     margin: 0;
     color: #6c757d;
     font-size: 0.9rem;
+}
+
+[data-bs-theme="dark"] .stats-label {
+    color: #94a3b8;
 }
 
 .course-info {
@@ -411,6 +424,11 @@
     justify-content: center;
     font-size: 1.1rem;
     flex-shrink: 0;
+}
+
+[data-bs-theme="dark"] .course-thumbnail-placeholder {
+    background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+    color: #94a3b8;
 }
 
 .course-title {
@@ -476,6 +494,12 @@
     font-weight: 600;
     border-bottom: 2px solid #dee2e6;
     background: #f8f9fa;
+}
+
+[data-bs-theme="dark"] .table th {
+    background: #1e293b;
+    color: #f8fafc;
+    border-bottom: 2px solid #334155;
 }
 
 .table td {
@@ -589,7 +613,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function deleteCourse(courseId) {
     if (confirm('هل أنت متأكد من حذف هذا الكورس؟')) {
-        window.location.href = `/admin/courses/delete/${courseId}`;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/admin/courses/${courseId}`;
+        
+        const token = document.createElement('input');
+        token.type = 'hidden';
+        token.name = '_token';
+        token.value = '{{ csrf_token() }}';
+        form.appendChild(token);
+        
+        const method = document.createElement('input');
+        method.type = 'hidden';
+        method.name = '_method';
+        method.value = 'DELETE';
+        form.appendChild(method);
+        
+        document.body.appendChild(form);
+        form.submit();
     }
 }
 
