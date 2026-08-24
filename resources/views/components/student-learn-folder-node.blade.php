@@ -29,9 +29,9 @@
                 <i class="fas fa-chevron-left text-muted fs-7"></i>
             </span>
             <i class="fas fa-folder text-warning"></i>
-            <span class="fw-bold text-white-50 text-truncate" style="max-width: 170px;">{{ $folder['title'] }}</span>
+            <span class="fw-bold folder-title text-truncate" style="max-width: 170px;">{{ $folder['title'] }}</span>
         </div>
-        <span class="badge bg-secondary bg-opacity-25 text-white-50 rounded-pill small">
+        <span class="badge bg-secondary bg-opacity-25 text-muted rounded-pill small">
             {{ count($folder['children']) }}
         </span>
     </div>

@@ -51,7 +51,7 @@
                                    style="width: 1.15rem; height: 1.15rem;">
                             <div>
                                 <label class="fw-bold text-dark mb-1 cursor-pointer" for="option_online">دفع إلكتروني فوري</label>
-                                <p class="text-muted small mb-0">الدفع عبر الفيزا، كارت ميزة، المحافظ الإلكترونية أو PayPal وتفعيل فوري للدروس</p>
+                                <p class="text-muted small mb-0">الدفع عبر MADA, MASTER CARD, VISA وتفعيل فوري للدروس</p>
                             </div>
                         </div>
                     </div>

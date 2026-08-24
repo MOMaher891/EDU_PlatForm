@@ -419,6 +419,7 @@
 .bg-purple-100 { background-color: #f3e8ff; }
 .text-purple-800 { color: #6b21a8; }
 
+.bg-slate-50 { background-color: #f8fafc; }
 .bg-slate-100 { background-color: #f1f5f9; }
 .bg-slate-900 { background-color: #0f172a; }
 .text-slate-900 { color: #0f172a; }
@@ -426,6 +427,30 @@
 .text-slate-700 { color: #334155; }
 .text-slate-600 { color: #475569; }
 .text-slate-500 { color: #64748b; }
+
+/* Dark Theme Overrides for Transactions page */
+[data-bs-theme="dark"] .admin-transactions-page {
+    background-color: #0f172a;
+}
+[data-bs-theme="dark"] .bg-slate-50 { background-color: #0f172a !important; }
+[data-bs-theme="dark"] .bg-slate-100 { background-color: #1e293b !important; }
+[data-bs-theme="dark"] .bg-slate-900 { background-color: #f8fafc !important; }
+[data-bs-theme="dark"] .text-slate-900 { color: #f8fafc !important; }
+[data-bs-theme="dark"] .text-slate-800 { color: #e2e8f0 !important; }
+[data-bs-theme="dark"] .text-slate-700 { color: #cbd5e1 !important; }
+[data-bs-theme="dark"] .text-slate-600 { color: #94a3b8 !important; }
+[data-bs-theme="dark"] .text-slate-500 { color: #94a3b8 !important; }
+[data-bs-theme="dark"] .text-slate-400 { color: #64748b !important; }
+
+[data-bs-theme="dark"] .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.1) !important; }
+[data-bs-theme="dark"] .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.1) !important; }
+[data-bs-theme="dark"] .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.15) !important; }
+[data-bs-theme="dark"] .bg-amber-50 { background-color: rgba(245, 158, 11, 0.1) !important; }
+
+[data-bs-theme="dark"] .text-emerald-600 { color: #34d399 !important; }
+[data-bs-theme="dark"] .text-indigo-600 { color: #a5b4fc !important; }
+[data-bs-theme="dark"] .text-emerald-700 { color: #6ee7b7 !important; }
+[data-bs-theme="dark"] .text-amber-600 { color: #fbbf24 !important; }
 </style>
 @endpush
 

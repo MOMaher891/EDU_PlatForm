@@ -45,12 +45,12 @@
             </div>
 
             <!-- Title -->
-            <span class="lesson-title text-truncate text-white-50 small">{{ $lesson['title'] }}</span>
+            <span class="lesson-title text-truncate small">{{ $lesson['title'] }}</span>
         </div>
 
         <!-- Duration / Meta -->
         @if(!empty($lesson['video_duration']))
-            <span class="badge bg-secondary bg-opacity-25 text-white-50 rounded-pill fs-7 font-monospace">
+            <span class="badge bg-secondary bg-opacity-25 text-muted rounded-pill fs-7 font-monospace">
                 {{ gmdate('i:s', $lesson['video_duration']) }}
             </span>
         @endif

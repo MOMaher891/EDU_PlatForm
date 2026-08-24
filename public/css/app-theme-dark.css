@@ -570,3 +570,29 @@ html[dir="rtl"] .iti input.is-invalid,
     background-size: 18px 18px !important;
     padding-right: 36px !important;
 }
+
+/* Dark Mode Overrides for student syllabus folders and lessons list */
+[data-bs-theme="dark"] .folder-title {
+    color: #e2e8f0 !important;
+}
+
+[data-bs-theme="dark"] .lesson-title {
+    color: #cbd5e1 !important;
+}
+
+[data-bs-theme="dark"] .sidebar-badge {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #cbd5e1 !important;
+}
+
+[data-bs-theme="dark"] .sidebar-folder-header:hover .folder-title {
+    color: #a5b4fc !important;
+}
+
+[data-bs-theme="dark"] .lesson-item:hover .lesson-title {
+    color: #a5b4fc !important;
+}
+
+[data-bs-theme="dark"] .lesson-item.active .lesson-title {
+    color: #ffffff !important;
+}

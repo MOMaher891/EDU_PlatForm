@@ -503,7 +503,7 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.sidebar-header {
+.course-sidebar .sidebar-header {
     padding: 25px;
     border-bottom: 2px solid #e9ecef;
     background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
@@ -1261,7 +1261,7 @@
         width: 100%;
     }
 
-    .sidebar-header {
+    .course-sidebar .sidebar-header {
         padding: 20px;
     }
 
@@ -1598,18 +1598,18 @@
 }
 
 @media (min-width: 1201px) {
-    .sidebar-collapsed .course-sidebar {
+    .learning-interface.sidebar-collapsed .course-sidebar {
         width: 0 !important;
         margin: 20px 0 20px 0 !important;
         box-shadow: none !important;
         border: none !important;
     }
 
-    .sidebar-collapsed .course-sidebar>*:not(.sidebar-toggle-trigger) {
+    .learning-interface.sidebar-collapsed .course-sidebar>*:not(.sidebar-toggle-trigger) {
         display: none !important;
     }
 
-    .sidebar-collapsed .sidebar-toggle-trigger {
+    .learning-interface.sidebar-collapsed .sidebar-toggle-trigger {
         right: -30px !important;
     }
 }
@@ -1632,4 +1632,36 @@
 [data-bs-theme="dark"] .sidebar-toggle-trigger:hover {
     background: #334155;
     color: #818cf8;
+}
+
+/* Sidebar Folder & Lesson Titles styling */
+.folder-title {
+    color: #2c3e50 !important;
+}
+
+.lesson-title {
+    color: #495057 !important;
+}
+
+.sidebar-badge {
+    background-color: rgba(108, 117, 125, 0.15) !important;
+    color: #495057 !important;
+}
+
+/* Hover & Active States */
+.sidebar-folder-header:hover .folder-title {
+    color: #6366f1 !important;
+}
+
+.lesson-item:hover .lesson-title {
+    color: #6366f1 !important;
+}
+
+.lesson-item.active .lesson-title {
+    color: #ffffff !important;
+}
+
+.lesson-item.active .sidebar-badge {
+    background-color: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
 }

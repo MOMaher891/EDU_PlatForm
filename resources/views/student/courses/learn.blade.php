@@ -1044,16 +1044,10 @@ function testSecuritySystem() {
     padding: 14px 18px !important;
     border-radius: 12px !important;
     background: transparent;
-    color: #e2e8f0 !important;
     transition: all 0.2s ease-in-out;
     position: relative;
     border: 1px solid transparent;
     direction: rtl !important;
-}
-
-.lesson-item:hover {
-    background: rgba(255, 255, 255, 0.04) !important;
-    color: #ffffff !important;
 }
 
 .lesson-item.active {
@@ -1094,7 +1088,6 @@ function testSecuritySystem() {
 .lesson-title {
     font-size: 0.95rem;
     font-weight: 600;
-    color: #ffffff !important;
     margin-bottom: 2px;
 }
 
@@ -2021,18 +2014,18 @@ function testSecuritySystem() {
 }
 
 @media (min-width: 1201px) {
-    .sidebar-collapsed .course-sidebar {
+    .learning-interface.sidebar-collapsed .course-sidebar {
         width: 0 !important;
         margin: 20px 0 20px 0 !important;
         box-shadow: none !important;
         border: none !important;
     }
 
-    .sidebar-collapsed .course-sidebar>*:not(.sidebar-toggle-trigger) {
+    .learning-interface.sidebar-collapsed .course-sidebar>*:not(.sidebar-toggle-trigger) {
         display: none !important;
     }
 
-    .sidebar-collapsed .sidebar-toggle-trigger {
+    .learning-interface.sidebar-collapsed .sidebar-toggle-trigger {
         right: -30px !important;
     }
 }
