@@ -28,7 +28,7 @@
     <div class="container-fluid">
         <!-- Quick Financial Stats -->
         <div class="row g-4 mb-4" data-aos="fade-up">
-            <div class="col-xl-3 col-sm-6">
+            <div class="col-xl-4 col-sm-6">
                 <div class="card stat-card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body d-flex align-items-center p-4">
                         <div class="stat-icon-wrap bg-emerald-50 text-emerald-600 rounded-3 p-3 me-3">
@@ -41,20 +41,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-3 col-sm-6">
-                <div class="card stat-card border-0 shadow-sm rounded-4 h-100">
-                    <div class="card-body d-flex align-items-center p-4">
-                        <div class="stat-icon-wrap bg-indigo-50 text-indigo-600 rounded-3 p-3 me-3">
-                            <i class="fas fa-coins fa-2x"></i>
-                        </div>
-                        <div>
-                            <h6 class="text-muted small fw-bold mb-1">إجمالي الإيرادات (SAR)</h6>
-                            <h3 class="fw-bold mb-0 text-indigo-600">{{ number_format($totalRevenueSAR, 1) }} ر.س</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-3 col-sm-6">
+            <div class="col-xl-4 col-sm-6">
                 <div class="card stat-card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body d-flex align-items-center p-4">
                         <div class="stat-icon-wrap bg-emerald-100 text-emerald-700 rounded-3 p-3 me-3">
@@ -67,7 +54,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-3 col-sm-6">
+            <div class="col-xl-4 col-sm-6">
                 <div class="card stat-card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body d-flex align-items-center p-4">
                         <div class="stat-icon-wrap bg-amber-50 text-amber-600 rounded-3 p-3 me-3">

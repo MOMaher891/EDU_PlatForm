@@ -57,6 +57,7 @@ html.sidebar-collapsed-global .app-container.has-sidebar {
     flex-direction: column;
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    overflow-x: hidden;
 }
 
 [data-bs-theme="dark"] .sidebar {
@@ -166,6 +167,7 @@ html.sidebar-collapsed-global .app-container.has-sidebar {
 .sidebar-menu {
     flex-grow: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 20px 10px;
     display: flex;
     flex-direction: column;
