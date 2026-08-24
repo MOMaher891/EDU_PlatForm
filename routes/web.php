@@ -447,5 +447,3 @@ Route::middleware(['auth', 'section.access'])->group(function () {
     })->name('lessons.show');
 });
 
-
-

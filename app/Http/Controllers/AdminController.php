@@ -18,6 +18,11 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Models\Setting;
+use App\Models\Order;
+use App\Models\LessonPayment;
+use App\Models\Exam;
+use App\Models\ExamAttempt;
+use App\Models\LessonProgress;
 
 class AdminController extends Controller
 {
@@ -1178,43 +1183,98 @@ public function updateCourse(Request $request, Course $course)
     }
 
     // Reports
-    public function reports()
+    public function reports(Request $request)
     {
         try {
-            // Revenue statistics
-            $monthlyPayments = Payment::where('status', 'completed')
-                ->whereYear('created_at', now()->year)
-                ->selectRaw('MONTH(created_at) as month, SUM(amount) as total')
-                ->groupBy('month')
-                ->get()
-                ->pluck('total', 'month');
+            $defaultCurrency = Setting::getCached()->default_currency ?? 'USD';
 
-            $monthlyOrders = \App\Models\Order::where('status', 'PAID')
-                ->whereYear('created_at', now()->year)
-                ->selectRaw('MONTH(created_at) as month, SUM(total_amount) as total')
-                ->groupBy('month')
-                ->get()
-                ->pluck('total', 'month');
+            // 1. Timeframe Filtering
+            $period = $request->input('period', 'this_month');
+            $startDate = null;
+            $endDate = now()->endOfDay();
 
-            $monthlyRevenue = collect();
-            for ($m = 1; $m <= 12; $m++) {
-                $payTotal = (float) $monthlyPayments->get($m, 0);
-                $orderTotal = (float) $monthlyOrders->get($m, 0);
-                if ($payTotal > 0 || $orderTotal > 0) {
-                    $monthlyRevenue->push((object)[
-                        'month' => $m,
-                        'total' => $payTotal + $orderTotal
-                    ]);
-                }
+            switch ($period) {
+                case 'today':
+                    $startDate = now()->startOfDay();
+                    break;
+                case 'yesterday':
+                    $startDate = now()->subDay()->startOfDay();
+                    $endDate = now()->subDay()->endOfDay();
+                    break;
+                case 'this_week':
+                    $startDate = now()->startOfWeek();
+                    break;
+                case 'this_month':
+                    $startDate = now()->startOfMonth();
+                    break;
+                case 'last_month':
+                    $startDate = now()->subMonth()->startOfMonth();
+                    $endDate = now()->subMonth()->endOfMonth();
+                    break;
+                case 'this_year':
+                    $startDate = now()->startOfYear();
+                    break;
+                case 'custom':
+                    if ($request->filled('start_date')) {
+                        $startDate = \Carbon\Carbon::parse($request->input('start_date'))->startOfDay();
+                    }
+                    if ($request->filled('end_date')) {
+                        $endDate = \Carbon\Carbon::parse($request->input('end_date'))->endOfDay();
+                    }
+                    break;
+                case 'all_time':
+                default:
+                    $period = 'all_time';
+                    $startDate = null;
+                    break;
             }
 
-            // Course statistics
-            $topCourses = Course::withCount('enrollments')
-                ->orderBy('enrollments_count', 'desc')
-                ->take(10)
-                ->get();
+            // 2. Financial Metrics (Filtered by period)
+            // Course payments
+            $paymentsQuery = Payment::where('status', 'completed');
+            if ($startDate) $paymentsQuery->where('created_at', '>=', $startDate);
+            if ($endDate) $paymentsQuery->where('created_at', '<=', $endDate);
+            $payments = $paymentsQuery->get(['amount', 'currency', 'payment_method']);
+            
+            $paymentsRevenue = 0.0;
+            $paymentMethodsBreakdown = [];
+            foreach ($payments as $payment) {
+                $val = Setting::convert((float) $payment->amount, $payment->currency ?? $defaultCurrency, $defaultCurrency);
+                $paymentsRevenue += $val;
+                $method = $payment->payment_method ?: 'manual';
+                $paymentMethodsBreakdown[$method] = ($paymentMethodsBreakdown[$method] ?? 0.0) + $val;
+            }
 
-            // User statistics
+            // Orders (e.g. Kashier/online subscriptions)
+            $ordersQuery = Order::where('status', 'PAID');
+            if ($startDate) $ordersQuery->where('created_at', '>=', $startDate);
+            if ($endDate) $ordersQuery->where('created_at', '<=', $endDate);
+            $orders = $ordersQuery->get(['total_amount', 'currency']);
+            
+            $ordersRevenue = 0.0;
+            foreach ($orders as $order) {
+                $val = Setting::convert((float) $order->total_amount, $order->currency ?? $defaultCurrency, $defaultCurrency);
+                $ordersRevenue += $val;
+                $paymentMethodsBreakdown['online_gateway'] = ($paymentMethodsBreakdown['online_gateway'] ?? 0.0) + $val;
+            }
+
+            // Lesson Payments (manual attachment or online approved payments)
+            $lessonPaymentsQuery = LessonPayment::where('status', 1);
+            if ($startDate) $lessonPaymentsQuery->where('created_at', '>=', $startDate);
+            if ($endDate) $lessonPaymentsQuery->where('created_at', '<=', $endDate);
+            $lessonPayments = $lessonPaymentsQuery->get(['total_cost', 'attachment_path']);
+            
+            $lessonPaymentsRevenue = 0.0;
+            foreach ($lessonPayments as $lp) {
+                $val = (float) $lp->total_cost;
+                $lessonPaymentsRevenue += $val;
+                $method = (strpos((string)$lp->attachment_path, 'pending_online') !== false) ? 'online_gateway' : 'manual';
+                $paymentMethodsBreakdown[$method] = ($paymentMethodsBreakdown[$method] ?? 0.0) + $val;
+            }
+
+            $totalRevenue = $paymentsRevenue + $ordersRevenue + $lessonPaymentsRevenue;
+
+            // 3. User Statistics (Filter registrations by period, count totals)
             $userStats = [
                 'total' => User::count(),
                 'students' => User::where('role', 'student')->count(),
@@ -1222,30 +1282,262 @@ public function updateCourse(Request $request, Course $course)
                 'admins' => User::where('role', 'admin')->count()
             ];
 
-            // Aggregated statistics for reports view
+            // Registrations in current period
+            $newUsersQuery = User::query();
+            if ($startDate) $newUsersQuery->where('created_at', '>=', $startDate);
+            if ($endDate) $newUsersQuery->where('created_at', '<=', $endDate);
+            
+            $periodNewUsers = (clone $newUsersQuery)->count();
+            $periodNewStudents = (clone $newUsersQuery)->where('role', 'student')->count();
+            $periodNewInstructors = (clone $newUsersQuery)->where('role', 'instructor')->count();
+
+            // Course creation in current period
+            $coursesQuery = Course::query();
+            if ($startDate) $coursesQuery->where('created_at', '>=', $startDate);
+            if ($endDate) $coursesQuery->where('created_at', '<=', $endDate);
+            $periodNewCourses = $coursesQuery->count();
+
+            // Enrollments in current period
+            $enrollmentsQuery = CourseEnrollment::query();
+            if ($startDate) $enrollmentsQuery->where('created_at', '>=', $startDate);
+            if ($endDate) $enrollmentsQuery->where('created_at', '<=', $endDate);
+            $periodNewEnrollments = $enrollmentsQuery->count();
+
+            // 4. Course stats (Filter top selling courses inside period)
+            $courses = Course::with('instructor:id,name')->get();
+            $topCoursesStats = collect();
+            foreach ($courses as $course) {
+                $cEnrollmentsQuery = CourseEnrollment::where('course_id', $course->id);
+                if ($startDate) $cEnrollmentsQuery->where('created_at', '>=', $startDate);
+                if ($endDate) $cEnrollmentsQuery->where('created_at', '<=', $endDate);
+                $courseEnrollmentsCount = $cEnrollmentsQuery->count();
+
+                $cPaymentsQuery = Payment::where('course_id', $course->id)->where('status', 'completed');
+                if ($startDate) $cPaymentsQuery->where('created_at', '>=', $startDate);
+                if ($endDate) $cPaymentsQuery->where('created_at', '<=', $endDate);
+                $coursePayments = $cPaymentsQuery->get(['amount', 'currency']);
+                
+                $courseRevenue = 0.0;
+                foreach ($coursePayments as $p) {
+                    $courseRevenue += Setting::convert((float) $p->amount, $p->currency ?? $defaultCurrency, $defaultCurrency);
+                }
+
+                $cLessonPaymentsQuery = LessonPayment::where('course_id', $course->id)->where('status', 1);
+                if ($startDate) $cLessonPaymentsQuery->where('created_at', '>=', $startDate);
+                if ($endDate) $cLessonPaymentsQuery->where('created_at', '<=', $endDate);
+                $courseLessonPaymentsSum = (float) $cLessonPaymentsQuery->sum('total_cost');
+                $courseLessonPurchasesCount = $cLessonPaymentsQuery->count();
+
+                $totalCoursePeriodRevenue = $courseRevenue + $courseLessonPaymentsSum;
+
+                if ($courseEnrollmentsCount > 0 || $courseLessonPurchasesCount > 0 || $totalCoursePeriodRevenue > 0) {
+                    $topCoursesStats->push((object)[
+                        'id' => $course->id,
+                        'title' => $course->title,
+                        'instructor_name' => $course->instructor->name ?? 'غير معروف',
+                        'enrollments_count' => $courseEnrollmentsCount,
+                        'lesson_purchases_count' => $courseLessonPurchasesCount,
+                        'total_revenue' => $totalCoursePeriodRevenue
+                    ]);
+                }
+            }
+            $topCoursesStats = $topCoursesStats->sortByDesc('total_revenue')->take(10)->values();
+
+            // Course Category distribution
+            $categoryStats = Category::withCount(['courses' => function($q) use ($startDate, $endDate) {
+                if ($startDate) $q->where('created_at', '>=', $startDate);
+                if ($endDate) $q->where('created_at', '<=', $endDate);
+            }])->get(['id', 'name']);
+
+            // 5. Exam Performance Stats (Filter inside period)
+            $attemptsQuery = ExamAttempt::with(['exam:id,title,pass_percentage,course_id']);
+            if ($startDate) $attemptsQuery->where('created_at', '>=', $startDate);
+            if ($endDate) $attemptsQuery->where('created_at', '<=', $endDate);
+            $attempts = $attemptsQuery->get();
+
+            $totalAttemptsCount = $attempts->count();
+            $gradedAttempts = $attempts->where('grading_status', 'graded');
+            $averageExamScore = $gradedAttempts->isNotEmpty() ? $gradedAttempts->avg('percentage') : 0.0;
+            $totalViolationsCount = $attempts->sum('violation_count');
+
+            $passedAttemptsCount = 0;
+            $failedAttemptsCount = 0;
+            foreach ($gradedAttempts as $att) {
+                $passPct = $att->exam->pass_percentage ?? 50;
+                if ($att->percentage >= $passPct) {
+                    $passedAttemptsCount++;
+                } else {
+                    $failedAttemptsCount++;
+                }
+            }
+
+            // Exam by exam breakdown
+            $exams = Exam::with('course:id,title')->get();
+            $examsStats = collect();
+            foreach ($exams as $exam) {
+                $examAttemptsQuery = ExamAttempt::where('exam_id', $exam->id);
+                if ($startDate) $examAttemptsQuery->where('created_at', '>=', $startDate);
+                if ($endDate) $examAttemptsQuery->where('created_at', '<=', $endDate);
+                $examAttempts = $examAttemptsQuery->get(['percentage', 'violation_count', 'grading_status']);
+
+                $totalExamAttempts = $examAttempts->count();
+                $gradedExamAttempts = $examAttempts->where('grading_status', 'graded');
+                $examAvgScore = $gradedExamAttempts->isNotEmpty() ? $gradedExamAttempts->avg('percentage') : 0.0;
+                
+                $examPassed = 0;
+                $examFailed = 0;
+                $passPct = $exam->pass_percentage ?? 50;
+                foreach ($gradedExamAttempts as $att) {
+                    if ($att->percentage >= $passPct) {
+                        $examPassed++;
+                    } else {
+                        $examFailed++;
+                    }
+                }
+                $examViolations = $examAttempts->sum('violation_count');
+
+                if ($totalExamAttempts > 0) {
+                    $examsStats->push((object)[
+                        'id' => $exam->id,
+                        'title' => $exam->title,
+                        'course_title' => $exam->course->title ?? 'غير معروف',
+                        'total_attempts' => $totalExamAttempts,
+                        'avg_score' => $examAvgScore,
+                        'passed_count' => $examPassed,
+                        'failed_count' => $examFailed,
+                        'violations_count' => $examViolations
+                    ]);
+                }
+            }
+            $examsStats = $examsStats->sortByDesc('total_attempts')->take(15)->values();
+
+            // 6. Student Progress & Watch Time
+            $studentsQuery = User::where('role', 'student')->withCount('enrollments');
+            $students = $studentsQuery->get();
+            $studentProgressStats = collect();
+            foreach ($students as $student) {
+                $completedLessonsQuery = LessonProgress::where('user_id', $student->id)->where('is_completed', true);
+                if ($startDate) $completedLessonsQuery->where('completed_at', '>=', $startDate);
+                if ($endDate) $completedLessonsQuery->where('completed_at', '<=', $endDate);
+                $completedCount = $completedLessonsQuery->count();
+
+                $totalWatchTimeQuery = LessonProgress::where('user_id', $student->id);
+                if ($startDate) $totalWatchTimeQuery->where('created_at', '>=', $startDate);
+                if ($endDate) $totalWatchTimeQuery->where('created_at', '<=', $endDate);
+                $watchTimeSeconds = (int) $totalWatchTimeQuery->sum('watch_time');
+                $watchTimeHours = round($watchTimeSeconds / 3600, 1);
+
+                if ($student->enrollments_count > 0 || $completedCount > 0) {
+                    $studentProgressStats->push((object)[
+                        'id' => $student->id,
+                        'name' => $student->name,
+                        'email' => $student->email,
+                        'enrollments_count' => $student->enrollments_count,
+                        'completed_lessons_count' => $completedCount,
+                        'watch_time_hours' => $watchTimeHours
+                    ]);
+                }
+            }
+            $studentProgressStats = $studentProgressStats->sortByDesc('completed_lessons_count')->take(15)->values();
+
+            // 7. Dynamic Charts Data (Always monthly for the current year)
+            $year = now()->year;
+            $monthlyRevenueData = collect();
+            for ($m = 1; $m <= 12; $m++) {
+                $mPayments = Payment::where('status', 'completed')
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $m)
+                    ->get(['amount', 'currency']);
+                $mPaymentsSum = 0.0;
+                foreach ($mPayments as $p) {
+                    $mPaymentsSum += Setting::convert((float) $p->amount, $p->currency ?? $defaultCurrency, $defaultCurrency);
+                }
+
+                $mOrders = Order::where('status', 'PAID')
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $m)
+                    ->get(['total_amount', 'currency']);
+                $mOrdersSum = 0.0;
+                foreach ($mOrders as $o) {
+                    $mOrdersSum += Setting::convert((float) $o->total_amount, $o->currency ?? $defaultCurrency, $defaultCurrency);
+                }
+
+                $m_lessonPaymentsSum = (float) LessonPayment::where('status', 1)
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $m)
+                    ->sum('total_cost');
+
+                $totalMonthRevenue = $mPaymentsSum + $mOrdersSum + $m_lessonPaymentsSum;
+                
+                $monthlyRevenueData->push((object)[
+                    'month' => $m,
+                    'payments' => $mPaymentsSum,
+                    'orders' => $mOrdersSum,
+                    'lessons' => $m_lessonPaymentsSum,
+                    'total' => $totalMonthRevenue
+                ]);
+            }
+
+            $monthlyRegistrationsData = collect();
+            for ($m = 1; $m <= 12; $m++) {
+                $studentsCount = User::where('role', 'student')
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $m)
+                    ->count();
+                $instructorsCount = User::where('role', 'instructor')
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $m)
+                    ->count();
+                
+                $monthlyRegistrationsData->push((object)[
+                    'month' => $m,
+                    'students' => $studentsCount,
+                    'instructors' => $instructorsCount,
+                    'total' => $studentsCount + $instructorsCount
+                ]);
+            }
+
+            // Summary stats object passed to blade
             $stats = [
-                'total_users' => User::count(),
-                'monthly_users' => User::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+                'period' => $period,
+                'start_date' => $startDate ? $startDate->format('Y-m-d') : null,
+                'end_date' => $endDate ? $endDate->format('Y-m-d') : null,
+                'total_users' => $userStats['total'],
+                'new_users' => $periodNewUsers,
+                'new_students' => $periodNewStudents,
+                'new_instructors' => $periodNewInstructors,
                 'total_courses' => Course::count(),
-                'monthly_courses' => Course::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+                'new_courses' => $periodNewCourses,
                 'total_enrollments' => CourseEnrollment::count(),
-                'monthly_enrollments' => CourseEnrollment::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
-                'total_revenue' => (float) Payment::where('status', 'completed')->sum('amount')
-                    + (float) \App\Models\Order::where('status', 'PAID')->sum('total_amount'),
-                'monthly_revenue' => (float) Payment::where('status', 'completed')
-                    ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('amount')
-                    + (float) \App\Models\Order::where('status', 'PAID')
-                    ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('total_amount')
+                'new_enrollments' => $periodNewEnrollments,
+                'total_revenue' => $totalRevenue,
+                'course_revenue' => $paymentsRevenue + $ordersRevenue,
+                'lesson_revenue' => $lessonPaymentsRevenue,
+                'exams_attempts' => $totalAttemptsCount,
+                'exams_average' => $averageExamScore,
+                'exams_violations' => $totalViolationsCount,
+                'exams_passed' => $passedAttemptsCount,
+                'exams_failed' => $failedAttemptsCount,
             ];
 
-            return view('admin.reports.index', compact('monthlyRevenue', 'topCourses', 'userStats', 'stats'));
+            return view('admin.reports.index', compact(
+                'monthlyRevenueData',
+                'monthlyRegistrationsData',
+                'topCoursesStats',
+                'userStats',
+                'stats',
+                'categoryStats',
+                'paymentMethodsBreakdown',
+                'examsStats',
+                'studentProgressStats'
+            ));
         } catch (\Exception $e) {
             Log::error('Error in admin reports: ' , [
                 'user_id' => auth()->id(),
                 'trace' => $e->getTraceAsString()
             ]);
 
-            return redirect()->back()->with('error', 'حدث خطأ أثناء تحميل التقارير. يرجى المحاولة مرة أخرى.');
+            return redirect()->back()->with('error', 'حدث خطأ أثناء تحميل التقارير: ' . $e->getMessage());
         }
     }
 

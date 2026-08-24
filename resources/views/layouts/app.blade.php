@@ -12,8 +12,17 @@
                 document.documentElement.setAttribute('data-bs-theme', 'light');
                 document.documentElement.classList.remove('dark');
             }
+
+            // Init sidebar state to prevent layout flashes
+            const sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true';
+            if (sidebarCollapsed) {
+                document.documentElement.classList.add('sidebar-collapsed-global');
+            }
         })();
     </script>
+    <!-- Alpine.js Plugins & Core (Official head script recommendation) -->
+    <script defer src="https://unpkg.com/@alpinejs/collapse@3.14.1/dist/cdn.min.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <!-- SEO Meta Tags Integration -->
     @include('partials.seo-head')
 
@@ -368,22 +377,45 @@
     <!-- Asynchronous Extended Theme & Component Styles (Reduces HTML Document Size from 68KB to <15KB) -->
     <link rel="stylesheet" href="{{ asset('css/app-theme-dark.css') }}" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="{{ asset('css/app-theme-dark.css') }}"></noscript>
-
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
 
     @stack('styles')
 </head>
 <body>
-    <!-- Modern Navigation -->
-    <nav class="navbar navbar-expand-lg fixed-top" aria-label="شريط التنقل الرئيسي">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}" aria-label="الانتقال إلى الرئيسية">
-                @if(!empty($appSettings->platform_logo))
-                    <img src="{{ $appSettings->platform_logo_url }}" alt="Logo" class="me-2" style="height: 35px; max-width: 120px; object-fit: contain;">
-                @else
-                    <i class="fas fa-graduation-cap me-2" aria-hidden="true"></i>
-                @endif
-                <span>{{ $appSettings->platform_name ?? 'A+ Academy' }}</span>
-            </a>
+    @php
+        $showSidebar = auth()->check() && (
+            request()->is('admin*') || 
+            request()->is('instructor*') || 
+            request()->is('student*') || 
+            request()->is('profile*')
+        );
+    @endphp
+
+    <div class="app-container {{ $showSidebar ? 'has-sidebar' : '' }}">
+        @if($showSidebar)
+            @include('layouts.sidebar')
+        @endif
+
+        <div class="main-wrapper">
+            <!-- Modern Navigation -->
+            <nav class="navbar navbar-expand-lg fixed-top" aria-label="شريط التنقل الرئيسي">
+                <div class="{{ $showSidebar ? 'container-fluid px-4' : 'container' }}">
+                    @if($showSidebar)
+                        <button id="sidebar-toggle" class="sidebar-toggle-btn me-2" type="button" aria-label="تبديل القائمة الجانبية" title="تبديل القائمة الجانبية">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    @endif
+                    
+                    @if(!$showSidebar)
+                        <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}" aria-label="الانتقال إلى الرئيسية">
+                            @if(!empty($appSettings->platform_logo))
+                                <img src="{{ $appSettings->platform_logo_url }}" alt="Logo" class="me-2" style="height: 35px; max-width: 120px; object-fit: contain;">
+                            @else
+                                <i class="fas fa-graduation-cap me-2" aria-hidden="true"></i>
+                            @endif
+                            <span>{{ $appSettings->platform_name ?? 'A+ Academy' }}</span>
+                        </a>
+                    @endif
 
             <!-- Mobile Controls Group (visible on mobile only) -->
             <div class="d-flex align-items-center gap-2 d-lg-none">
@@ -442,7 +474,7 @@
                     </form>
                 @endguest
 
-                <!-- Mobile Menu Toggler -->
+                <!-- Mobile Menu Toggler (Always standard Bootstrap collapse) -->
                 <button class="navbar-toggler border-0 p-0 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="قائمة القائمة الجانبية">
                     <i class="fas fa-bars fs-4"></i>
                 </button>
@@ -695,8 +727,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 
-    <!-- Alpine.js -->
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
 
     <!-- Error Handler Script -->
     <script defer src="{{ asset('js/error-handler.js') }}"></script>
@@ -788,6 +819,33 @@
             }
             if (themeToggleBtnMobile) {
                 themeToggleBtnMobile.addEventListener('click', handleThemeToggle);
+            }
+
+            // Sidebar toggler logic
+            const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+            const appContainer = document.querySelector('.app-container');
+            
+            if (sidebarToggleBtn && appContainer) {
+                sidebarToggleBtn.addEventListener('click', () => {
+                    if (window.innerWidth < 992) {
+                        appContainer.classList.toggle('mobile-sidebar-open');
+                    } else {
+                        const isCollapsed = !appContainer.classList.contains('sidebar-collapsed');
+                        if (isCollapsed) {
+                            appContainer.classList.add('sidebar-collapsed');
+                            document.documentElement.classList.add('sidebar-collapsed-global');
+                            localStorage.setItem('sidebar-collapsed', 'true');
+                        } else {
+                            appContainer.classList.remove('sidebar-collapsed');
+                            document.documentElement.classList.remove('sidebar-collapsed-global');
+                            localStorage.setItem('sidebar-collapsed', 'false');
+                        }
+                    }
+                });
+            }
+
+            if (appContainer && localStorage.getItem('sidebar-collapsed') === 'true') {
+                appContainer.classList.add('sidebar-collapsed');
             }
 
             // Auto-close mobile navbar on click outside or link click
@@ -989,6 +1047,9 @@
             loadAndInitIntlTelInputs();
         });
     </script>
+        </div> <!-- Closing main-wrapper -->
+    </div> <!-- Closing app-container -->
+
     @stack('scripts')
 </body>
 </html>
