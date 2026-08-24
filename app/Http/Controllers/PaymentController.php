@@ -72,6 +72,12 @@ class PaymentController extends Controller
             }
 
             $activeGateways = PaymentGateway::where('is_active', true)->orderBy('sort_order', 'asc')->get();
+
+            // If only Kashier is active, bypass checkout and go directly to gateway
+            if ($activeGateways->count() === 1 && $activeGateways->first()->code === 'kashier') {
+                return $this->processKashierPayment(request(), $course, $user);
+            }
+
             return view('payment.checkout', compact('course', 'activeGateways'));
         } catch (\Exception $e) {
             Log::error('Error in checkout course: ' , [
@@ -105,6 +111,12 @@ class PaymentController extends Controller
             }
 
             $activeGateways = PaymentGateway::where('is_active', true)->orderBy('sort_order', 'asc')->get();
+
+            // If only Kashier is active, bypass checkout and go directly to gateway
+            if ($activeGateways->count() === 1 && $activeGateways->first()->code === 'kashier') {
+                return $this->processKashierPayment(request(), $section, $user);
+            }
+
             return view('payment.checkout', compact('course', 'section', 'activeGateways'));
         } catch (\Exception $e) {
             Log::error('Error in checkout section: ' , [
@@ -697,6 +709,12 @@ class PaymentController extends Controller
             }
 
             $activeGateways = \App\Models\PaymentGateway::where('is_active', true)->orderBy('sort_order', 'asc')->get();
+
+            // If only Kashier is active, bypass checkout and go directly to gateway
+            if ($activeGateways->count() === 1 && $activeGateways->first()->code === 'kashier') {
+                return $this->processKashierPayment(request(), $lessonPayment, $user);
+            }
+
             $payable = $lessonPayment;
 
             return view('payment.checkout', compact('course', 'payable', 'activeGateways'));
