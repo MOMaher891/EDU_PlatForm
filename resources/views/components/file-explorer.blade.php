@@ -1,7 +1,7 @@
 @props(['course'])
 
 <div class="file-explorer-container my-4" 
-     x-data="fileExplorer({{ $course->id }}, '{{ csrf_token() }}')"
+     x-data="fileExplorer({{ $course->id }}, '{{ csrf_token() }}', '{{ \App\Models\Setting::getCached()->default_currency ?? 'USD' }}')"
      x-init="initExplorer()">
      
     <!-- Loading Overlay -->
@@ -52,6 +52,9 @@
                                 
                                 <i class="fas fa-folder me-2 text-warning folder-tree-icon"></i>
                                 <span class="text-truncate flex-grow-1" x-text="folder.title"></span>
+                                <template x-if="folder.price && parseFloat(folder.price) > 0">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary ms-1 small" style="font-size: 0.75rem;" x-text="folder.price + ' ' + currency"></span>
+                                </template>
                             </div>
                         </template>
                         <template x-if="flatFolders.length === 0">
@@ -157,6 +160,9 @@
                                             </div>
                                         </div>
                                         <span class="folder-title mt-2 text-truncate w-100" x-text="folder.title"></span>
+                                        <template x-if="folder.price && parseFloat(folder.price) > 0">
+                                            <span class="badge bg-primary bg-opacity-10 text-primary mt-1 align-self-start" x-text="folder.price + ' ' + currency"></span>
+                                        </template>
                                     </div>
                                 </div>
                             </template>
@@ -197,7 +203,7 @@
                                         <div class="d-flex align-items-center justify-content-between w-100 mt-3 pt-2 border-top border-light">
                                             <span class="file-size text-muted" x-text="file.file_size"></span>
                                             <template x-if="file.price && parseFloat(file.price) > 0">
-                                                <span class="badge bg-success bg-opacity-10 text-success" x-text="file.price + ' $'"></span>
+                                                <span class="badge bg-success bg-opacity-10 text-success" x-text="file.price + ' ' + currency"></span>
                                             </template>
                                             <template x-if="!file.price || parseFloat(file.price) <= 0">
                                                 <span class="badge bg-primary bg-opacity-10 text-primary">مجاني</span>
@@ -244,7 +250,14 @@
                                             </td>
                                             <td>مجلد</td>
                                             <td>--</td>
-                                            <td>--</td>
+                                            <td>
+                                                <template x-if="folder.price && parseFloat(folder.price) > 0">
+                                                    <span class="badge bg-primary bg-opacity-10 text-primary" x-text="folder.price + ' ' + currency"></span>
+                                                </template>
+                                                <template x-if="!folder.price || parseFloat(folder.price) <= 0">
+                                                    <span>--</span>
+                                                </template>
+                                            </td>
                                             <td>--</td>
                                             <td class="text-end" @click.stop>
                                                 <div class="dropdown">
@@ -281,7 +294,7 @@
                                             <td x-text="file.file_size"></td>
                                             <td>
                                                 <template x-if="file.price && parseFloat(file.price) > 0">
-                                                    <span class="text-success fw-semibold" x-text="file.price + ' $'"></span>
+                                                    <span class="text-success fw-semibold" x-text="file.price + ' ' + currency"></span>
                                                 </template>
                                                 <template x-if="!file.price || parseFloat(file.price) <= 0">
                                                     <span class="text-primary">مجاني</span>
@@ -376,6 +389,22 @@
                                 <label for="newFolderName" class="form-label fw-bold">اسم المجلد</label>
                                 <input type="text" class="form-control" id="newFolderName" x-model="modalForms.folder.title" placeholder="اكتب اسم المجلد..." required>
                             </div>
+                            <div class="mb-3">
+                                @php
+                                    $currencyMap = [
+                                        'USD' => 'بالدولار',
+                                        'EGP' => 'بالجنيه المصري',
+                                        'SAR' => 'بالريال السعودي',
+                                        'EUR' => 'باليورو',
+                                        'GBP' => 'بالجنيه الإسترليني',
+                                    ];
+                                    $currentCurrency = \App\Models\Setting::getCached()->default_currency ?? 'USD';
+                                    $currencyLabel = $currencyMap[$currentCurrency] ?? "بـ $currentCurrency";
+                                @endphp
+                                <label for="newFolderPrice" class="form-label fw-bold">سعر المجلد كامل (اختياري - كباقة {{ $currencyLabel }})</label>
+                                <input type="number" class="form-control" id="newFolderPrice" step="0.01" min="0" x-model="modalForms.folder.price" placeholder="0.00">
+                                <div class="form-text text-muted">اتركه فارغاً لكي لا يكون المجلد قابلاً للشراء كباقة واحدة.</div>
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
@@ -401,6 +430,15 @@
                             <div class="mb-3">
                                 <label for="renameFolderInput" class="form-label fw-bold">اسم المجلد الجديد</label>
                                 <input type="text" class="form-control" id="renameFolderInput" x-model="modalForms.rename.title" required>
+                            </div>
+                            <div class="mb-3">
+                                @php
+                                    $currentCurrency = \App\Models\Setting::getCached()->default_currency ?? 'USD';
+                                    $currencyLabel = $currencyMap[$currentCurrency] ?? "بـ $currentCurrency";
+                                @endphp
+                                <label for="renameFolderPrice" class="form-label fw-bold">سعر المجلد كامل (اختياري - كباقة {{ $currencyLabel }})</label>
+                                <input type="number" class="form-control" id="renameFolderPrice" step="0.01" min="0" x-model="modalForms.rename.price" placeholder="0.00">
+                                <div class="form-text text-muted">اتركه فارغاً لكي لا يكون المجلد قابلاً للشراء كباقة واحدة.</div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -618,7 +656,7 @@
                                             <span class="badge bg-primary">مجاني</span>
                                         </template>
                                         <template x-if="!previewFile.is_free">
-                                            <span class="fw-bold text-success" x-text="previewFile.price ? previewFile.price + ' $' : '0.00 $'"></span>
+                                            <span class="fw-bold text-success" x-text="previewFile.price ? previewFile.price + ' ' + currency : '0.00 ' + currency"></span>
                                         </template>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between align-items-center fs-7">
@@ -866,10 +904,11 @@
 
 <script>
 // Alpine.js explorer controller
-function fileExplorer(courseId, csrfToken) {
+function fileExplorer(courseId, csrfToken, currency) {
     return {
         courseId: courseId,
         csrfToken: csrfToken,
+        currency: currency,
         loading: false,
         viewMode: 'grid', // grid or list
         treeData: [],
@@ -880,8 +919,8 @@ function fileExplorer(courseId, csrfToken) {
         
         // Modal and forms state
         modalForms: {
-            folder: { title: '', parent_id: null },
-            rename: { id: null, type: 'folder', title: '' },
+            folder: { title: '', parent_id: null, price: '' },
+            rename: { id: null, type: 'folder', title: '', price: '' },
             file: {
                 id: null,
                 title: '',
@@ -1033,6 +1072,7 @@ function fileExplorer(courseId, csrfToken) {
                         id: node.id,
                         title: node.title,
                         parent_id: node.parent_id,
+                        price: node.price,
                         depth: depth,
                         expanded: isExpanded
                     });
@@ -1207,6 +1247,7 @@ function fileExplorer(courseId, csrfToken) {
         // --- CRUD Modal Actions ---
         openCreateFolderModal() {
             this.modalForms.folder.title = '';
+            this.modalForms.folder.price = '';
             this.modalForms.folder.parent_id = this.currentFolderId;
             const modal = new bootstrap.Modal(document.getElementById('createFolderModal'));
             modal.show();
@@ -1224,7 +1265,8 @@ function fileExplorer(courseId, csrfToken) {
                 },
                 body: JSON.stringify({
                     title: this.modalForms.folder.title,
-                    parent_id: this.currentFolderId
+                    parent_id: this.currentFolderId,
+                    price: this.modalForms.folder.price
                 })
             })
             .then(res => res.json())
@@ -1246,6 +1288,7 @@ function fileExplorer(courseId, csrfToken) {
         openRenameFolderModal(folder) {
             this.modalForms.rename.id = folder.id;
             this.modalForms.rename.title = folder.title;
+            this.modalForms.rename.price = folder.price || '';
             const modal = new bootstrap.Modal(document.getElementById('renameFolderModal'));
             modal.show();
         },
@@ -1261,7 +1304,8 @@ function fileExplorer(courseId, csrfToken) {
                     'X-CSRF-TOKEN': this.csrfToken
                 },
                 body: JSON.stringify({
-                    title: this.modalForms.rename.title
+                    title: this.modalForms.rename.title,
+                    price: this.modalForms.rename.price
                 })
             })
             .then(res => res.json())

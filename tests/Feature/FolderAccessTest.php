@@ -192,4 +192,59 @@ class FolderAccessTest extends TestCase
         $accessibleIds = $this->sectionAccessService->getAccessibleLessonIds($student, $course);
         $this->assertNotContains($lessonInFolder2->id, $accessibleIds);
     }
+
+    public function test_instructor_can_set_folder_price_via_api()
+    {
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $course = Course::factory()->create(['instructor_id' => $instructor->id]);
+
+        $response = $this->actingAs($instructor)->postJson("/api/courses/{$course->id}/folders", [
+            'title' => 'Priced Folder',
+            'price' => 75.50
+        ]);
+
+        $response->assertStatus(201);
+        $this->assertDatabaseHas('course_folders', [
+            'course_id' => $course->id,
+            'title' => 'Priced Folder',
+            'price' => 75.50
+        ]);
+
+        $folderId = $response->json('folder.id');
+
+        $responseUpdate = $this->actingAs($instructor)->putJson("/api/folders/{$folderId}", [
+            'title' => 'Updated Priced Folder',
+            'price' => 99.99
+        ]);
+
+        $responseUpdate->assertStatus(200);
+        $this->assertDatabaseHas('course_folders', [
+            'id' => $folderId,
+            'title' => 'Updated Priced Folder',
+            'price' => 99.99
+        ]);
+    }
+
+    public function test_student_cannot_set_folder_price_via_api()
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $course = Course::factory()->create(['instructor_id' => $instructor->id]);
+        $folder = CourseFolder::create([
+            'course_id' => $course->id,
+            'title' => 'Test Folder'
+        ]);
+
+        $responseStore = $this->actingAs($student)->postJson("/api/courses/{$course->id}/folders", [
+            'title' => 'Unauthorized Folder',
+            'price' => 50.00
+        ]);
+        $responseStore->assertStatus(403);
+
+        $responseUpdate = $this->actingAs($student)->putJson("/api/folders/{$folder->id}", [
+            'title' => 'Unauthorized Rename',
+            'price' => 60.00
+        ]);
+        $responseUpdate->assertStatus(403);
+    }
 }
