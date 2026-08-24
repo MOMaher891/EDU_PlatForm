@@ -96,7 +96,7 @@ class Setting extends Model
 
 	/**
 	 * Get the latest exchange rates relative to USD (1 USD = X Currency)
-	 * with local caching for 12 hours.
+	 * with local caching for 4 hours.
 	 *
 	 * @return array
 	 */
@@ -111,7 +111,7 @@ class Setting extends Model
 		];
 
 		try {
-			$rates = cache()->remember('currency_exchange_rates', 43200, function () use ($defaultRates) {
+			$rates = cache()->remember('currency_exchange_rates', 14400, function () use ($defaultRates) {
 				$response = \Illuminate\Support\Facades\Http::timeout(5)->get('https://open.er-api.com/v6/latest/USD');
 				if ($response->successful()) {
 					$fetchedRates = $response->json('rates');
