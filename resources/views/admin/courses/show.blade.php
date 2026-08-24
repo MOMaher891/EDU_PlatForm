@@ -34,19 +34,37 @@
                     </h1>
                 </div>
                 <div class="col-md-6 text-end">
-                    <div class="header-actions">
-                        <a href="{{ route('admin.courses.index') }}" class="btn btn-outline-secondary me-2">
+                    <div class="header-actions d-flex align-items-center justify-content-md-end justify-content-center gap-2">
+                        <a href="{{ route('admin.courses.index') }}" class="btn btn-outline-light">
                             <i class="fas fa-arrow-right me-1"></i>
                             العودة للقائمة
                         </a>
-                        <a href="{{ route('admin.sections.index', $course) }}" class="btn btn-success me-2">
-                            <i class="fas fa-folder-open me-1"></i>
-                            إدارة المحتوى والملفات
-                        </a>
-                        <a href="{{ route('admin.courses.edit', $course) }}" class="btn btn-primary">
-                            <i class="fas fa-edit me-1"></i>
-                            تعديل الكورس
-                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle fw-semibold" type="button" id="courseActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-cog me-1"></i>
+                                خيارات الإدارة
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg text-start" aria-labelledby="courseActionsDropdown" style="font-family: 'Cairo', sans-serif;">
+                                <li>
+                                    <a class="dropdown-item py-2 text-start" href="{{ route('admin.courses.edit', $course) }}">
+                                        <i class="fas fa-edit me-2 text-primary"></i>
+                                        تعديل بيانات الكورس
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 text-start" href="{{ route('admin.sections.index', $course) }}">
+                                        <i class="fas fa-folder-open me-2 text-success"></i>
+                                        إدارة المحتوى والملفات
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 text-start" href="{{ route('admin.courses.exams.index', $course) }}">
+                                        <i class="fas fa-file-signature me-2 text-warning"></i>
+                                        الامتحانات وبوابات العبور
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>

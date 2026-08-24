@@ -74,6 +74,16 @@ class SectionAccessService
             return false;
         }
 
+        // Admins and Instructors always bypass prerequisites and payments
+        if ($user->isAdmin() || $user->isInstructor()) {
+            return true;
+        }
+
+        // Content Gatekeeping check: verify student has satisfied prerequisite requirements
+        if (!$lesson->isAccessibleBy($user)) {
+            return false;
+        }
+
         // Check if the lesson is free
         if ($lesson->is_free) {
             return true;

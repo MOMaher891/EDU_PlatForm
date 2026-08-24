@@ -46,9 +46,17 @@ class SectionAccessMiddleware
         if ($request->route('lesson')) {
             $lesson = $request->route('lesson');
 
+            // 1. Verify content gatekeeping prerequisite status
+            if (!$lesson->isAccessibleBy($user)) {
+                $examTitle = $lesson->prerequisiteExam ? $lesson->prerequisiteExam->title : 'الاختبار المتطلب';
+                return redirect()->route('student.courses.learn', $lesson->course)
+                    ->with('error', "هذا الدرس مغلق. يجب عليك أولاً اجتياز اختبار: '{$examTitle}' بنسبة نجاح لا تقل عن {$lesson->required_pass_percentage}%.");
+            }
+
+            // 2. Verify standard lesson billing/enrollment access
             if (!$this->sectionAccessService->hasLessonAccess($user, $lesson->id)) {
                 return redirect()->route('student.courses.show', $lesson->course_id)
-                    ->with('error', 'You do not have access to this lesson. Please purchase access to continue.');
+                    ->with('error', 'ليس لديك صلاحية للوصول إلى هذا الدرس. يرجى الاشتراك للمتابعة.');
             }
         }
 

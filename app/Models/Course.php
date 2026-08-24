@@ -120,6 +120,11 @@ class Course extends Model
         return $this->hasMany(CourseSection::class)->orderBy('order_index');
     }
 
+    public function exams()
+    {
+        return $this->hasMany(Exam::class);
+    }
+
     public function folders()
     {
         return $this->hasMany(CourseFolder::class);

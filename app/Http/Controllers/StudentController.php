@@ -486,7 +486,7 @@ class StudentController extends Controller
                     'file_name' => $lesson->file_name,
                     'file_size' => $lesson->file_size_human ?? '0 B',
                     'file_url' => $lesson->file_url,
-                    'video_url' => $lesson->video_url,
+                    'video_url' => $lesson->playable_video_url,
                     'video_duration' => $lesson->video_duration,
                     'is_free' => (bool) $lesson->is_free,
                     'is_active' => (bool) $lesson->is_active,
@@ -573,7 +573,11 @@ class StudentController extends Controller
             // Check if course has any active free lessons
             $hasFreeLessons = Lesson::where('course_id', $course->id)
                 ->where('is_active', true)
-                ->where('is_free', true)
+                ->where(function ($q) {
+                    $q->where('is_free', true)
+                      ->orWhereNull('price')
+                      ->orWhere('price', '<=', 0);
+                })
                 ->exists();
 
             if (!$isEnrolledOrAccess && count($paidLessonIds) === 0 && !$hasFreeLessons) {
@@ -582,7 +586,7 @@ class StudentController extends Controller
             }
 
             // Build folder tree and flat lessons list using our new optimized tree builder
-            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);
+            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess, $user);
 
             // Get current lesson or first accessible lesson
             $currentLesson = null;
@@ -591,18 +595,28 @@ class StudentController extends Controller
                 $currentLesson = Lesson::find(request('lesson'));
 
                 if ($currentLesson) {
-                    // Check if user has access to this lesson
-                    $hasLessonAccess = $user->isAdmin() || $user->isInstructor() || $this->sectionAccessService->hasLessonAccess($user, $currentLesson->id) || in_array((int) $currentLesson->id, $paidLessonIds);
+                    // Check if user has standard access AND prerequisite gatekeeping access
+                    $hasLessonAccess = $user->isAdmin() || $user->isInstructor() || (
+                        ($this->sectionAccessService->hasLessonAccess($user, $currentLesson->id) || in_array((int) $currentLesson->id, $paidLessonIds))
+                        && $currentLesson->isAccessibleBy($user)
+                    );
                     if (!$hasLessonAccess) {
-                        return redirect()->route('student.courses.show', $course)
-                            ->with('error', 'You do not have access to this lesson.');
+                        return redirect()->route('student.courses.learn', $course)
+                            ->with('error', 'هذا الدرس مغلق حالياً. يرجى إتمام المتطلبات المسبقة أولاً.');
                     }
                 }
             }
 
             if (!$currentLesson) {
-                if ($flatLessons->count() > 0) {
-                    $currentLesson = $flatLessons->first();
+                // Default to first accessible and unlocked lesson
+                foreach ($flatLessons as $lesson) {
+                    if ($user->isAdmin() || $user->isInstructor() || (
+                        ($this->sectionAccessService->hasLessonAccess($user, $lesson->id) || in_array((int) $lesson->id, $paidLessonIds))
+                        && $lesson->isAccessibleBy($user)
+                    )) {
+                        $currentLesson = $lesson;
+                        break;
+                    }
                 }
             }
 
@@ -805,7 +819,7 @@ class StudentController extends Controller
                 ->all();
 
             $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
-            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);
+            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess, $user);
             $nextLesson = $this->getNextLesson($lesson, $flatLessons);
 
             return response()->json([
@@ -860,7 +874,7 @@ class StudentController extends Controller
                 ->all();
 
             $isEnrolledOrAccess = $user->isAdmin() || $user->isInstructor() || $enrollment || $hasSectionAccess;
-            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess);
+            list($folderTree, $flatLessons) = $this->buildStudentFolderTree($course, $paidLessonIds, $isEnrolledOrAccess, $user);
             $nextLesson = $this->getNextLesson($lesson, $flatLessons);
 
             if (!$nextLesson) {
@@ -1079,7 +1093,7 @@ class StudentController extends Controller
      * Build dynamic folder tree and flat lessons array for the student learning interface,
      * pruning empty subfolders recursively.
      */
-    private function buildStudentFolderTree(Course $course, $accessibleLessonIds, $isAdminOrInstructorOrEnrolled)
+    private function buildStudentFolderTree(Course $course, $accessibleLessonIds, $isAdminOrInstructorOrEnrolled, \App\Models\User $student)
     {
         $folders = \App\Models\CourseFolder::where('course_id', $course->id)
             ->orderBy('order_index')
@@ -1092,7 +1106,9 @@ class StudentController extends Controller
         if (!$isAdminOrInstructorOrEnrolled) {
             $lessonsQuery->where(function ($q) use ($accessibleLessonIds) {
                 $q->whereIn('id', $accessibleLessonIds)
-                  ->orWhere('is_free', true);
+                  ->orWhere('is_free', true)
+                  ->orWhereNull('price')
+                  ->orWhere('price', '<=', 0);
             });
         }
         $lessons = $lessonsQuery->get();
@@ -1112,13 +1128,19 @@ class StudentController extends Controller
         }
 
         foreach ($lessons as $lesson) {
+            $isLocked = !$lesson->isAccessibleBy($student);
+
             $lessonData = [
                 'id' => $lesson->id,
                 'type' => 'file',
                 'title' => $lesson->title,
                 'file_type' => $lesson->file_type ?? 'file',
                 'order_index' => $lesson->order_index,
-                'folder_id' => $lesson->folder_id
+                'folder_id' => $lesson->folder_id,
+                'is_locked' => $isLocked,
+                'exam_id' => $lesson->exam_id,
+                'prerequisite_exam_title' => $lesson->prerequisiteExam ? $lesson->prerequisiteExam->title : null,
+                'required_pass_percentage' => $lesson->required_pass_percentage
             ];
 
             if ($lesson->folder_id && isset($foldersById[$lesson->folder_id])) {

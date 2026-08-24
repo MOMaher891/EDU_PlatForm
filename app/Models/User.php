@@ -64,6 +64,16 @@ class User extends Authenticatable
         return $this->hasMany(CourseEnrollment::class,'user_id');
     }
 
+    public function examAttempts()
+    {
+        return $this->hasMany(ExamAttempt::class, 'student_id');
+    }
+
+    public function lessonExceptions()
+    {
+        return $this->hasMany(LessonStudentException::class, 'student_id');
+    }
+
     public function instructedCourses()
     {
         return $this->hasMany(Course::class, 'instructor_id');

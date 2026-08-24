@@ -134,6 +134,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/payments', [AdminController::class, 'payments'])->name('payments.index');
     Route::get('/payments/{payment}', [AdminController::class, 'showPayment'])->name('payments.show');
 
+    // Admin Exams Management
+    Route::get('/exams', [\App\Http\Controllers\ExamController::class, 'adminIndex'])->name('exams.index');
+    Route::get('/courses/{course}/exams', [\App\Http\Controllers\ExamController::class, 'index'])->name('courses.exams.index');
+    Route::get('/courses/{course}/exams/create', [\App\Http\Controllers\ExamController::class, 'create'])->name('courses.exams.create');
+    Route::post('/courses/{course}/exams', [\App\Http\Controllers\ExamController::class, 'store'])->name('courses.exams.store');
+    Route::get('/exams/{exam}/edit', [\App\Http\Controllers\ExamController::class, 'edit'])->name('exams.edit');
+    Route::put('/exams/{exam}', [\App\Http\Controllers\ExamController::class, 'update'])->name('exams.update');
+    Route::delete('/exams/{exam}', [\App\Http\Controllers\ExamController::class, 'destroy'])->name('exams.destroy');
+    Route::post('/exams/{exam}/toggle-answers', [\App\Http\Controllers\ExamController::class, 'toggleAnswersVisibility'])->name('exams.toggle-answers');
+    Route::get('/exams/{exam}/attempts', [\App\Http\Controllers\ExamController::class, 'examAttempts'])->name('exams.attempts');
+    Route::get('/exam-attempts/{attempt}/review', [\App\Http\Controllers\ExamController::class, 'reviewAttempt'])->name('exam-attempts.review');
+    Route::get('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'gradeAttempt'])->name('exam-attempts.grade');
+    Route::post('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'saveGrade'])->name('exam-attempts.save-grade');
+    
+    // Prerequisite Exceptions
+    Route::post('/lessons/{lesson}/exceptions', [\App\Http\Controllers\ExamController::class, 'storeException'])->name('lessons.exceptions.store');
+    Route::delete('/lessons/{lesson}/exceptions/{exception}', [\App\Http\Controllers\ExamController::class, 'destroyException'])->name('lessons.exceptions.destroy');
+
     // Payment Gateways Management
     Route::get('/payment-gateways', [\App\Http\Controllers\PaymentGatewayAdminController::class, 'index'])->name('payment-gateways.index');
     Route::put('/payment-gateways/{gateway}', [\App\Http\Controllers\PaymentGatewayAdminController::class, 'update'])->name('payment-gateways.update');
@@ -185,6 +203,15 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
     Route::post('/lessons/{lesson}/progress', [StudentController::class, 'updateLessonProgress'])->name('lessons.progress.update');
     Route::post('/lessons/{lesson}/complete', [StudentController::class, 'completeLesson'])->name('lessons.complete');
     Route::post('/lessons/{lesson}/next', [StudentController::class, 'moveToNextLesson'])->name('lessons.next');
+
+    // Student Exam routes
+    Route::get('/exams/{exam}/take', [\App\Http\Controllers\StudentExamController::class, 'take'])->name('exams.take');
+    Route::post('/exams/{exam}/start', [\App\Http\Controllers\StudentExamController::class, 'start'])->name('exams.start');
+    Route::get('/attempts/{attempt}/runner', [\App\Http\Controllers\StudentExamController::class, 'runner'])->name('exams.runner');
+    Route::post('/attempts/{attempt}/autosave', [\App\Http\Controllers\StudentExamController::class, 'autosave'])->name('attempts.autosave');
+    Route::post('/attempts/{attempt}/violation', [\App\Http\Controllers\StudentExamController::class, 'logViolation'])->name('attempts.violation');
+    Route::post('/attempts/{attempt}/submit', [\App\Http\Controllers\StudentExamController::class, 'submit'])->name('attempts.submit');
+    Route::get('/attempts/{attempt}/review', [\App\Http\Controllers\StudentExamController::class, 'review'])->name('exams.review');
 
     // Secure video streaming route
     Route::get('/secure-video/{lesson}', function(App\Models\Lesson $lesson) {
@@ -317,6 +344,23 @@ Route::middleware(['auth', 'instructor'])->prefix('instructor')->name('instructo
     // Lesson payments listing/show for instructor (only own courses)
     Route::get('/lesson-payments', [LessonPaymentController::class, 'indexInstructor'])->name('lesson-payments.index');
     Route::get('/lesson-payments/{payment}', [LessonPaymentController::class, 'showInstructor'])->name('lesson-payments.show');
+
+    // Instructor Exam routes
+    Route::get('/courses/{course}/exams', [\App\Http\Controllers\ExamController::class, 'index'])->name('courses.exams.index');
+    Route::get('/courses/{course}/exams/create', [\App\Http\Controllers\ExamController::class, 'create'])->name('courses.exams.create');
+    Route::post('/courses/{course}/exams', [\App\Http\Controllers\ExamController::class, 'store'])->name('courses.exams.store');
+    Route::get('/exams/{exam}/edit', [\App\Http\Controllers\ExamController::class, 'edit'])->name('exams.edit');
+    Route::put('/exams/{exam}', [\App\Http\Controllers\ExamController::class, 'update'])->name('exams.update');
+    Route::delete('/exams/{exam}', [\App\Http\Controllers\ExamController::class, 'destroy'])->name('exams.destroy');
+    Route::post('/exams/{exam}/toggle-answers', [\App\Http\Controllers\ExamController::class, 'toggleAnswersVisibility'])->name('exams.toggle-answers');
+    Route::get('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'gradeAttempt'])->name('exam-attempts.grade');
+    Route::post('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'saveGrade'])->name('exam-attempts.save-grade');
+    Route::get('/exams/{exam}/attempts', [\App\Http\Controllers\ExamController::class, 'examAttempts'])->name('exams.attempts');
+    Route::get('/exam-attempts/{attempt}/review', [\App\Http\Controllers\ExamController::class, 'reviewAttempt'])->name('exam-attempts.review');
+    
+    // Prerequisite Exceptions
+    Route::post('/lessons/{lesson}/exceptions', [\App\Http\Controllers\ExamController::class, 'storeException'])->name('lessons.exceptions.store');
+    Route::delete('/lessons/{lesson}/exceptions/{exception}', [\App\Http\Controllers\ExamController::class, 'destroyException'])->name('lessons.exceptions.destroy');
 });
 
 // Public Course Routes

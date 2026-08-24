@@ -66,7 +66,7 @@ class CourseFolderController extends Controller
                     'file_name' => $lesson->file_name,
                     'file_size' => $lesson->file_size_human ?? '0 B',
                     'file_url' => $lesson->file_url,
-                    'video_url' => $lesson->video_url,
+                    'video_url' => $lesson->playable_video_url,
                     'is_free' => (bool) $lesson->is_free,
                     'is_active' => (bool) $lesson->is_active,
                     'price' => $lesson->price,

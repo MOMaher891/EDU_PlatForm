@@ -29,6 +29,14 @@ class LessonApiController extends Controller
             return response()->json(['error' => 'Unauthorized.'], 403);
         }
 
+        // Clean up video_url if it points to an internal uploaded file
+        if ($request->filled('video_url')) {
+            $videoUrl = $request->input('video_url');
+            if (str_contains($videoUrl, '/media/lessons/') || str_contains($videoUrl, '/storage/')) {
+                $request->merge(['video_url' => null]);
+            }
+        }
+
         $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'nullable|string',
@@ -40,7 +48,11 @@ class LessonApiController extends Controller
             'is_free' => 'boolean',
             'is_active' => 'boolean',
             'folder_id' => 'nullable|integer|exists:course_folders,id',
-            'lesson_file' => 'nullable|file|max:' . Setting::getMaxFileSizeKB()
+            'lesson_file' => 'nullable|file|max:' . Setting::getMaxFileSizeKB(),
+            'exam_id' => 'nullable|integer|exists:exams,id',
+            'prerequisite_exam_id' => 'nullable|integer|exists:exams,id',
+            'required_pass_percentage' => 'nullable|integer|min:0|max:100',
+            'is_prerequisite_mandatory' => 'boolean'
         ]);
 
         // If folder_id is supplied, verify it belongs to this course
@@ -60,6 +72,11 @@ class LessonApiController extends Controller
             // In API requests, boolean fields can be passed as strings or ints
             $data['is_free'] = $request->boolean('is_free');
             $data['is_active'] = $request->boolean('is_active');
+            
+            $data['exam_id'] = $request->input('exam_id') ?: null;
+            $data['prerequisite_exam_id'] = $request->input('prerequisite_exam_id') ?: null;
+            $data['required_pass_percentage'] = $request->input('required_pass_percentage', 50);
+            $data['is_prerequisite_mandatory'] = $request->boolean('is_prerequisite_mandatory', true);
 
             // Handle file upload
             if ($request->hasFile('lesson_file') && $request->file('lesson_file')->isValid()) {
@@ -130,6 +147,14 @@ class LessonApiController extends Controller
             return response()->json(['error' => 'Unauthorized.'], 403);
         }
 
+        // Clean up video_url if it points to an internal uploaded file
+        if ($request->filled('video_url')) {
+            $videoUrl = $request->input('video_url');
+            if (str_contains($videoUrl, '/media/lessons/') || str_contains($videoUrl, '/storage/')) {
+                $request->merge(['video_url' => null]);
+            }
+        }
+
         $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'nullable|string',
@@ -140,13 +165,22 @@ class LessonApiController extends Controller
             'price' => 'nullable|numeric|min:0',
             'is_free' => 'boolean',
             'is_active' => 'boolean',
-            'lesson_file' => 'nullable|file|max:' . Setting::getMaxFileSizeKB()
+            'lesson_file' => 'nullable|file|max:' . Setting::getMaxFileSizeKB(),
+            'exam_id' => 'nullable|integer|exists:exams,id',
+            'prerequisite_exam_id' => 'nullable|integer|exists:exams,id',
+            'required_pass_percentage' => 'nullable|integer|min:0|max:100',
+            'is_prerequisite_mandatory' => 'boolean'
         ]);
 
         try {
             $data = $request->except(['lesson_file']);
             $data['is_free'] = $request->boolean('is_free');
             $data['is_active'] = $request->boolean('is_active');
+
+            $data['exam_id'] = $request->input('exam_id') ?: null;
+            $data['prerequisite_exam_id'] = $request->input('prerequisite_exam_id') ?: null;
+            $data['required_pass_percentage'] = $request->input('required_pass_percentage', 50);
+            $data['is_prerequisite_mandatory'] = $request->boolean('is_prerequisite_mandatory', true);
 
             // Handle file upload
             if ($request->hasFile('lesson_file') && $request->file('lesson_file')->isValid()) {
