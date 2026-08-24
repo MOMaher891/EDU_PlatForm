@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Models\Setting;
 
@@ -531,25 +532,22 @@ public function updateCourse(Request $request, Course $course)
 
     public function destroyCourse(Course $course)
     {
+        DB::beginTransaction();
         try {
-            // Delete thumbnail
-            if ($course->thumbnail) {
-                Storage::disk('permanent')->delete($course->thumbnail);
-            }
-
-            // Delete preview video
-            if ($course->preview_video) {
-                Storage::disk('permanent')->delete($course->preview_video);
-            }
-
+            // All associated physical files and relationships are deleted inside the Course model's deleting hook.
             $course->delete();
+
+            DB::commit();
 
             return redirect()->route('admin.courses.index')
                 ->with('success', 'تم حذف الكورس بنجاح');
         } catch (\Exception $e) {
+            DB::rollBack();
+
             Log::error('Error in destroy course: ' , [
                 'user_id' => auth()->id(),
                 'course_id' => $course->id ?? null,
+                'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
 
