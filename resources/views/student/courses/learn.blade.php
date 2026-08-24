@@ -65,13 +65,7 @@
                                 @if($currentLesson->hasFile() && $currentLesson->isVideo())
                                     <!-- Main Video Player -->
                                     <div class="enhanced-video-player">
-                                        <!-- Security Overlay -->
-                                        <div class="security-overlay" id="securityOverlay">
-                                            <div class="security-warning">
-                                                <i class="fas fa-shield-alt"></i>
-                                                <span>محتوى محمي - لا يُسمح بالتسجيل أو التحميل</span>
-                                            </div>
-                                        </div>
+
 
                                         <video id="lessonVideo"
                                                class="video-player"
@@ -745,12 +739,33 @@ class VideoSecurity {
         // Add dynamic watermark with user info and timestamp
         const watermark = document.getElementById('watermarkOverlay');
         if (watermark) {
-            setInterval(() => {
+            const updateWatermark = () => {
                 const now = new Date();
                 const user = '{{ auth()->user()->name ?? "User" }}';
-                watermark.querySelector('.watermark-text').textContent =
-                    `${user} - ${now.toLocaleDateString('ar-SA')} ${now.toLocaleTimeString('ar-SA')}`;
-            }, 1000);
+                const dateStr = now.toLocaleDateString('ar-SA');
+                const timeStr = now.toLocaleTimeString('ar-SA');
+                const txt = watermark.querySelector('.watermark-text');
+                if (txt) {
+                    txt.textContent = `${user} - ${dateStr} ${timeStr}`;
+                }
+            };
+
+            const moveWatermark = () => {
+                // Generate random top/left percentages to keep it floating around the video container
+                const randomTop = Math.floor(Math.random() * 70) + 10; // 10% to 80%
+                const randomLeft = Math.floor(Math.random() * 65) + 10; // 10% to 75%
+                
+                watermark.style.bottom = 'auto';
+                watermark.style.right = 'auto';
+                watermark.style.top = randomTop + '%';
+                watermark.style.left = randomLeft + '%';
+            };
+
+            updateWatermark();
+            moveWatermark();
+
+            setInterval(updateWatermark, 1000);
+            setInterval(moveWatermark, 6000); // Moves every 6 seconds smoothly (transition set in CSS)
         }
     }
 
@@ -1467,17 +1482,18 @@ function testSecuritySystem() {
     right: 20px;
     z-index: 5;
     pointer-events: none;
+    transition: all 1.5s ease-in-out; /* Smooth transition for movements */
 }
 
 .watermark-text {
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
+    background: rgba(0, 0, 0, 0.35); /* Made transparent */
+    color: rgba(255, 255, 255, 0.85); /* Slightly transparent text */
     padding: 8px 12px;
     border-radius: 6px;
     font-size: 0.9em;
     font-weight: 500;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(4px);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
 }
 
 /* Animations */
@@ -1755,34 +1771,16 @@ function testSecuritySystem() {
 }
 
 .video-player:not([src]) {
-    opacity: 0.7;
+    opacity: 1;
 }
 
 /* Additional Security Features */
 .enhanced-video-player::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(45deg, transparent 49%, rgba(220, 53, 69, 0.1) 50%, transparent 51%);
-    background-size: 20px 20px;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.3;
+    display: none !important;
 }
 
 .enhanced-video-player::after {
-    content: '🔒';
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    font-size: 1.5rem;
-    color: #dc3545;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-    z-index: 20;
-    animation: pulse 2s infinite;
+    display: none !important;
 }
 
 @keyframes pulse {
