@@ -205,6 +205,13 @@
                                         </div>
                                     </div>
                                 @endif
+
+                                <!-- Video Loading Spinner -->
+                                <div class="video-loading-spinner" id="videoLoadingSpinner" style="display: none;">
+                                    <div class="spinner-border text-light" role="status">
+                                        <span class="visually-hidden">جاري التحميل...</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -1146,7 +1153,7 @@ function testSecuritySystem() {
 .enhanced-video-player .video-player {
     width: 100%;
     height: auto;
-    min-height: 450px;
+    aspect-ratio: 16 / 9;
     display: block;
 }
 
@@ -1221,8 +1228,10 @@ function testSecuritySystem() {
 
     .enhanced-video-player .video-player,
     .video-player {
-        min-height: 220px !important;
-        max-height: 50vh !important;
+        min-height: unset !important;
+        max-height: unset !important;
+        height: auto !important;
+        aspect-ratio: 16 / 9 !important;
         width: 100% !important;
     }
 
@@ -2307,6 +2316,10 @@ function testSecuritySystem() {
 
 .notification-error {
     background: #dc3545;
+}
+
+.notification-info {
+    background: #17a2b8;
 }
 
 /* Completion Message */

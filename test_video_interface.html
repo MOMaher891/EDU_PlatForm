@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Video Playback Test - LMS Platform</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="public/css/learning-interface.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         body {
@@ -21,7 +22,8 @@
         .video-player {
             width: 100%;
             max-width: 800px;
-            height: 450px;
+            height: auto;
+            aspect-ratio: 16 / 9;
             border-radius: 12px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
@@ -163,10 +165,23 @@
             </div>
 
             <div class="text-center">
-                <video id="demoVideo" class="video-player" controls preload="metadata">
-                    <source src="http://localhost/storage/lessons/1754750298_bandicam%202025-06-16%2021-58-49-229.mp4" type="video/mp4">
-                    متصفحك لا يدعم تشغيل الفيديو
-                </video>
+                <div class="video-container">
+                    <div class="video-wrapper" style="position: relative;">
+                        <div class="enhanced-video-player">
+                            <video id="lessonVideo" class="video-player" controls preload="metadata">
+                                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                                متصفحك لا يدعم تشغيل الفيديو
+                            </video>
+                            
+                            <!-- Video Loading Spinner -->
+                            <div class="video-loading-spinner" id="videoLoadingSpinner" style="display: none;">
+                                <div class="spinner-border text-light" role="status">
+                                    <span class="visually-hidden">جاري التحميل...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="mt-4">
@@ -332,10 +347,11 @@ if ($lesson->hasVideo()) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="public/js/learning-interface.js"></script>
     <script>
         function runVideoTest() {
-            const video = document.getElementById('demoVideo');
-            if (video.readyState >= 2) {
+            const video = document.getElementById('lessonVideo');
+            if (video && video.readyState >= 2) {
                 showTestResult('Video playback test passed! Video is ready to play.', 'success');
             } else {
                 showTestResult('Video playback test failed! Video not ready.', 'danger');
@@ -369,10 +385,12 @@ if ($lesson->hasVideo()) {
 
         // Auto-run video test when page loads
         document.addEventListener('DOMContentLoaded', function() {
-            const video = document.getElementById('demoVideo');
-            video.addEventListener('loadeddata', function() {
-                showTestResult('Video loaded successfully! Playback functionality is working.', 'success');
-            });
+            const video = document.getElementById('lessonVideo');
+            if (video) {
+                video.addEventListener('loadeddata', function() {
+                    showTestResult('Video loaded successfully! Playback functionality is working.', 'success');
+                });
+            }
         });
     </script>
 </body>

@@ -84,7 +84,9 @@ class LearningInterface {
 
     setupVideoControls() {
         // Custom video controls
-        const videoContainer = document.querySelector('.video-container');
+        const videoContainer = document.querySelector('.enhanced-video-player') || 
+                               document.querySelector('.external-video-container') || 
+                               document.querySelector('.video-container');
         if (!videoContainer) {
             return;
         }
@@ -93,39 +95,125 @@ class LearningInterface {
         const controls = document.createElement('div');
         controls.className = 'custom-video-controls';
         controls.innerHTML = `
-            <div class="progress-bar">
-                <div class="progress-fill"></div>
-            </div>
             <div class="controls-row">
-                <button class="play-pause-btn">
-                    <i class="fas fa-play"></i>
-                </button>
-                <div class="time-display">
-                    <span class="current-time">0:00</span>
-                    <span>/</span>
-                    <span class="total-time">0:00</span>
-                </div>
-                <div class="volume-control">
-                    <button class="mute-btn">
-                        <i class="fas fa-volume-up"></i>
+                <div class="controls-left">
+                    <button class="play-pause-btn" title="تشغيل / إيقاف">
+                        <i class="fas fa-play"></i>
                     </button>
-                    <input type="range" class="volume-slider" min="0" max="1" step="0.1" value="1">
+                    <button class="skip-btn skip-back-btn" title="تراجع 10 ثوانٍ">
+                        <i class="fas fa-undo-alt"></i>
+                    </button>
+                    <button class="skip-btn skip-forward-btn" title="تقدم 10 ثوانٍ">
+                        <i class="fas fa-redo-alt"></i>
+                    </button>
+                    <div class="time-display">
+                        <span class="current-time">0:00</span>
+                        <span>/</span>
+                        <span class="total-time">0:00</span>
+                    </div>
                 </div>
-                <button class="fullscreen-btn">
-                    <i class="fas fa-expand"></i>
-                </button>
+                <div class="controls-center">
+                    <div class="timeline-container">
+                        <input type="range" class="timeline-slider" min="0" max="100" value="0" step="0.01">
+                        <div class="timeline-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="controls-right">
+                    <div class="volume-control" style="display: flex; align-items: center; gap: 6px;">
+                        <button class="mute-btn" title="كتم / إلغاء الكتم">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <input type="range" class="volume-slider" min="0" max="1" step="0.05" value="1">
+                        <span class="volume-value" style="color: white; font-size: 0.8rem; font-weight: 600; min-width: 32px; text-align: left; display: inline-block; user-select: none;">100%</span>
+                    </div>
+                    <div class="settings-control">
+                        <button class="settings-btn" title="الإعدادات">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <div class="settings-menu">
+                            <!-- Main Screen -->
+                            <div class="settings-panel settings-panel-main active">
+                                <button class="settings-menu-item" data-action="open-volume">
+                                    <span class="item-label"><i class="fas fa-volume-up"></i> درجة الصوت</span>
+                                    <span class="item-value"><span class="current-volume-text">100%</span> <i class="fas fa-chevron-right"></i></span>
+                                </button>
+                                <button class="settings-menu-item" data-action="open-quality">
+                                    <span class="item-label"><i class="fas fa-sliders-h"></i> الجودة</span>
+                                    <span class="item-value"><span class="current-quality">Auto</span> <i class="fas fa-chevron-right"></i></span>
+                                </button>
+                                <button class="settings-menu-item" data-action="open-speed">
+                                    <span class="item-label"><i class="fas fa-tachometer-alt"></i> سرعة التشغيل</span>
+                                    <span class="item-value"><span class="current-speed">1x</span> <i class="fas fa-chevron-right"></i></span>
+                                </button>
+                            </div>
+                            
+                            <!-- Volume Screen -->
+                            <div class="settings-panel settings-panel-volume">
+                                <div class="settings-panel-header">
+                                    <button class="settings-back-btn"><i class="fas fa-chevron-left"></i> العودة</button>
+                                    <span class="settings-panel-title">درجة الصوت</span>
+                                </div>
+                                <div class="settings-panel-content" style="padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                                    <span class="menu-volume-value" style="color: white; font-size: 1.05rem; font-weight: bold; user-select: none;">100%</span>
+                                    <input type="range" class="menu-volume-slider" min="0" max="1" step="0.05" value="1" style="width: 100%; height: 4px; background: rgba(255,255,255,0.25); border-radius: 2px; cursor: pointer; outline: none; -webkit-appearance: none; appearance: none;">
+                                </div>
+                            </div>
+                            
+                            <!-- Quality Screen -->
+                            <div class="settings-panel settings-panel-quality">
+                                <div class="settings-panel-header">
+                                    <button class="settings-back-btn"><i class="fas fa-chevron-left"></i> العودة</button>
+                                    <span class="settings-panel-title">الجودة</span>
+                                </div>
+                                <div class="settings-panel-content">
+                                    <button class="quality-item" data-quality="Auto">Auto</button>
+                                    <button class="quality-item" data-quality="1080p">1080p</button>
+                                    <button class="quality-item" data-quality="720p">720p</button>
+                                    <button class="quality-item" data-quality="480p">480p</button>
+                                    <button class="quality-item" data-quality="360p">360p</button>
+                                    <button class="quality-item" data-quality="240p">240p</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Speed Screen -->
+                            <div class="settings-panel settings-panel-speed">
+                                <div class="settings-panel-header">
+                                    <button class="settings-back-btn"><i class="fas fa-chevron-left"></i> العودة</button>
+                                    <span class="settings-panel-title">سرعة التشغيل</span>
+                                </div>
+                                <div class="settings-panel-content">
+                                    <button class="speed-item" data-speed="0.5">0.5x</button>
+                                    <button class="speed-item" data-speed="0.75">0.75x</button>
+                                    <button class="speed-item" data-speed="1">1x</button>
+                                    <button class="speed-item" data-speed="1.25">1.25x</button>
+                                    <button class="speed-item" data-speed="1.5">1.5x</button>
+                                    <button class="speed-item" data-speed="2">2x</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="fullscreen-btn" title="ملء الشاشة">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
             </div>
         `;
 
         videoContainer.appendChild(controls);
-        this.setupCustomControls(controls);
+        this.setupCustomControls(controls, videoContainer);
     }
 
-    setupCustomControls(controls) {
+    setupCustomControls(controls, videoContainer) {
         const video = this.videoPlayer;
+        if (!video) return;
+
+        // Force disable native browser controls to prevent overlapping
+        video.controls = false;
+        video.removeAttribute('controls');
+
         const playPauseBtn = controls.querySelector('.play-pause-btn');
-        const progressBar = controls.querySelector('.progress-bar');
-        const progressFill = controls.querySelector('.progress-fill');
+        const timelineSlider = controls.querySelector('.timeline-slider');
+        const timelineProgress = controls.querySelector('.timeline-progress');
         const currentTimeSpan = controls.querySelector('.current-time');
         const totalTimeSpan = controls.querySelector('.total-time');
         const muteBtn = controls.querySelector('.mute-btn');
@@ -141,42 +229,308 @@ class LearningInterface {
             }
         });
 
-        // Progress bar
-        progressBar.addEventListener('click', (e) => {
-            const rect = progressBar.getBoundingClientRect();
-            const percent = (e.clientX - rect.left) / rect.width;
+        // Skip buttons
+        const skipBackBtn = controls.querySelector('.skip-back-btn');
+        if (skipBackBtn) {
+            skipBackBtn.addEventListener('click', () => {
+                video.currentTime = Math.max(0, video.currentTime - 10);
+            });
+        }
+
+        const skipForwardBtn = controls.querySelector('.skip-forward-btn');
+        if (skipForwardBtn) {
+            skipForwardBtn.addEventListener('click', () => {
+                if (video.duration && isFinite(video.duration)) {
+                    video.currentTime = Math.min(video.duration, video.currentTime + 10);
+                }
+            });
+        }
+
+        // Settings Menu & Panels Setup
+        const settingsControl = controls.querySelector('.settings-control');
+        const settingsBtn = controls.querySelector('.settings-btn');
+        const mainPanel = controls.querySelector('.settings-panel-main');
+        const volumePanel = controls.querySelector('.settings-panel-volume');
+        const qualityPanel = controls.querySelector('.settings-panel-quality');
+        const speedPanel = controls.querySelector('.settings-panel-speed');
+
+        const openPanel = (panelToOpen) => {
+            controls.querySelectorAll('.settings-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            if (panelToOpen) {
+                panelToOpen.classList.add('active');
+            }
+        };
+
+        if (settingsBtn && settingsControl) {
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsControl.classList.toggle('open');
+                // Always reset to main panel when opening
+                openPanel(mainPanel);
+            });
+        }
+
+        // Main Panel Options navigation
+        const openVolumeBtn = controls.querySelector('[data-action="open-volume"]');
+        if (openVolumeBtn) {
+            openVolumeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(volumePanel);
+            });
+        }
+
+        const openQualityBtn = controls.querySelector('[data-action="open-quality"]');
+        if (openQualityBtn) {
+            openQualityBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(qualityPanel);
+            });
+        }
+
+        const openSpeedBtn = controls.querySelector('[data-action="open-speed"]');
+        if (openSpeedBtn) {
+            openSpeedBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(speedPanel);
+            });
+        }
+
+        // Back buttons inside sub-panels
+        controls.querySelectorAll('.settings-back-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(mainPanel);
+            });
+        });
+
+        // Quality selection logic
+        const savedQuality = localStorage.getItem('video_quality') || 'Auto';
+        const currentQualitySpan = controls.querySelector('.current-quality');
+        if (currentQualitySpan) {
+            currentQualitySpan.textContent = savedQuality;
+        }
+
+        const qualityItems = controls.querySelectorAll('.quality-item');
+        qualityItems.forEach(item => {
+            if (item.dataset.quality === savedQuality) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const selectedQuality = item.dataset.quality;
+                const activeQuality = localStorage.getItem('video_quality') || 'Auto';
+
+                if (selectedQuality === activeQuality) {
+                    if (settingsControl) settingsControl.classList.remove('open');
+                    return;
+                }
+
+                if (settingsControl) settingsControl.classList.remove('open');
+                qualityItems.forEach(qi => qi.classList.remove('active'));
+                item.classList.add('active');
+
+                this.simulateQualityChange(selectedQuality);
+            });
+        });
+
+        // Playback speed selection logic
+        const currentSpeedSpan = controls.querySelector('.current-speed');
+        const speedItems = controls.querySelectorAll('.speed-item');
+        const externalSpeedBtn = document.querySelector('.speed-btn');
+
+        const updateSpeedUI = () => {
+            const currentSpeed = video.playbackRate;
+            const speedText = currentSpeed === 1 ? '1x' : currentSpeed + 'x';
+            
+            if (currentSpeedSpan) {
+                currentSpeedSpan.textContent = speedText;
+            }
+
+            if (externalSpeedBtn) {
+                externalSpeedBtn.innerHTML = `<i class="fas fa-tachometer-alt"></i> ${speedText}`;
+            }
+
+            speedItems.forEach(item => {
+                const itemSpeed = parseFloat(item.dataset.speed);
+                if (itemSpeed === currentSpeed) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            localStorage.setItem('video_speed', currentSpeed.toString());
+        };
+
+        // Listen for native ratechange event to synchronize all playback speed states
+        video.addEventListener('ratechange', updateSpeedUI);
+
+        speedItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const selectedSpeed = parseFloat(item.dataset.speed);
+                video.playbackRate = selectedSpeed;
+                if (settingsControl) settingsControl.classList.remove('open');
+            });
+        });
+
+        // Initialize speed from localStorage or default to 1.0
+        const savedSpeed = parseFloat(localStorage.getItem('video_speed') || '1');
+        video.playbackRate = savedSpeed;
+        updateSpeedUI();
+
+        // Close settings menu when clicking anywhere else on document
+        document.addEventListener('click', () => {
+            if (settingsControl) {
+                settingsControl.classList.remove('open');
+            }
+        });
+
+        // Timeline Scrubbing/Dragging
+        let isScrubbing = false;
+        let wasPlayingBeforeScrub = false;
+
+        const updateVideoTime = () => {
+            const val = parseFloat(timelineSlider.value);
+            timelineProgress.style.width = val + '%';
             if (video.duration && isFinite(video.duration)) {
-                video.currentTime = percent * video.duration;
+                video.currentTime = (val / 100) * video.duration;
+                currentTimeSpan.textContent = this.formatTime(video.currentTime);
+            }
+        };
+
+        timelineSlider.addEventListener('input', () => {
+            const val = parseFloat(timelineSlider.value);
+            timelineProgress.style.width = val + '%';
+            if (video.duration && isFinite(video.duration)) {
+                video.currentTime = (val / 100) * video.duration;
+                currentTimeSpan.textContent = this.formatTime(video.currentTime);
+            }
+        });
+
+        timelineSlider.addEventListener('change', () => {
+            updateVideoTime();
+        });
+
+        timelineSlider.addEventListener('mousedown', () => {
+            isScrubbing = true;
+            wasPlayingBeforeScrub = !video.paused;
+            video.pause();
+        });
+
+        timelineSlider.addEventListener('mouseup', () => {
+            if (isScrubbing) {
+                isScrubbing = false;
+                updateVideoTime();
+                if (wasPlayingBeforeScrub) {
+                    video.play().catch(err => console.warn('Could not resume playback:', err));
+                }
+            }
+        });
+
+        // Touch events (for mobile dragging)
+        timelineSlider.addEventListener('touchstart', () => {
+            isScrubbing = true;
+            wasPlayingBeforeScrub = !video.paused;
+            video.pause();
+        });
+
+        timelineSlider.addEventListener('touchend', () => {
+            if (isScrubbing) {
+                isScrubbing = false;
+                updateVideoTime();
+                if (wasPlayingBeforeScrub) {
+                    video.play().catch(err => console.warn('Could not resume playback:', err));
+                }
             }
         });
 
         // Volume
-        muteBtn.addEventListener('click', () => {
-            video.muted = !video.muted;
-            muteBtn.innerHTML = video.muted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
-        });
+        const volumeValueSpan = controls.querySelector('.volume-value');
+        const menuVolumeSlider = controls.querySelector('.menu-volume-slider');
+        const menuVolumeValueSpan = controls.querySelector('.menu-volume-value');
+        const currentVolumeTextSpan = controls.querySelector('.current-volume-text');
+        
+        const updateVolumeUI = () => {
+            const currentVolume = video.muted ? 0 : video.volume;
+            volumeSlider.value = currentVolume;
+            if (menuVolumeSlider) {
+                menuVolumeSlider.value = currentVolume;
+            }
+            
+            // Color the volume slider tracks using a gradient fill (modern premium style)
+            const percent = currentVolume * 100;
+            volumeSlider.style.background = `linear-gradient(to right, #6366f1 0%, #6366f1 ${percent}%, rgba(255, 255, 255, 0.25) ${percent}%, rgba(255, 255, 255, 0.25) 100%)`;
+            if (menuVolumeSlider) {
+                menuVolumeSlider.style.background = `linear-gradient(to right, #6366f1 0%, #6366f1 ${percent}%, rgba(255, 255, 255, 0.25) ${percent}%, rgba(255, 255, 255, 0.25) 100%)`;
+            }
+            
+            // Update the percentage texts
+            if (volumeValueSpan) {
+                volumeValueSpan.textContent = Math.round(percent) + '%';
+            }
+            if (menuVolumeValueSpan) {
+                menuVolumeValueSpan.textContent = Math.round(percent) + '%';
+            }
+            if (currentVolumeTextSpan) {
+                currentVolumeTextSpan.textContent = Math.round(percent) + '%';
+            }
+            
+            // Update icon dynamically
+            if (currentVolume === 0) {
+                muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            } else if (currentVolume < 0.5) {
+                muteBtn.innerHTML = '<i class="fas fa-volume-down"></i>';
+            } else {
+                muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            }
+        };
+
+        // Listen for native volumechange to keep controls synchronized
+        video.addEventListener('volumechange', updateVolumeUI);
 
         volumeSlider.addEventListener('input', (e) => {
-            video.volume = e.target.value;
-            video.muted = e.target.value === 0;
+            const val = parseFloat(e.target.value);
+            video.volume = val;
+            video.muted = (val === 0);
         });
+
+        if (menuVolumeSlider) {
+            menuVolumeSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                video.volume = val;
+                video.muted = (val === 0);
+            });
+        }
+
+        muteBtn.addEventListener('click', () => {
+            video.muted = !video.muted;
+        });
+
+        // Initialize Volume UI
+        updateVolumeUI();
 
         // Fullscreen
-        fullscreenBtn.addEventListener('click', () => {
-            if (document.fullscreenElement) {
-                document.exitFullscreen();
-            } else {
-                videoContainer.requestFullscreen();
-            }
+        fullscreenBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.toggleFullscreen();
         });
 
-        // Update controls
+        // Update controls on video progress
         video.addEventListener('timeupdate', () => {
-            if (video.duration && isFinite(video.duration) && video.duration > 0) {
+            if (!isScrubbing && video.duration && isFinite(video.duration) && video.duration > 0) {
                 const percent = (video.currentTime / video.duration) * 100;
-                progressFill.style.width = percent + '%';
+                timelineSlider.value = percent;
+                timelineProgress.style.width = percent + '%';
             }
-            currentTimeSpan.textContent = this.formatTime(video.currentTime || 0);
+            if (!isScrubbing) {
+                currentTimeSpan.textContent = this.formatTime(video.currentTime || 0);
+            }
         });
 
         video.addEventListener('loadedmetadata', () => {
@@ -804,6 +1158,52 @@ class LearningInterface {
             notification.classList.remove('show');
             setTimeout(() => notification.remove(), 300);
         }, 3000);
+    }
+
+    simulateQualityChange(quality) {
+        const video = this.videoPlayer;
+        const spinner = document.getElementById('videoLoadingSpinner');
+        
+        if (!video) return;
+        
+        // 1. Show info toast notification
+        this.showNotification(`جاري تغيير جودة الفيديو إلى ${quality}...`, 'info');
+        
+        // 2. Show loading spinner
+        if (spinner) {
+            spinner.style.display = 'flex';
+        }
+        
+        // 3. Pause video playback (track if it was playing)
+        const wasPlaying = !video.paused;
+        if (wasPlaying) {
+            video.pause();
+        }
+        
+        // 4. Wait for 1.2 seconds (buffer simulation)
+        setTimeout(() => {
+            // 5. Persist the chosen quality in localStorage
+            localStorage.setItem('video_quality', quality);
+            
+            // 6. Update current quality label in controls
+            const currentQualitySpan = document.querySelector('.current-quality');
+            if (currentQualitySpan) {
+                currentQualitySpan.textContent = quality;
+            }
+            
+            // 7. Hide loading spinner
+            if (spinner) {
+                spinner.style.display = 'none';
+            }
+            
+            // 8. Show success toast notification
+            this.showSuccess(`تم تغيير جودة الفيديو إلى ${quality} بنجاح`);
+            
+            // 9. Resume playback if it was playing before
+            if (wasPlaying) {
+                video.play().catch(err => console.warn('Could not resume playback:', err));
+            }
+        }, 1200);
     }
 }
 
