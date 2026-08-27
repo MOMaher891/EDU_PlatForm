@@ -112,8 +112,9 @@
 .video-player {
     width: 100%;
     height: auto;
-    min-height: 450px;
+    aspect-ratio: 16 / 9;
     display: block;
+    background: #000;
 }
 
 /* Video Progress Bar */
@@ -1878,32 +1879,33 @@
     border: none;
 }
 
-.custom-video-controls .quality-control {
+.custom-video-controls .settings-control {
     position: relative;
     display: inline-block;
 }
 
-.custom-video-controls .quality-btn {
+.custom-video-controls .settings-btn {
     background: none;
     border: none;
     color: white;
     cursor: pointer;
     padding: 8px 10px;
-    border-radius: 6px;
-    transition: background 0.2s;
-    font-size: 0.9rem;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    border-radius: 50%;
+    transition: background 0.2s, transform 0.1s;
+    font-size: 1.15rem;
+    width: 40px;
     height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.custom-video-controls .quality-btn:hover {
+.custom-video-controls .settings-btn:hover {
     background: rgba(255, 255, 255, 0.18);
+    transform: scale(1.08);
 }
 
-.custom-video-controls .quality-menu {
+.custom-video-controls .settings-menu {
     position: absolute;
     bottom: 100%;
     right: 0;
@@ -1914,87 +1916,107 @@
     border-radius: 8px;
     display: none;
     flex-direction: column;
-    min-width: 100px;
+    width: 220px;
     margin-bottom: 10px;
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
     z-index: 1000;
     overflow: hidden;
+    direction: ltr !important;
 }
 
-.custom-video-controls .quality-control.open .quality-menu {
+.custom-video-controls .settings-control.open .settings-menu {
     display: flex;
 }
 
-.custom-video-controls .quality-item {
-    background: none;
-    border: none;
-    color: #cbd5e1;
-    padding: 8px 16px;
-    font-size: 0.85rem;
-    text-align: center;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+.custom-video-controls .settings-panel {
+    display: none;
+    flex-direction: column;
     width: 100%;
 }
 
-.custom-video-controls .quality-item:hover {
+.custom-video-controls .settings-panel.active {
+    display: flex;
+}
+
+.custom-video-controls .settings-menu-item {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.custom-video-controls .settings-menu-item:hover {
     background: rgba(99, 102, 241, 0.2);
     color: white;
 }
 
-.custom-video-controls .quality-item.active {
-    color: #6366f1;
-    font-weight: 600;
-    background: rgba(99, 102, 241, 0.15);
+.custom-video-controls .settings-menu-item .item-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.custom-video-controls .speed-control {
-    position: relative;
-    display: inline-block;
-}
-
-.custom-video-controls .speed-btn-custom {
-    background: none;
-    border: none;
-    color: white;
-    cursor: pointer;
-    padding: 8px 10px;
-    border-radius: 6px;
-    transition: background 0.2s;
-    font-size: 0.9rem;
-    font-weight: 500;
+.custom-video-controls .settings-menu-item .item-value {
     display: flex;
     align-items: center;
     gap: 6px;
-    height: 40px;
+    color: #94a3b8;
+    font-size: 0.8rem;
 }
 
-.custom-video-controls .speed-btn-custom:hover {
-    background: rgba(255, 255, 255, 0.18);
-}
-
-.custom-video-controls .speed-menu {
-    position: absolute;
-    bottom: 100%;
-    right: 0;
-    background: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 8px;
-    display: none;
-    flex-direction: column;
-    min-width: 100px;
-    margin-bottom: 10px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-    z-index: 1000;
-    overflow: hidden;
-}
-
-.custom-video-controls .speed-control.open .speed-menu {
+/* Panel Header styling */
+.custom-video-controls .settings-panel-header {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
 }
 
+.custom-video-controls .settings-back-btn {
+    background: none;
+    border: none;
+    color: #6366f1;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.custom-video-controls .settings-back-btn:hover {
+    background: rgba(99, 102, 241, 0.15);
+    color: white;
+}
+
+.custom-video-controls .settings-panel-title {
+    color: white;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin-right: 4px;
+}
+
+.custom-video-controls .settings-panel-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* Options Items inside settings panels */
+.custom-video-controls .quality-item,
 .custom-video-controls .speed-item {
     background: none;
     border: none;
@@ -2007,11 +2029,13 @@
     width: 100%;
 }
 
+.custom-video-controls .quality-item:hover,
 .custom-video-controls .speed-item:hover {
     background: rgba(99, 102, 241, 0.2);
     color: white;
 }
 
+.custom-video-controls .quality-item.active,
 .custom-video-controls .speed-item.active {
     color: #6366f1;
     font-weight: 600;
@@ -2048,36 +2072,59 @@
     }
     
     .custom-video-controls .controls-row {
-        gap: 6px;
+        display: grid;
+        grid-template-areas: 
+            "timeline timeline"
+            "left right";
+        gap: 10px;
+        width: 100%;
     }
     
     .custom-video-controls .controls-center {
-        margin: 0 8px;
+        grid-area: timeline;
+        width: 100%;
+        margin: 0 !important;
+        padding: 0 4px;
     }
     
+    .custom-video-controls .controls-left {
+        grid-area: left;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+    }
+    
+    .custom-video-controls .controls-right {
+        grid-area: right;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+
     .custom-video-controls .volume-slider {
+        display: none !important;
+    }
+
+    .custom-video-controls .volume-value {
         display: none !important;
     }
     
     .custom-video-controls .time-display {
         font-size: 0.78rem;
+        margin-left: 4px;
         min-width: auto;
     }
     
     .custom-video-controls .play-pause-btn,
     .custom-video-controls .mute-btn,
+    .custom-video-controls .settings-btn,
     .custom-video-controls .fullscreen-btn,
     .custom-video-controls .skip-btn {
         width: 32px;
         height: 32px;
         font-size: 0.95rem;
         padding: 4px;
-    }
-    
-    .custom-video-controls .quality-btn {
-        padding: 4px 6px;
-        font-size: 0.78rem;
-        gap: 3px;
-        height: 32px;
     }
 }

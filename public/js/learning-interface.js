@@ -126,32 +126,70 @@ class LearningInterface {
                         <input type="range" class="volume-slider" min="0" max="1" step="0.05" value="1">
                         <span class="volume-value" style="color: white; font-size: 0.8rem; font-weight: 600; min-width: 32px; text-align: left; display: inline-block; user-select: none;">100%</span>
                     </div>
-                    <div class="quality-control">
-                        <button class="quality-btn" title="جودة الفيديو">
+                    <div class="settings-control">
+                        <button class="settings-btn" title="الإعدادات">
                             <i class="fas fa-cog"></i>
-                            <span class="current-quality">Auto</span>
                         </button>
-                        <div class="quality-menu">
-                            <button class="quality-item" data-quality="Auto">Auto</button>
-                            <button class="quality-item" data-quality="1080p">1080p</button>
-                            <button class="quality-item" data-quality="720p">720p</button>
-                            <button class="quality-item" data-quality="480p">480p</button>
-                            <button class="quality-item" data-quality="360p">360p</button>
-                            <button class="quality-item" data-quality="240p">240p</button>
-                        </div>
-                    </div>
-                    <div class="speed-control">
-                        <button class="speed-btn-custom" title="سرعة التشغيل">
-                            <i class="fas fa-tachometer-alt"></i>
-                            <span class="current-speed">1x</span>
-                        </button>
-                        <div class="speed-menu">
-                            <button class="speed-item" data-speed="0.5">0.5x</button>
-                            <button class="speed-item" data-speed="0.75">0.75x</button>
-                            <button class="speed-item" data-speed="1">1x</button>
-                            <button class="speed-item" data-speed="1.25">1.25x</button>
-                            <button class="speed-item" data-speed="1.5">1.5x</button>
-                            <button class="speed-item" data-speed="2">2x</button>
+                        <div class="settings-menu">
+                            <!-- Main Screen -->
+                            <div class="settings-panel settings-panel-main active">
+                                <button class="settings-menu-item" data-action="open-volume">
+                                    <span class="item-label"><i class="fas fa-volume-up"></i> درجة الصوت</span>
+                                    <span class="item-value"><span class="current-volume-text">100%</span> <i class="fas fa-chevron-right"></i></span>
+                                </button>
+                                <button class="settings-menu-item" data-action="open-quality">
+                                    <span class="item-label"><i class="fas fa-sliders-h"></i> الجودة</span>
+                                    <span class="item-value"><span class="current-quality">Auto</span> <i class="fas fa-chevron-right"></i></span>
+                                </button>
+                                <button class="settings-menu-item" data-action="open-speed">
+                                    <span class="item-label"><i class="fas fa-tachometer-alt"></i> سرعة التشغيل</span>
+                                    <span class="item-value"><span class="current-speed">1x</span> <i class="fas fa-chevron-right"></i></span>
+                                </button>
+                            </div>
+                            
+                            <!-- Volume Screen -->
+                            <div class="settings-panel settings-panel-volume">
+                                <div class="settings-panel-header">
+                                    <button class="settings-back-btn"><i class="fas fa-chevron-left"></i> العودة</button>
+                                    <span class="settings-panel-title">درجة الصوت</span>
+                                </div>
+                                <div class="settings-panel-content" style="padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                                    <span class="menu-volume-value" style="color: white; font-size: 1.05rem; font-weight: bold; user-select: none;">100%</span>
+                                    <input type="range" class="menu-volume-slider" min="0" max="1" step="0.05" value="1" style="width: 100%; height: 4px; background: rgba(255,255,255,0.25); border-radius: 2px; cursor: pointer; outline: none; -webkit-appearance: none; appearance: none;">
+                                </div>
+                            </div>
+                            
+                            <!-- Quality Screen -->
+                            <div class="settings-panel settings-panel-quality">
+                                <div class="settings-panel-header">
+                                    <button class="settings-back-btn"><i class="fas fa-chevron-left"></i> العودة</button>
+                                    <span class="settings-panel-title">الجودة</span>
+                                </div>
+                                <div class="settings-panel-content">
+                                    <button class="quality-item" data-quality="Auto">Auto</button>
+                                    <button class="quality-item" data-quality="1080p">1080p</button>
+                                    <button class="quality-item" data-quality="720p">720p</button>
+                                    <button class="quality-item" data-quality="480p">480p</button>
+                                    <button class="quality-item" data-quality="360p">360p</button>
+                                    <button class="quality-item" data-quality="240p">240p</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Speed Screen -->
+                            <div class="settings-panel settings-panel-speed">
+                                <div class="settings-panel-header">
+                                    <button class="settings-back-btn"><i class="fas fa-chevron-left"></i> العودة</button>
+                                    <span class="settings-panel-title">سرعة التشغيل</span>
+                                </div>
+                                <div class="settings-panel-content">
+                                    <button class="speed-item" data-speed="0.5">0.5x</button>
+                                    <button class="speed-item" data-speed="0.75">0.75x</button>
+                                    <button class="speed-item" data-speed="1">1x</button>
+                                    <button class="speed-item" data-speed="1.25">1.25x</button>
+                                    <button class="speed-item" data-speed="1.5">1.5x</button>
+                                    <button class="speed-item" data-speed="2">2x</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <button class="fullscreen-btn" title="ملء الشاشة">
@@ -208,23 +246,70 @@ class LearningInterface {
             });
         }
 
-        // Quality selector UI & state initialization
+        // Settings Menu & Panels Setup
+        const settingsControl = controls.querySelector('.settings-control');
+        const settingsBtn = controls.querySelector('.settings-btn');
+        const mainPanel = controls.querySelector('.settings-panel-main');
+        const volumePanel = controls.querySelector('.settings-panel-volume');
+        const qualityPanel = controls.querySelector('.settings-panel-quality');
+        const speedPanel = controls.querySelector('.settings-panel-speed');
+
+        const openPanel = (panelToOpen) => {
+            controls.querySelectorAll('.settings-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            if (panelToOpen) {
+                panelToOpen.classList.add('active');
+            }
+        };
+
+        if (settingsBtn && settingsControl) {
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsControl.classList.toggle('open');
+                // Always reset to main panel when opening
+                openPanel(mainPanel);
+            });
+        }
+
+        // Main Panel Options navigation
+        const openVolumeBtn = controls.querySelector('[data-action="open-volume"]');
+        if (openVolumeBtn) {
+            openVolumeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(volumePanel);
+            });
+        }
+
+        const openQualityBtn = controls.querySelector('[data-action="open-quality"]');
+        if (openQualityBtn) {
+            openQualityBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(qualityPanel);
+            });
+        }
+
+        const openSpeedBtn = controls.querySelector('[data-action="open-speed"]');
+        if (openSpeedBtn) {
+            openSpeedBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(speedPanel);
+            });
+        }
+
+        // Back buttons inside sub-panels
+        controls.querySelectorAll('.settings-back-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPanel(mainPanel);
+            });
+        });
+
+        // Quality selection logic
         const savedQuality = localStorage.getItem('video_quality') || 'Auto';
         const currentQualitySpan = controls.querySelector('.current-quality');
         if (currentQualitySpan) {
             currentQualitySpan.textContent = savedQuality;
-        }
-
-        const qualityControl = controls.querySelector('.quality-control');
-        const qualityBtn = controls.querySelector('.quality-btn');
-        const speedControl = controls.querySelector('.speed-control');
-        
-        if (qualityBtn && qualityControl) {
-            qualityBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (speedControl) speedControl.classList.remove('open');
-                qualityControl.classList.toggle('open');
-            });
         }
 
         const qualityItems = controls.querySelectorAll('.quality-item');
@@ -241,11 +326,11 @@ class LearningInterface {
                 const activeQuality = localStorage.getItem('video_quality') || 'Auto';
 
                 if (selectedQuality === activeQuality) {
-                    if (qualityControl) qualityControl.classList.remove('open');
+                    if (settingsControl) settingsControl.classList.remove('open');
                     return;
                 }
 
-                if (qualityControl) qualityControl.classList.remove('open');
+                if (settingsControl) settingsControl.classList.remove('open');
                 qualityItems.forEach(qi => qi.classList.remove('active'));
                 item.classList.add('active');
 
@@ -253,8 +338,7 @@ class LearningInterface {
             });
         });
 
-        // Speed selector UI & state initialization
-        const speedBtnCustom = controls.querySelector('.speed-btn-custom');
+        // Playback speed selection logic
         const currentSpeedSpan = controls.querySelector('.current-speed');
         const speedItems = controls.querySelectorAll('.speed-item');
         const externalSpeedBtn = document.querySelector('.speed-btn');
@@ -286,20 +370,12 @@ class LearningInterface {
         // Listen for native ratechange event to synchronize all playback speed states
         video.addEventListener('ratechange', updateSpeedUI);
 
-        if (speedBtnCustom && speedControl) {
-            speedBtnCustom.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (qualityControl) qualityControl.classList.remove('open');
-                speedControl.classList.toggle('open');
-            });
-        }
-
         speedItems.forEach(item => {
             item.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const selectedSpeed = parseFloat(item.dataset.speed);
                 video.playbackRate = selectedSpeed;
-                if (speedControl) speedControl.classList.remove('open');
+                if (settingsControl) settingsControl.classList.remove('open');
             });
         });
 
@@ -308,13 +384,10 @@ class LearningInterface {
         video.playbackRate = savedSpeed;
         updateSpeedUI();
 
-        // Close dropdowns when clicking anywhere else on document
+        // Close settings menu when clicking anywhere else on document
         document.addEventListener('click', () => {
-            if (qualityControl) {
-                qualityControl.classList.remove('open');
-            }
-            if (speedControl) {
-                speedControl.classList.remove('open');
+            if (settingsControl) {
+                settingsControl.classList.remove('open');
             }
         });
 
@@ -379,18 +452,33 @@ class LearningInterface {
 
         // Volume
         const volumeValueSpan = controls.querySelector('.volume-value');
+        const menuVolumeSlider = controls.querySelector('.menu-volume-slider');
+        const menuVolumeValueSpan = controls.querySelector('.menu-volume-value');
+        const currentVolumeTextSpan = controls.querySelector('.current-volume-text');
         
         const updateVolumeUI = () => {
             const currentVolume = video.muted ? 0 : video.volume;
             volumeSlider.value = currentVolume;
+            if (menuVolumeSlider) {
+                menuVolumeSlider.value = currentVolume;
+            }
             
-            // Color the volume slider track using a gradient fill (modern premium style)
+            // Color the volume slider tracks using a gradient fill (modern premium style)
             const percent = currentVolume * 100;
             volumeSlider.style.background = `linear-gradient(to right, #6366f1 0%, #6366f1 ${percent}%, rgba(255, 255, 255, 0.25) ${percent}%, rgba(255, 255, 255, 0.25) 100%)`;
+            if (menuVolumeSlider) {
+                menuVolumeSlider.style.background = `linear-gradient(to right, #6366f1 0%, #6366f1 ${percent}%, rgba(255, 255, 255, 0.25) ${percent}%, rgba(255, 255, 255, 0.25) 100%)`;
+            }
             
-            // Update the percentage text
+            // Update the percentage texts
             if (volumeValueSpan) {
                 volumeValueSpan.textContent = Math.round(percent) + '%';
+            }
+            if (menuVolumeValueSpan) {
+                menuVolumeValueSpan.textContent = Math.round(percent) + '%';
+            }
+            if (currentVolumeTextSpan) {
+                currentVolumeTextSpan.textContent = Math.round(percent) + '%';
             }
             
             // Update icon dynamically
@@ -411,6 +499,14 @@ class LearningInterface {
             video.volume = val;
             video.muted = (val === 0);
         });
+
+        if (menuVolumeSlider) {
+            menuVolumeSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                video.volume = val;
+                video.muted = (val === 0);
+            });
+        }
 
         muteBtn.addEventListener('click', () => {
             video.muted = !video.muted;

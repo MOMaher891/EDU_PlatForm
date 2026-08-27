@@ -1153,7 +1153,7 @@ function testSecuritySystem() {
 .enhanced-video-player .video-player {
     width: 100%;
     height: auto;
-    min-height: 450px;
+    aspect-ratio: 16 / 9;
     display: block;
 }
 
@@ -1228,8 +1228,10 @@ function testSecuritySystem() {
 
     .enhanced-video-player .video-player,
     .video-player {
-        min-height: 220px !important;
-        max-height: 50vh !important;
+        min-height: unset !important;
+        max-height: unset !important;
+        height: auto !important;
+        aspect-ratio: 16 / 9 !important;
         width: 100% !important;
     }
 
