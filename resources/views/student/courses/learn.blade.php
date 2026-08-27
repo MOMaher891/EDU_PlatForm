@@ -205,6 +205,13 @@
                                         </div>
                                     </div>
                                 @endif
+
+                                <!-- Video Loading Spinner -->
+                                <div class="video-loading-spinner" id="videoLoadingSpinner" style="display: none;">
+                                    <div class="spinner-border text-light" role="status">
+                                        <span class="visually-hidden">جاري التحميل...</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -2307,6 +2314,10 @@ function testSecuritySystem() {
 
 .notification-error {
     background: #dc3545;
+}
+
+.notification-info {
+    background: #17a2b8;
 }
 
 /* Completion Message */

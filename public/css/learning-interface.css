@@ -1665,3 +1665,419 @@
     background-color: rgba(255, 255, 255, 0.25) !important;
     color: #ffffff !important;
 }
+
+/* Enhanced Custom Video Controls Styles */
+.custom-video-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 10;
+    direction: ltr !important;
+}
+
+.enhanced-video-player:hover .custom-video-controls,
+.external-video-container:hover .custom-video-controls,
+.video-container:hover .custom-video-controls,
+.video-wrapper:hover .custom-video-controls {
+    opacity: 1;
+}
+
+.custom-video-controls .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.custom-video-controls .controls-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.custom-video-controls .controls-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    margin: 0 20px;
+    min-width: 100px;
+}
+
+.custom-video-controls .controls-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.custom-video-controls .play-pause-btn,
+.custom-video-controls .mute-btn,
+.custom-video-controls .fullscreen-btn,
+.custom-video-controls .skip-btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 0.2s, transform 0.1s;
+    font-size: 1.15rem;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-video-controls .play-pause-btn:hover,
+.custom-video-controls .mute-btn:hover,
+.custom-video-controls .fullscreen-btn:hover,
+.custom-video-controls .skip-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: scale(1.08);
+}
+
+.custom-video-controls .time-display {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-left: 8px;
+    user-select: none;
+}
+
+.custom-video-controls .timeline-container {
+    position: relative;
+    width: 100%;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.custom-video-controls .timeline-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    transition: height 0.1s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.custom-video-controls .timeline-container:hover .timeline-slider {
+    height: 6px;
+}
+
+/* Chrome/Safari Slider Track and Thumb */
+.custom-video-controls .timeline-slider::-webkit-slider-runnable-track {
+    background: transparent;
+    height: 100%;
+}
+
+.custom-video-controls .timeline-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #6366f1;
+    cursor: pointer;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+    transition: transform 0.1s ease;
+    transform: scale(0);
+    margin-top: -4.5px;
+}
+
+.custom-video-controls .timeline-container:hover .timeline-slider::-webkit-slider-thumb {
+    transform: scale(1);
+}
+
+/* Firefox Slider Track and Thumb */
+.custom-video-controls .timeline-slider::-moz-range-track {
+    background: transparent;
+    height: 100%;
+}
+
+.custom-video-controls .timeline-slider::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #6366f1;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+    transition: transform 0.1s ease;
+    transform: scale(0);
+}
+
+.custom-video-controls .timeline-container:hover .timeline-slider::-moz-range-thumb {
+    transform: scale(1);
+}
+
+/* Red timeline progress underlay */
+.custom-video-controls .timeline-progress {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 4px;
+    background: #6366f1;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1;
+    transition: height 0.1s ease;
+}
+
+.custom-video-controls .timeline-container:hover .timeline-progress {
+    height: 6px;
+}
+
+.custom-video-controls .volume-control {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.custom-video-controls .volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 60px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+.custom-video-controls .volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+}
+
+.custom-video-controls .volume-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+    border: none;
+}
+
+.custom-video-controls .quality-control {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-video-controls .quality-btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 8px 10px;
+    border-radius: 6px;
+    transition: background 0.2s;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+}
+
+.custom-video-controls .quality-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.custom-video-controls .quality-menu {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    display: none;
+    flex-direction: column;
+    min-width: 100px;
+    margin-bottom: 10px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.custom-video-controls .quality-control.open .quality-menu {
+    display: flex;
+}
+
+.custom-video-controls .quality-item {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    width: 100%;
+}
+
+.custom-video-controls .quality-item:hover {
+    background: rgba(99, 102, 241, 0.2);
+    color: white;
+}
+
+.custom-video-controls .quality-item.active {
+    color: #6366f1;
+    font-weight: 600;
+    background: rgba(99, 102, 241, 0.15);
+}
+
+.custom-video-controls .speed-control {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-video-controls .speed-btn-custom {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 8px 10px;
+    border-radius: 6px;
+    transition: background 0.2s;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+}
+
+.custom-video-controls .speed-btn-custom:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.custom-video-controls .speed-menu {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    display: none;
+    flex-direction: column;
+    min-width: 100px;
+    margin-bottom: 10px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.custom-video-controls .speed-control.open .speed-menu {
+    display: flex;
+}
+
+.custom-video-controls .speed-item {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    width: 100%;
+}
+
+.custom-video-controls .speed-item:hover {
+    background: rgba(99, 102, 241, 0.2);
+    color: white;
+}
+
+.custom-video-controls .speed-item.active {
+    color: #6366f1;
+    font-weight: 600;
+    background: rgba(99, 102, 241, 0.15);
+}
+
+/* Video Loading Spinner Overlay */
+.video-loading-spinner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    border-radius: 12px;
+}
+
+.video-loading-spinner .spinner-border {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-width: 0.3em;
+}
+
+/* Mobile Responsiveness for Video Controls */
+@media (max-width: 600px) {
+    .custom-video-controls {
+        padding: 12px 10px;
+    }
+    
+    .custom-video-controls .controls-row {
+        gap: 6px;
+    }
+    
+    .custom-video-controls .controls-center {
+        margin: 0 8px;
+    }
+    
+    .custom-video-controls .volume-slider {
+        display: none !important;
+    }
+    
+    .custom-video-controls .time-display {
+        font-size: 0.78rem;
+        min-width: auto;
+    }
+    
+    .custom-video-controls .play-pause-btn,
+    .custom-video-controls .mute-btn,
+    .custom-video-controls .fullscreen-btn,
+    .custom-video-controls .skip-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.95rem;
+        padding: 4px;
+    }
+    
+    .custom-video-controls .quality-btn {
+        padding: 4px 6px;
+        font-size: 0.78rem;
+        gap: 3px;
+        height: 32px;
+    }
+}
