@@ -19,8 +19,8 @@
                 <div class="col-md-4" data-aos="fade-left">
                     <div class="text-center text-white">
                         <div class="learning-streak rounded-4 p-3 border border-white border-opacity-10" style="background: rgba(255, 255, 255, 0.15) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
-                            <h3 class="fw-bold mb-1 text-white" style="font-size: 1.8rem;">🔥 {{ rand(5, 30) }}</h3>
-                            <small style="color: rgba(255, 255, 255, 0.85); font-size: 0.8rem; font-weight: 500; display: block;">يوم متتالي في التعلم</small>
+                            <h3 class="fw-bold mb-1 text-white" style="font-size: 1.8rem;">🔥 {{ auth()->user()->learning_streak }}</h3>
+                            <small style="color: rgba(255, 255, 255, 0.85); font-size: 0.8rem; font-weight: 500; display: block;">{{ auth()->user()->learning_streak == 1 ? 'يوم متتالي في التعلم' : 'أيام متتالية في التعلم' }}</small>
                         </div>
                     </div>
                 </div>
@@ -290,7 +290,7 @@
                                     </div>
                                     <div>
                                         <h6 class="fw-bold mb-1">متعلم نشط</h6>
-                                        <small class="text-muted">7 أيام متتالية في التعلم</small>
+                                        <small class="text-muted">{{ auth()->user()->learning_streak }} {{ auth()->user()->learning_streak == 1 ? 'يوم متتالي في التعلم' : 'أيام متتالية في التعلم' }}</small>
                                     </div>
                                 </div>
                             </div>

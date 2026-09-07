@@ -125,4 +125,37 @@ class User extends Authenticatable
                     ->get()
                     ->pluck('section');
     }
+
+    public function getLearningStreakAttribute()
+    {
+        $activityDates = $this->activities()
+            ->selectRaw('DATE(created_at) as activity_date')
+            ->pluck('activity_date');
+
+        $progressDates = $this->lessonProgress()
+            ->selectRaw('DATE(updated_at) as activity_date')
+            ->pluck('activity_date');
+
+        $allDates = $activityDates->concat($progressDates)
+            ->push(now()->toDateString())
+            ->filter()
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        $streak = 0;
+        $current = \Carbon\Carbon::today();
+
+        foreach ($allDates as $dateStr) {
+            $date = \Carbon\Carbon::parse($dateStr);
+            if ($date->isSameDay($current)) {
+                $streak++;
+                $current->subDay();
+            } elseif ($date->isBefore($current)) {
+                break;
+            }
+        }
+
+        return max(1, $streak);
+    }
 }
