@@ -1251,8 +1251,8 @@
         }
 
         .watermark-overlay .watermark-text {
-            font-size: 0.7rem !important;
-            opacity: 0.4 !important;
+            font-size: 0.65rem !important;
+            opacity: 0.35 !important;
         }
 
         .course-sidebar {
@@ -1516,16 +1516,17 @@
     }
 
     .watermark-text {
-        background: rgba(0, 0, 0, 0.35);
-        /* Made transparent */
-        color: rgba(255, 255, 255, 0.85);
-        /* Slightly transparent text */
-        padding: 8px 12px;
-        border-radius: 6px;
-        font-size: 0.9em;
+        background: rgba(0, 0, 0, 0.12);
+        color: #ffffff;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.72rem;
         font-weight: 500;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(2px);
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        backdrop-filter: none;
+        opacity: 0.35;
+        white-space: nowrap;
+        user-select: none;
     }
 
     /* Animations */
