@@ -113,6 +113,12 @@
                                         رفع محتوى / درس
                                     </a>
                                 </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="javascript:void(0)" @click="openBulkUploadModal()">
+                                        <i class="fas fa-layer-group text-primary me-2"></i>
+                                        رفع محتويات / دروس
+                                    </a>
+                                </li>
                             </ul>
                         </div>
 
@@ -153,10 +159,10 @@
                                             <i class="fas fa-folder fa-2x text-warning"></i>
                                             <!-- Context Button -->
                                             <div class="dropdown" @click.stop>
-                                                <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                     <i class="fas fa-ellipsis-v"></i>
                                                 </button>
-                                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                                <ul class="dropdown-menu shadow border-0">
                                                     <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openRenameFolderModal(folder)"><i class="fas fa-edit me-2"></i>تعديل الاسم</a></li>
                                                     <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" @click="confirmDelete('folder', folder)"><i class="fas fa-trash me-2"></i>حذف المجلد</a></li>
                                                 </ul>
@@ -190,10 +196,10 @@
                                             </div>
                                             <!-- Action Button -->
                                             <div class="dropdown" @click.stop>
-                                                <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                     <i class="fas fa-ellipsis-v"></i>
                                                 </button>
-                                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                                <ul class="dropdown-menu shadow border-0">
                                                     <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openPreviewModal(file)"><i class="fas fa-eye me-2 text-primary"></i>معاينة المحتوى</a></li>
                                                     <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openEditFileModal(file)"><i class="fas fa-edit me-2"></i>تعديل المحتوى</a></li>
                                                     <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" @click="confirmDelete('file', file)"><i class="fas fa-trash me-2"></i>حذف المحتوى</a></li>
@@ -264,7 +270,7 @@
                                             <td>--</td>
                                             <td class="text-end" @click.stop>
                                                 <div class="dropdown">
-                                                    <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                    <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                         <i class="fas fa-ellipsis-h"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
@@ -313,7 +319,7 @@
                                             </td>
                                             <td class="text-end" @click.stop>
                                                 <div class="dropdown">
-                                                    <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                    <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                         <i class="fas fa-ellipsis-h"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
@@ -335,6 +341,14 @@
                         <i class="fas fa-folder-open fa-4x text-muted opacity-50 mb-3"></i>
                         <h6 class="text-muted fw-bold">هذا المجلد فارغ حالياً</h6>
                         <p class="text-muted fs-7">اضغط على زر (جديد) لإضافة مجلدات أو ملفات هنا</p>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button class="btn btn-outline-primary btn-sm" @click="openUploadModal()">
+                                <i class="fas fa-file-upload me-1"></i> رفع محتوى فردي
+                            </button>
+                            <button class="btn btn-primary btn-sm" @click="openBulkUploadModal()">
+                                <i class="fas fa-layer-group me-1"></i> رفع محتويات / دروس
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -461,7 +475,7 @@
                 <div class="modal-content border-0 shadow">
                     <div class="modal-header">
                         <h5 class="modal-title fw-bold" x-text="modalForms.file.isEdit ? 'تعديل المحتوى' : 'إضافة محتوى / درس جديد'"></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" :disabled="modalForms.file.isUploading"></button>
                     </div>
                     <form @submit.prevent="submitFileForm()">
                         <div class="modal-body py-4">
@@ -572,16 +586,233 @@
                                         <span x-show="modalForms.file.file_type === 'image'">ملف الصورة</span>
                                         <span x-show="modalForms.file.file_type === 'document'">ملف المستند / المرفق</span>
                                     </label>
-                                    <input type="file" class="form-control" id="lessonFile" @change="handleFileSelect($event)">
+                                    <input type="file" class="form-control" id="lessonFile" @change="handleFileSelect($event)" :disabled="modalForms.file.isUploading">
                                     <small class="text-muted mt-1 d-block" x-show="modalForms.file.isEdit">اترك الحقل فارغاً إذا كنت لا تريد استبدال الملف الحالي.</small>
+                                </div>
+
+                                <!-- Real-time Upload Progress Bar -->
+                                <div class="col-12 mt-3" x-show="modalForms.file.isUploading" x-transition>
+                                    <div class="card border border-primary-subtle bg-primary bg-opacity-10 shadow-sm">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="spinner-border spinner-border-sm text-primary" role="status" x-show="modalForms.file.uploadProgress < 100"></div>
+                                                    <i class="fas fa-check-circle text-success" x-show="modalForms.file.uploadProgress >= 100"></i>
+                                                    <span class="fw-bold fs-7 text-dark" x-text="modalForms.file.uploadStatus"></span>
+                                                </div>
+                                                <span class="badge bg-primary fs-7" x-text="modalForms.file.uploadProgress + '%'"></span>
+                                            </div>
+                                            
+                                            <div class="progress" style="height: 12px; border-radius: 6px;">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                                                     role="progressbar" 
+                                                     :style="'width: ' + modalForms.file.uploadProgress + '%;'"
+                                                     :aria-valuenow="modalForms.file.uploadProgress" 
+                                                     aria-valuemin="0" 
+                                                     aria-valuemax="100"></div>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between align-items-center mt-2 fs-8 text-muted" x-show="modalForms.file.totalBytes > 0">
+                                                <span>
+                                                    تم رفع: <strong x-text="formatFileSize(modalForms.file.uploadedBytes)"></strong> من <strong x-text="formatFileSize(modalForms.file.totalBytes)"></strong>
+                                                </span>
+                                                <span class="text-warning-emphasis fw-medium">
+                                                    <i class="fas fa-exclamation-triangle me-1"></i> يُرجى عدم إغلاق النافذة أثناء الرفع
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
-                            <button type="submit" class="btn btn-primary" x-text="modalForms.file.isEdit ? 'تحديث المحتوى' : 'حفظ المحتوى'"></button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" :disabled="modalForms.file.isUploading">إلغاء</button>
+                            <button type="submit" class="btn btn-primary" :disabled="modalForms.file.isUploading">
+                                <span class="spinner-border spinner-border-sm me-1" x-show="modalForms.file.isUploading"></span>
+                                <i class="fas fa-cloud-upload-alt me-1" x-show="!modalForms.file.isUploading"></i>
+                                <span x-show="modalForms.file.isUploading" x-text="modalForms.file.uploadProgress < 100 ? ('جاري الرفع ' + modalForms.file.uploadProgress + '%') : 'جاري الحفظ...'"></span>
+                                <span x-show="!modalForms.file.isUploading" x-text="modalForms.file.isEdit ? 'تحديث المحتوى' : 'حفظ المحتوى'"></span>
+                            </button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Bulk Upload Content Files Modal -->
+    <template x-teleport="body">
+        <div class="modal fade" id="bulkUploadModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header bg-light">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3">
+                                <i class="fas fa-layer-group fa-lg"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold mb-0">رفع محتويات / دروس متعددة</h5>
+                                <div class="fs-7 text-muted mt-1">
+                                    <span>المجلد الحالي: </span>
+                                    <template x-if="currentFolderName">
+                                        <span class="badge bg-warning bg-opacity-10 text-dark border border-warning-subtle">
+                                            <i class="fas fa-folder text-warning me-1"></i>
+                                            <span x-text="currentFolderName"></span>
+                                        </span>
+                                    </template>
+                                    <template x-if="!currentFolderName">
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border">
+                                            <i class="fas fa-home me-1"></i>
+                                            المجلد الرئيسي
+                                        </span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" :disabled="bulkUpload.isUploading"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <!-- Dropzone Area -->
+                        <div class="bulk-dropzone p-4 text-center rounded-3 border-2 border-dashed mb-3"
+                             :class="{ 'border-primary bg-primary bg-opacity-10': bulkUpload.isDraggingOver, 'border-secondary-subtle bg-light': !bulkUpload.isDraggingOver }"
+                             @dragover.prevent="bulkUpload.isDraggingOver = true"
+                             @dragleave="bulkUpload.isDraggingOver = false"
+                             @drop.prevent="handleBulkFileDrop($event)"
+                             @click="$refs.bulkFileInput.click()"
+                             style="cursor: pointer; transition: all 0.2s ease;">
+                            
+                            <input type="file" multiple x-ref="bulkFileInput" @change="handleBulkFileSelect($event)" class="d-none">
+                            
+                            <div class="py-3">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <h6 class="fw-bold mb-1">اضغط هنا لاختيار الملفات أو اسحبها وأفلتها هنا</h6>
+                                <p class="text-muted fs-7 mb-0">يمكنك رفع عدة ملفات معاً (فيديوهات، ملفات PDF، مستندات، صور)</p>
+                                <span class="badge bg-info bg-opacity-10 text-info mt-2">
+                                    <i class="fas fa-magic me-1"></i>
+                                    سيتم تسمية الدروس تلقائياً بنفس اسم الملف وتحديد نوعها من الامتداد
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar (shown when uploading or completed) -->
+                        <div class="mb-4" x-show="bulkUpload.isUploading || bulkUpload.completedCount > 0" x-transition>
+                            <div class="d-flex justify-content-between align-items-center mb-1 fs-7">
+                                <span class="fw-bold text-dark">
+                                    تقدم الرفع:
+                                    <span x-text="bulkUpload.completedCount"></span> من <span x-text="bulkUpload.files.length"></span> ملف
+                                </span>
+                                <span class="fw-bold text-primary" x-text="bulkOverallProgress + '%'"></span>
+                            </div>
+                            <div class="progress" style="height: 10px; border-radius: 6px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                                     role="progressbar" 
+                                     :style="'width: ' + bulkOverallProgress + '%;'"></div>
+                            </div>
+                        </div>
+
+                        <!-- Selected Files List -->
+                        <div x-show="bulkUpload.files.length > 0" x-transition>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold fs-7 text-muted">
+                                    الملفات المحددة (<span x-text="bulkUpload.files.length"></span>)
+                                </span>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" @click="$refs.bulkFileInput.click()" :disabled="bulkUpload.isUploading">
+                                        <i class="fas fa-plus me-1"></i> إضافة المزيد من الملفات
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" @click="clearBulkFiles()" :disabled="bulkUpload.isUploading">
+                                        <i class="fas fa-trash-alt me-1"></i> تفريغ القائمة
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bulk-files-list overflow-auto border rounded-3" style="max-height: 280px;">
+                                <table class="table table-hover align-middle mb-0 fs-7">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th style="width: 40px;">#</th>
+                                            <th>اسم الملف / الدرس</th>
+                                            <th>النوع</th>
+                                            <th>الحجم</th>
+                                            <th class="text-center" style="width: 140px;">الحالة</th>
+                                            <th style="width: 50px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(item, index) in bulkUpload.files" :key="index">
+                                            <tr>
+                                                <td class="text-muted" x-text="index + 1"></td>
+                                                <td>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <i class="fas" :class="getFileIconClass(item.fileType) + ' ' + getFileColorClass(item.fileType)"></i>
+                                                        <div class="text-truncate" style="max-width: 250px;" :title="item.file.name">
+                                                            <strong x-text="item.title"></strong>
+                                                            <div class="fs-8 text-muted" x-text="item.file.name"></div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge" :class="getBulkTypeBadgeClass(item.fileType)" x-text="getBulkTypeLabel(item.fileType)"></span>
+                                                </td>
+                                                <td class="text-muted" x-text="formatFileSize(item.file.size)"></td>
+                                                <td class="text-center">
+                                                    <!-- Pending -->
+                                                    <template x-if="item.status === 'pending'">
+                                                        <span class="badge bg-secondary-subtle text-secondary border">في الانتظار</span>
+                                                    </template>
+                                                    <!-- Uploading -->
+                                                    <template x-if="item.status === 'uploading'">
+                                                        <div class="d-flex align-items-center justify-content-center gap-1">
+                                                            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                                            <span class="text-primary fw-bold" x-text="item.progress + '%'"></span>
+                                                        </div>
+                                                    </template>
+                                                    <!-- Success -->
+                                                    <template x-if="item.status === 'success'">
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                            <i class="fas fa-check-circle me-1"></i> تم الرفع
+                                                        </span>
+                                                    </template>
+                                                    <!-- Error -->
+                                                    <template x-if="item.status === 'error'">
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle" :title="item.error">
+                                                            <i class="fas fa-exclamation-circle me-1"></i> فشل
+                                                        </span>
+                                                    </template>
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-link text-danger p-0" 
+                                                            x-show="item.status === 'pending' && !bulkUpload.isUploading" 
+                                                            @click="removeBulkFile(index)">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" :disabled="bulkUpload.isUploading">
+                            <span x-text="bulkUploadAllDone ? 'إغلاق' : 'إلغاء'"></span>
+                        </button>
+                        <template x-if="!bulkUploadAllDone">
+                            <button type="button" class="btn btn-primary" 
+                                    @click="startBulkUpload()" 
+                                    :disabled="bulkUpload.isUploading || bulkPendingCount === 0">
+                                <span x-show="bulkUpload.isUploading" class="spinner-border spinner-border-sm me-1"></span>
+                                <i x-show="!bulkUpload.isUploading" class="fas fa-cloud-upload-alt me-1"></i>
+                                <span x-text="bulkUpload.isUploading ? 'جاري الرفع...' : ('بدء رفع الملفات (' + bulkPendingCount + ')')"></span>
+                            </button>
+                        </template>
+                        <template x-if="bulkUploadAllDone">
+                            <button type="button" class="btn btn-success" data-bs-dismiss="modal">
+                                <i class="fas fa-check-double me-1"></i> تم الانتهاء
+                            </button>
+                        </template>
+                    </div>
                 </div>
             </div>
         </div>
@@ -838,12 +1069,85 @@
     position: relative;
     background-color: #fff;
     user-select: none;
+    z-index: 1;
 }
 
 .folder-grid-card:hover, .file-grid-card:hover {
     border-color: rgba(99, 102, 241, 0.4);
     box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.15);
     transform: translateY(-3px);
+    z-index: 5;
+}
+
+/* Ensure open dropdown menus are ALWAYS layered above all other cards */
+.folder-grid-card:has(.dropdown.show),
+.folder-grid-card:has(.dropdown-menu.show),
+.file-grid-card:has(.dropdown.show),
+.file-grid-card:has(.dropdown-menu.show),
+.folder-grid-card:focus-within,
+.file-grid-card:focus-within {
+    z-index: 1050 !important;
+}
+
+.row > .col:has(.dropdown.show),
+.row > .col:has(.dropdown-menu.show),
+.row > .col:focus-within {
+    z-index: 1050 !important;
+    position: relative;
+}
+
+.folder-grid-card .dropdown,
+.file-grid-card .dropdown {
+    position: relative;
+    z-index: 1055;
+}
+
+.folder-grid-card .dropdown-menu,
+.file-grid-card .dropdown-menu {
+    z-index: 1060 !important;
+}
+
+/* Clickable Action Button (3 dots) */
+.card-action-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-size: 1.15rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.folder-grid-card .card-action-btn,
+.file-grid-card .card-action-btn {
+    margin-inline-end: -10px;
+    margin-block-start: -6px;
+}
+
+.card-action-btn:hover,
+.card-action-btn:focus-visible,
+.card-action-btn[aria-expanded="true"],
+.dropdown.show > .card-action-btn {
+    background-color: rgba(99, 102, 241, 0.12);
+    color: var(--primary-color) !important;
+}
+
+[data-bs-theme="dark"] .card-action-btn {
+    color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .card-action-btn:hover,
+[data-bs-theme="dark"] .card-action-btn:focus-visible,
+[data-bs-theme="dark"] .card-action-btn[aria-expanded="true"],
+[data-bs-theme="dark"] .dropdown.show > .card-action-btn {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #f8fafc !important;
 }
 
 [data-bs-theme="dark"] .folder-grid-card, 
@@ -939,7 +1243,27 @@
 
 /* Responsive Font Sizes */
 .fs-7 { font-size: 0.8rem; }
+.fs-8 { font-size: 0.72rem; }
 .explorer-list-table th { font-weight: 700; color: #475569; }
+
+/* Bulk Upload Dropzone & UI */
+.bulk-dropzone {
+    border-style: dashed !important;
+}
+.bulk-dropzone:hover {
+    border-color: var(--primary-color) !important;
+    background-color: rgba(99, 102, 241, 0.06) !important;
+}
+[data-bs-theme="dark"] .bulk-dropzone {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+[data-bs-theme="dark"] .bulk-files-list {
+    border-color: #334155 !important;
+}
+[data-bs-theme="dark"] .bulk-files-list table {
+    color: #f8fafc;
+}
 </style>
 
 <script>
@@ -957,6 +1281,14 @@ function fileExplorer(courseId, csrfToken, currency) {
         dragOverFolderId: null,
         draggedItem: null,
         
+        // Bulk upload state
+        bulkUpload: {
+            files: [],
+            isUploading: false,
+            completedCount: 0,
+            isDraggingOver: false
+        },
+
         // Modal and forms state
         modalForms: {
             folder: { title: '', parent_id: null, price: '' },
@@ -971,7 +1303,12 @@ function fileExplorer(courseId, csrfToken, currency) {
                 price: '',
                 is_free: false,
                 is_active: true,
-                isEdit: false
+                isEdit: false,
+                isUploading: false,
+                uploadProgress: 0,
+                uploadStatus: '',
+                uploadedBytes: 0,
+                totalBytes: 0
             },
             delete: { type: 'folder', id: null }
         },
@@ -1077,6 +1414,24 @@ function fileExplorer(courseId, csrfToken, currency) {
             // Close context menu on scroll or click elsewhere
             window.addEventListener('click', () => this.contextMenu.visible = false);
             window.addEventListener('contextmenu', () => this.contextMenu.visible = false);
+
+            // Elevate z-index of card and parent column when dropdown is opened
+            document.addEventListener('show.bs.dropdown', (e) => {
+                const card = e.target.closest('.folder-grid-card, .file-grid-card');
+                if (card) {
+                    card.style.zIndex = '1050';
+                    const col = card.closest('.col');
+                    if (col) col.style.zIndex = '1050';
+                }
+            });
+            document.addEventListener('hidden.bs.dropdown', (e) => {
+                const card = e.target.closest('.folder-grid-card, .file-grid-card');
+                if (card) {
+                    card.style.zIndex = '';
+                    const col = card.closest('.col');
+                    if (col) col.style.zIndex = '';
+                }
+            });
         },
 
         fetchTree() {
@@ -1372,7 +1727,12 @@ function fileExplorer(courseId, csrfToken, currency) {
                 prerequisite_exam_id: '',
                 required_pass_percentage: 50,
                 is_prerequisite_mandatory: true,
-                isEdit: false
+                isEdit: false,
+                isUploading: false,
+                uploadProgress: 0,
+                uploadStatus: '',
+                uploadedBytes: 0,
+                totalBytes: 0
             };
             this.selectedFileObject = null;
             document.getElementById('lessonFile').value = ''; // Reset file input
@@ -1395,7 +1755,12 @@ function fileExplorer(courseId, csrfToken, currency) {
                 prerequisite_exam_id: file.prerequisite_exam_id || '',
                 required_pass_percentage: file.required_pass_percentage !== undefined ? file.required_pass_percentage : 50,
                 is_prerequisite_mandatory: file.is_prerequisite_mandatory !== undefined ? file.is_prerequisite_mandatory : true,
-                isEdit: true
+                isEdit: true,
+                isUploading: false,
+                uploadProgress: 0,
+                uploadStatus: '',
+                uploadedBytes: 0,
+                totalBytes: 0
             };
             this.selectedFileObject = null;
             document.getElementById('lessonFile').value = ''; // Reset file input
@@ -1409,7 +1774,12 @@ function fileExplorer(courseId, csrfToken, currency) {
 
         submitFileForm() {
             this.loading = true;
-            const modal = bootstrap.Modal.getInstance(document.getElementById('uploadFileModal'));
+            this.modalForms.file.isUploading = true;
+            this.modalForms.file.uploadProgress = 0;
+            this.modalForms.file.uploadStatus = this.selectedFileObject ? 'جاري رفع الملف...' : 'جاري حفظ البيانات...';
+            
+            const modalEl = document.getElementById('uploadFileModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
             
             const formData = new FormData();
             formData.append('title', this.modalForms.file.title);
@@ -1445,33 +1815,52 @@ function fileExplorer(courseId, csrfToken, currency) {
                 formData.append('_method', 'PUT');
             }
 
-            fetch(url, {
-                method: 'POST', // Always POST for file uploads
-                headers: {
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': this.csrfToken
-                },
-                body: formData
-            })
-            .then(async res => {
-                const isJson = res.headers.get('content-type')?.includes('application/json');
-                const data = isJson ? await res.json() : null;
-                
-                if (!res.ok) {
-                    const errorMsg = (data && data.message) || (data && data.errors ? Object.values(data.errors).flat().join('\n') : null) || 'حدث خطأ غير معروف على السيرفر';
-                    return Promise.reject(errorMsg);
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', url);
+            xhr.setRequestHeader('X-CSRF-TOKEN', this.csrfToken);
+            xhr.setRequestHeader('Accept', 'application/json');
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    this.modalForms.file.uploadProgress = percent;
+                    this.modalForms.file.uploadedBytes = e.loaded;
+                    this.modalForms.file.totalBytes = e.total;
+                    if (percent >= 100) {
+                        this.modalForms.file.uploadStatus = 'اكتمل رفع الملف! جاري معالجة البيانات على السيرفر...';
+                    } else {
+                        this.modalForms.file.uploadStatus = `جاري رفع الملف (${percent}%)... يرجى الانتظار`;
+                    }
                 }
-                return data;
-            })
-            .then(data => {
-                modal.hide();
-                this.fetchTree();
-            })
-            .catch(err => {
-                console.error(err);
-                alert('فشلت العملية: ' + err);
-            })
-            .finally(() => this.loading = false);
+            };
+
+            xhr.onload = () => {
+                this.loading = false;
+                this.modalForms.file.isUploading = false;
+                let resData = null;
+                try {
+                    resData = JSON.parse(xhr.responseText);
+                } catch (e) {}
+
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    modal.hide();
+                    this.fetchTree();
+                } else {
+                    const errorMsg = (resData && resData.message) 
+                        || (resData && resData.error) 
+                        || (resData && resData.errors ? Object.values(resData.errors).flat().join('\n') : null) 
+                        || 'حدث خطأ غير معروف على السيرفر (' + xhr.status + ')';
+                    alert('فشلت العملية: ' + errorMsg);
+                }
+            };
+
+            xhr.onerror = () => {
+                this.loading = false;
+                this.modalForms.file.isUploading = false;
+                alert('حدث خطأ في الاتصال بالسيرفر أثناء رفع الملف.');
+            };
+
+            xhr.send(formData);
         },
 
         confirmDelete(type, item) {
@@ -1533,6 +1922,202 @@ function fileExplorer(courseId, csrfToken, currency) {
                 case 'image': return 'icon-image';
                 default: return 'icon-fallback';
             }
+        },
+
+        // --- Bulk Upload Logic ---
+        get currentFolderName() {
+            if (!this.currentFolderId) return null;
+            const folder = this.findFolderById(this.treeData, this.currentFolderId);
+            return folder ? folder.title : null;
+        },
+
+        get bulkPendingCount() {
+            return this.bulkUpload.files.filter(f => f.status === 'pending').length;
+        },
+
+        get bulkOverallProgress() {
+            if (this.bulkUpload.files.length === 0) return 0;
+            const total = this.bulkUpload.files.length * 100;
+            const current = this.bulkUpload.files.reduce((acc, f) => {
+                if (f.status === 'success' || f.status === 'error') return acc + 100;
+                return acc + (f.progress || 0);
+            }, 0);
+            return Math.round((current / total) * 100);
+        },
+
+        get bulkUploadAllDone() {
+            return this.bulkUpload.files.length > 0 && 
+                   this.bulkPendingCount === 0 && 
+                   !this.bulkUpload.isUploading;
+        },
+
+        openBulkUploadModal() {
+            this.bulkUpload = {
+                files: [],
+                isUploading: false,
+                completedCount: 0,
+                isDraggingOver: false
+            };
+            if (this.$refs && this.$refs.bulkFileInput) {
+                this.$refs.bulkFileInput.value = '';
+            }
+            const modal = new bootstrap.Modal(document.getElementById('bulkUploadModal'));
+            modal.show();
+        },
+
+        handleBulkFileSelect(e) {
+            const selected = Array.from(e.target.files);
+            this.addFilesToBulk(selected);
+            e.target.value = '';
+        },
+
+        handleBulkFileDrop(e) {
+            this.bulkUpload.isDraggingOver = false;
+            if (e.dataTransfer && e.dataTransfer.files) {
+                const dropped = Array.from(e.dataTransfer.files);
+                this.addFilesToBulk(dropped);
+            }
+        },
+
+        addFilesToBulk(fileList) {
+            fileList.forEach(file => {
+                const fileType = this.detectFileTypeFromName(file.name);
+                const title = this.getTitleFromFilename(file.name);
+                this.bulkUpload.files.push({
+                    file: file,
+                    title: title,
+                    fileType: fileType,
+                    status: 'pending',
+                    progress: 0,
+                    error: null
+                });
+            });
+        },
+
+        removeBulkFile(index) {
+            this.bulkUpload.files.splice(index, 1);
+        },
+
+        clearBulkFiles() {
+            this.bulkUpload.files = [];
+        },
+
+        detectFileTypeFromName(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            const videoExts = ['mp4', 'avi', 'mov', 'wmv', 'mkv', 'webm', 'flv', 'm4v', '3gp', 'ts'];
+            const pdfExts = ['pdf'];
+            const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico', 'tiff'];
+            
+            if (videoExts.includes(ext)) return 'video';
+            if (pdfExts.includes(ext)) return 'pdf';
+            if (imageExts.includes(ext)) return 'image';
+            return 'document';
+        },
+
+        getTitleFromFilename(fileName) {
+            const lastDot = fileName.lastIndexOf('.');
+            if (lastDot <= 0) return fileName;
+            return fileName.substring(0, lastDot);
+        },
+
+        formatFileSize(bytes) {
+            if (!bytes || bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        },
+
+        getBulkTypeBadgeClass(fileType) {
+            switch(fileType) {
+                case 'video': return 'bg-danger-subtle text-danger border border-danger-subtle';
+                case 'pdf': return 'bg-danger bg-opacity-10 text-danger border border-danger-subtle';
+                case 'image': return 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+                default: return 'bg-primary-subtle text-primary border border-primary-subtle';
+            }
+        },
+
+        getBulkTypeLabel(fileType) {
+            switch(fileType) {
+                case 'video': return 'فيديو';
+                case 'pdf': return 'PDF';
+                case 'image': return 'صورة';
+                default: return 'مستند';
+            }
+        },
+
+        async startBulkUpload() {
+            const pendingFiles = this.bulkUpload.files.filter(f => f.status === 'pending');
+            if (pendingFiles.length === 0) return;
+
+            this.bulkUpload.isUploading = true;
+
+            for (const item of pendingFiles) {
+                if (!this.bulkUpload.isUploading) break;
+
+                item.status = 'uploading';
+                item.progress = 0;
+
+                try {
+                    await this.uploadSingleBulkFile(item);
+                    item.status = 'success';
+                    item.progress = 100;
+                } catch (err) {
+                    item.status = 'error';
+                    item.error = err.message || err || 'فشل في رفع الملف';
+                }
+
+                this.bulkUpload.completedCount = this.bulkUpload.files.filter(f => f.status === 'success' || f.status === 'error').length;
+            }
+
+            this.bulkUpload.isUploading = false;
+            this.fetchTree(); // Refresh directory tree immediately!
+        },
+
+        uploadSingleBulkFile(item) {
+            return new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('lesson_file', item.file);
+                formData.append('title', item.title);
+                formData.append('file_type', item.fileType);
+                if (this.currentFolderId) {
+                    formData.append('folder_id', this.currentFolderId);
+                }
+
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', `/api/courses/${this.courseId}/lessons/bulk`);
+                xhr.setRequestHeader('X-CSRF-TOKEN', this.csrfToken);
+                xhr.setRequestHeader('Accept', 'application/json');
+
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable) {
+                        const percent = Math.round((e.loaded / e.total) * 100);
+                        item.progress = percent;
+                    }
+                };
+
+                xhr.onload = () => {
+                    let resData = null;
+                    try {
+                        resData = JSON.parse(xhr.responseText);
+                    } catch (e) {}
+
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        resolve(resData);
+                    } else {
+                        const msg = (resData && (resData.message || resData.error))
+                            || (resData && resData.errors ? Object.values(resData.errors).flat().join(' ') : null)
+                            || 'خطأ في الرفع (' + xhr.status + ')';
+                        reject(new Error(msg));
+                    }
+                };
+
+                xhr.onerror = () => {
+                    reject(new Error('خطأ في الاتصال بالسيرفر'));
+                };
+
+                xhr.send(formData);
+            });
         }
     };
 }

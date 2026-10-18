@@ -398,6 +398,7 @@ Route::middleware(['auth'])->prefix('api')->name('api.')->group(function () {
     Route::delete('/folders/{folder}', [App\Http\Controllers\Api\CourseFolderController::class, 'destroy'])->name('folders.destroy');
 
     Route::post('/courses/{course}/lessons', [App\Http\Controllers\Api\LessonApiController::class, 'store'])->name('lessons.store');
+    Route::post('/courses/{course}/lessons/bulk', [App\Http\Controllers\Api\LessonApiController::class, 'bulkUpload'])->name('lessons.bulk-upload');
     Route::put('/lessons/{lesson}', [App\Http\Controllers\Api\LessonApiController::class, 'update'])->name('lessons.update');
     Route::put('/lessons/{lesson}/move', [App\Http\Controllers\Api\LessonApiController::class, 'move'])->name('lessons.move');
     Route::delete('/lessons/{lesson}', [App\Http\Controllers\Api\LessonApiController::class, 'destroy'])->name('lessons.destroy');
