@@ -153,10 +153,10 @@
                                             <i class="fas fa-folder fa-2x text-warning"></i>
                                             <!-- Context Button -->
                                             <div class="dropdown" @click.stop>
-                                                <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                     <i class="fas fa-ellipsis-v"></i>
                                                 </button>
-                                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                                <ul class="dropdown-menu shadow border-0">
                                                     <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openRenameFolderModal(folder)"><i class="fas fa-edit me-2"></i>تعديل الاسم</a></li>
                                                     <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" @click="confirmDelete('folder', folder)"><i class="fas fa-trash me-2"></i>حذف المجلد</a></li>
                                                 </ul>
@@ -190,10 +190,10 @@
                                             </div>
                                             <!-- Action Button -->
                                             <div class="dropdown" @click.stop>
-                                                <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                     <i class="fas fa-ellipsis-v"></i>
                                                 </button>
-                                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                                <ul class="dropdown-menu shadow border-0">
                                                     <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openPreviewModal(file)"><i class="fas fa-eye me-2 text-primary"></i>معاينة المحتوى</a></li>
                                                     <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openEditFileModal(file)"><i class="fas fa-edit me-2"></i>تعديل المحتوى</a></li>
                                                     <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" @click="confirmDelete('file', file)"><i class="fas fa-trash me-2"></i>حذف المحتوى</a></li>
@@ -264,7 +264,7 @@
                                             <td>--</td>
                                             <td class="text-end" @click.stop>
                                                 <div class="dropdown">
-                                                    <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                    <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                         <i class="fas fa-ellipsis-h"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
@@ -313,7 +313,7 @@
                                             </td>
                                             <td class="text-end" @click.stop>
                                                 <div class="dropdown">
-                                                    <button class="btn btn-link btn-sm text-muted p-0 border-0" data-bs-toggle="dropdown">
+                                                    <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
                                                         <i class="fas fa-ellipsis-h"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
@@ -838,12 +838,85 @@
     position: relative;
     background-color: #fff;
     user-select: none;
+    z-index: 1;
 }
 
 .folder-grid-card:hover, .file-grid-card:hover {
     border-color: rgba(99, 102, 241, 0.4);
     box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.15);
     transform: translateY(-3px);
+    z-index: 5;
+}
+
+/* Ensure open dropdown menus are ALWAYS layered above all other cards */
+.folder-grid-card:has(.dropdown.show),
+.folder-grid-card:has(.dropdown-menu.show),
+.file-grid-card:has(.dropdown.show),
+.file-grid-card:has(.dropdown-menu.show),
+.folder-grid-card:focus-within,
+.file-grid-card:focus-within {
+    z-index: 1050 !important;
+}
+
+.row > .col:has(.dropdown.show),
+.row > .col:has(.dropdown-menu.show),
+.row > .col:focus-within {
+    z-index: 1050 !important;
+    position: relative;
+}
+
+.folder-grid-card .dropdown,
+.file-grid-card .dropdown {
+    position: relative;
+    z-index: 1055;
+}
+
+.folder-grid-card .dropdown-menu,
+.file-grid-card .dropdown-menu {
+    z-index: 1060 !important;
+}
+
+/* Clickable Action Button (3 dots) */
+.card-action-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-size: 1.15rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.folder-grid-card .card-action-btn,
+.file-grid-card .card-action-btn {
+    margin-inline-end: -10px;
+    margin-block-start: -6px;
+}
+
+.card-action-btn:hover,
+.card-action-btn:focus-visible,
+.card-action-btn[aria-expanded="true"],
+.dropdown.show > .card-action-btn {
+    background-color: rgba(99, 102, 241, 0.12);
+    color: var(--primary-color) !important;
+}
+
+[data-bs-theme="dark"] .card-action-btn {
+    color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .card-action-btn:hover,
+[data-bs-theme="dark"] .card-action-btn:focus-visible,
+[data-bs-theme="dark"] .card-action-btn[aria-expanded="true"],
+[data-bs-theme="dark"] .dropdown.show > .card-action-btn {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #f8fafc !important;
 }
 
 [data-bs-theme="dark"] .folder-grid-card, 
@@ -1077,6 +1150,24 @@ function fileExplorer(courseId, csrfToken, currency) {
             // Close context menu on scroll or click elsewhere
             window.addEventListener('click', () => this.contextMenu.visible = false);
             window.addEventListener('contextmenu', () => this.contextMenu.visible = false);
+
+            // Elevate z-index of card and parent column when dropdown is opened
+            document.addEventListener('show.bs.dropdown', (e) => {
+                const card = e.target.closest('.folder-grid-card, .file-grid-card');
+                if (card) {
+                    card.style.zIndex = '1050';
+                    const col = card.closest('.col');
+                    if (col) col.style.zIndex = '1050';
+                }
+            });
+            document.addEventListener('hidden.bs.dropdown', (e) => {
+                const card = e.target.closest('.folder-grid-card, .file-grid-card');
+                if (card) {
+                    card.style.zIndex = '';
+                    const col = card.closest('.col');
+                    if (col) col.style.zIndex = '';
+                }
+            });
         },
 
         fetchTree() {
