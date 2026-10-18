@@ -109,13 +109,13 @@
                 <div class="course-tabs mb-4" data-aos="fade-up">
                     <ul class="nav nav-pills nav-fill bg-light rounded-pill p-1" id="courseTab" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active rounded-pill" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" type="button">
+                            <button class="nav-link  rounded-pill" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" type="button">
                                 <i class="fas fa-info-circle me-1"></i>
                                 نظرة عامة
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link rounded-pill" id="curriculum-tab" data-bs-toggle="pill" data-bs-target="#curriculum" type="button">
+                            <button class="nav-link active rounded-pill" id="curriculum-tab" data-bs-toggle="pill" data-bs-target="#curriculum" type="button">
                                 <i class="fas fa-list me-1"></i>
                                 المقرر
                             </button>
@@ -138,7 +138,7 @@
                 <!-- Tab Content -->
                 <div class="tab-content" id="courseTabContent">
                     <!-- Overview Tab -->
-                    <div class="tab-pane fade show active" id="overview" role="tabpanel" data-aos="fade-up">
+                    <div class="tab-pane fade show" id="overview" role="tabpanel" data-aos="fade-up">
                         <div class="card border-0 shadow-sm mb-4">
                             <div class="card-body p-4">
                                 <h2 class="h4 fw-bold mb-3">وصف الكورس</h2>
@@ -163,7 +163,7 @@
                     </div>
 
                     <!-- Curriculum Tab -->
-                    <div class="tab-pane fade" id="curriculum" role="tabpanel" data-aos="fade-up">
+                    <div class="tab-pane fade show active" id="curriculum" role="tabpanel" data-aos="fade-up">
                         <div class="card border-0 shadow-sm">
                             <div class="card-body p-4">
                                 <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">

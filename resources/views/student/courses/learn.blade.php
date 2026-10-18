@@ -705,7 +705,7 @@
                 }
 
                 // Disable keyboard shortcuts for developer tools
-                @if($appSettings - > block_devtools ?? false)
+                @if($appSettings->block_devtools ?? false)
                 document.addEventListener('keydown', e => this.handleKeySecurity(e));
                 @endif
 
@@ -803,21 +803,9 @@
     // Initialize learning interface with current lesson data
     document.addEventListener('DOMContentLoaded', function() {
         if (window.learningInterface) {
-            window.learningInterface.currentLesson = {
-                {
-                    $currentLesson - > id ?? 'null'
-                }
-            };
-            window.learningInterface.nextLessonId = {
-                {
-                    $nextLesson - > id ?? 'null'
-                }
-            };
-            window.learningInterface.prevLessonId = {
-                {
-                    $prevLesson - > id ?? 'null'
-                }
-            };
+            window.learningInterface.currentLesson = {{ $currentLesson->id ?? 'null' }};
+            window.learningInterface.nextLessonId = {{ $nextLesson->id ?? 'null' }};
+            window.learningInterface.prevLessonId = {{ $prevLesson->id ?? 'null' }};
         }
 
         // Initialize video security system
