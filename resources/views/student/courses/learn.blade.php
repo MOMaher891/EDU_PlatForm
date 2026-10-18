@@ -788,8 +788,7 @@
             if (this.video) {
                 // Check if video source has been tampered with
                 const currentSrc = this.video.currentSrc || this.video.src;
-                const expectedSrc = '{{ route('
-                student.secure.video ', $currentLesson) }}';
+                const expectedSrc = '{{ (isset($currentLesson) && $currentLesson) ? route('student.secure.video', $currentLesson) : '' }}';
 
                 if (currentSrc !== expectedSrc) {
                     console.warn('Video source tampering detected');
