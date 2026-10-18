@@ -143,49 +143,49 @@
                             <i class="fas fa-bolt me-2"></i>
                             إجراءات سريعة
                         </h5>
-                        <div class="row g-3">
-                            <div class="col-lg-2 col-md-4 col-6">
-                                <a href="{{ route('admin.users.index') }}" class="quick-action-btn btn btn-outline-primary w-100 py-3">
-                                    <i class="fas fa-users fa-2x mb-2"></i>
-                                    <div class="fw-semibold">إدارة المستخدمين</div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-6">
-                                <a href="{{ route('admin.courses.index') }}" class="quick-action-btn btn btn-outline-success w-100 py-3">
-                                    <i class="fas fa-book fa-2x mb-2"></i>
-                                    <div class="fw-semibold">إدارة الكورسات</div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-6">
-                                <a href="{{ route('admin.exams.index') }}" class="quick-action-btn btn btn-outline-danger w-100 py-3">
-                                    <i class="fas fa-file-signature fa-2x mb-2"></i>
-                                    <div class="fw-semibold">إدارة الامتحانات</div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-6">
-                                <a href="{{ route('admin.categories.index') }}" class="quick-action-btn btn btn-outline-warning w-100 py-3">
-                                    <i class="fas fa-folder fa-2x mb-2"></i>
-                                    <div class="fw-semibold">التصنيفات</div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-6">
-                                <a href="{{ route('admin.lesson-payments.index') }}" class="quick-action-btn btn btn-outline-info w-100 py-3">
-                                    <i class="fas fa-credit-card fa-2x mb-2"></i>
-                                    <div class="fw-semibold">المدفوعات</div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-6">
-                                <a href="{{ route('admin.reports.index') }}" class="quick-action-btn btn btn-outline-secondary w-100 py-3">
-                                    <i class="fas fa-chart-bar fa-2x mb-2"></i>
-                                    <div class="fw-semibold">التقارير</div>
-                                </a>
-                            </div>
-                            <div class="col-lg-2 col-md-4 col-6">
-                                <a href="{{ route('admin.settings.index') }}" class="quick-action-btn btn btn-outline-dark w-100 py-3">
-                                    <i class="fas fa-cog fa-2x mb-2"></i>
-                                    <div class="fw-semibold">الإعدادات</div>
-                                </a>
-                            </div>
+                        <div class="quick-actions-grid">
+                            <a href="{{ route('admin.users.index') }}" class="quick-action-card action-users">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <span class="quick-action-label">إدارة المستخدمين</span>
+                            </a>
+                            <a href="{{ route('admin.courses.index') }}" class="quick-action-card action-courses">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <span class="quick-action-label">إدارة الكورسات</span>
+                            </a>
+                            <a href="{{ route('admin.exams.index') }}" class="quick-action-card action-exams">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-file-signature"></i>
+                                </div>
+                                <span class="quick-action-label">إدارة الامتحانات</span>
+                            </a>
+                            <a href="{{ route('admin.categories.index') }}" class="quick-action-card action-categories">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-folder"></i>
+                                </div>
+                                <span class="quick-action-label">التصنيفات</span>
+                            </a>
+                            <a href="{{ route('admin.lesson-payments.index') }}" class="quick-action-card action-payments">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <span class="quick-action-label">المدفوعات</span>
+                            </a>
+                            <a href="{{ route('admin.reports.index') }}" class="quick-action-card action-reports">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <span class="quick-action-label">التقارير</span>
+                            </a>
+                            <a href="{{ route('admin.settings.index') }}" class="quick-action-card action-settings">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-cog"></i>
+                                </div>
+                                <span class="quick-action-label">الإعدادات</span>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -391,20 +391,93 @@
         justify-content: center;
     }
 
-    .quick-action-btn {
-        transition: all 0.3s ease;
-        border-radius: 12px;
-        text-decoration: none;
+    /* Quick Actions Modern Grid */
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .quick-action-card {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 120px;
+        padding: 1.25rem 0.5rem;
+        min-height: 115px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 14px;
+        text-decoration: none;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .quick-action-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    .quick-action-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        margin-bottom: 0.75rem;
+        transition: transform 0.25s ease;
+    }
+
+    .quick-action-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #1e293b;
+        text-align: center;
+        line-height: 1.3;
+        transition: color 0.2s ease;
+    }
+
+    /* Color variations */
+    .action-users .quick-action-icon { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
+    .action-courses .quick-action-icon { background: rgba(16, 185, 129, 0.12); color: #059669; }
+    .action-exams .quick-action-icon { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+    .action-categories .quick-action-icon { background: rgba(245, 158, 11, 0.12); color: #d97706; }
+    .action-payments .quick-action-icon { background: rgba(6, 182, 212, 0.12); color: #0891b2; }
+    .action-reports .quick-action-icon { background: rgba(139, 92, 246, 0.12); color: #7c3aed; }
+    .action-settings .quick-action-icon { background: rgba(100, 116, 139, 0.12); color: #475569; }
+
+    /* Hover effects */
+    .quick-action-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+    }
+    .action-users:hover { border-color: rgba(37, 99, 235, 0.4); }
+    .action-courses:hover { border-color: rgba(5, 150, 105, 0.4); }
+    .action-exams:hover { border-color: rgba(220, 38, 38, 0.4); }
+    .action-categories:hover { border-color: rgba(217, 119, 6, 0.4); }
+    .action-payments:hover { border-color: rgba(8, 145, 178, 0.4); }
+    .action-reports:hover { border-color: rgba(124, 58, 237, 0.4); }
+    .action-settings:hover { border-color: rgba(71, 85, 105, 0.4); }
+
+    .quick-action-card:hover .quick-action-icon {
+        transform: scale(1.1);
+    }
+
+    /* Dark mode styles */
+    [data-bs-theme="dark"] .quick-action-card {
+        background: rgba(30, 41, 59, 0.7);
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+    [data-bs-theme="dark"] .quick-action-label {
+        color: #f1f5f9;
+    }
+    [data-bs-theme="dark"] .action-users .quick-action-icon { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    [data-bs-theme="dark"] .action-courses .quick-action-icon { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    [data-bs-theme="dark"] .action-exams .quick-action-icon { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    [data-bs-theme="dark"] .action-categories .quick-action-icon { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    [data-bs-theme="dark"] .action-payments .quick-action-icon { background: rgba(6, 182, 212, 0.2); color: #22d3ee; }
+    [data-bs-theme="dark"] .action-reports .quick-action-icon { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+    [data-bs-theme="dark"] .action-settings .quick-action-icon { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+    [data-bs-theme="dark"] .quick-action-card:hover {
+        background: #1e293b;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
     }
 
     .activity-item {
@@ -438,14 +511,32 @@
         transition: all 0.3s ease;
     }
 
+    @media (max-width: 1199px) {
+        .quick-actions-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
     @media (max-width: 768px) {
-        .quick-action-btn {
-            min-height: 100px;
-            font-size: 0.875rem;
+        .quick-actions-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
         }
 
-        .quick-action-btn i {
-            font-size: 1.5rem !important;
+        .quick-action-card {
+            min-height: 95px;
+            padding: 1rem 0.5rem;
+        }
+
+        .quick-action-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-action-label {
+            font-size: 0.8rem;
         }
     }
 </style>
