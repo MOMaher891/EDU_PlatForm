@@ -137,6 +137,135 @@ class LessonApiController extends Controller
     }
 
     /**
+     * Bulk upload lessons/files to a course or folder.
+     */
+    public function bulkUpload(Request $request, Course $course)
+    {
+        $user = Auth::user();
+        if (!$user->isAdmin() && ($user->isInstructor() && $course->instructor_id !== $user->id)) {
+            return response()->json(['error' => 'Unauthorized.'], 403);
+        }
+
+        $request->validate([
+            'folder_id' => 'nullable|integer|exists:course_folders,id',
+            'files' => 'nullable|array',
+            'files.*' => 'file|max:' . Setting::getMaxFileSizeKB(),
+            'lesson_file' => 'nullable|file|max:' . Setting::getMaxFileSizeKB(),
+            'file' => 'nullable|file|max:' . Setting::getMaxFileSizeKB(),
+            'title' => 'nullable|string|max:255',
+            'file_type' => 'nullable|string|in:video,pdf,document,quiz,image'
+        ]);
+
+        if ($request->filled('folder_id')) {
+            $folder = CourseFolder::where('id', $request->folder_id)
+                ->where('course_id', $course->id)
+                ->first();
+            if (!$folder) {
+                return response()->json(['error' => 'المجلد المحدد غير صالح لهذه الدورة.'], 400);
+            }
+        }
+
+        $uploadedFiles = [];
+        if ($request->hasFile('files')) {
+            $uploadedFiles = $request->file('files');
+        } elseif ($request->hasFile('lesson_file')) {
+            $uploadedFiles = [$request->file('lesson_file')];
+        } elseif ($request->hasFile('file')) {
+            $uploadedFiles = [$request->file('file')];
+        }
+
+        if (empty($uploadedFiles)) {
+            return response()->json(['error' => 'لم يتم إرسال أي ملفات للرفع.'], 400);
+        }
+
+        $createdLessons = [];
+        $folderId = $request->input('folder_id') ?: null;
+
+        $videoExts = ['mp4', 'avi', 'mov', 'wmv', 'mkv', 'webm', 'flv', 'm4v', '3gp', 'ts'];
+        $imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico', 'tiff'];
+        $pdfExts = ['pdf'];
+
+        try {
+            foreach ($uploadedFiles as $file) {
+                if (!$file->isValid()) {
+                    continue;
+                }
+
+                $originalName = $file->getClientOriginalName();
+                $ext = strtolower($file->getClientOriginalExtension());
+                $mime = $file->getMimeType() ?: '';
+
+                // Title: use custom if single file & provided, otherwise strip extension
+                $title = $request->input('title');
+                if (count($uploadedFiles) > 1 || empty($title)) {
+                    $title = pathinfo($originalName, PATHINFO_FILENAME);
+                    if (empty(trim($title))) {
+                        $title = $originalName;
+                    }
+                }
+
+                // File type: use custom if provided, otherwise detect from extension/mime
+                $fileType = $request->input('file_type');
+                if (count($uploadedFiles) > 1 || empty($fileType)) {
+                    if (in_array($ext, $videoExts) || str_starts_with($mime, 'video/')) {
+                        $fileType = 'video';
+                    } elseif (in_array($ext, $pdfExts) || $mime === 'application/pdf') {
+                        $fileType = 'pdf';
+                    } elseif (in_array($ext, $imageExts) || str_starts_with($mime, 'image/')) {
+                        $fileType = 'image';
+                    } else {
+                        $fileType = 'document';
+                    }
+                }
+
+                // Unique safe filename
+                $safeName = time() . '_' . uniqid() . '_' . preg_replace('/[^\w\.\-_]/u', '_', $originalName);
+                $filePath = $file->storeAs('lessons', $safeName, 'permanent');
+
+                // Order index
+                if ($folderId) {
+                    $orderIndex = (Lesson::where('folder_id', $folderId)->max('order_index') ?? 0) + 1;
+                } else {
+                    $orderIndex = (Lesson::where('course_id', $course->id)->whereNull('folder_id')->max('order_index') ?? 0) + 1;
+                }
+
+                $lesson = Lesson::create([
+                    'course_id' => $course->id,
+                    'folder_id' => $folderId,
+                    'title' => $title,
+                    'file_type' => $fileType,
+                    'file_path' => $filePath,
+                    'file_name' => $originalName,
+                    'file_size' => $file->getSize(),
+                    'mime_type' => $mime,
+                    'order_index' => $orderIndex,
+                    'is_free' => false,
+                    'is_active' => true,
+                    'price' => null,
+                    'content' => null,
+                    'required_pass_percentage' => 50,
+                    'is_prerequisite_mandatory' => true,
+                ]);
+
+                $createdLessons[] = $lesson;
+            }
+
+            return response()->json([
+                'success' => true,
+                'count' => count($createdLessons),
+                'lessons' => $createdLessons
+            ], 201);
+
+        } catch (\Exception $e) {
+            Log::error('Error in bulkUpload lessons: ' . $e->getMessage(), [
+                'course_id' => $course->id,
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['error' => 'حدث خطأ أثناء الرفع الجماعي: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
      * Update an existing lesson.
      */
     public function update(Request $request, Lesson $lesson)
