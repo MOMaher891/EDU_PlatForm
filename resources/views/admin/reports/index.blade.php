@@ -65,14 +65,14 @@
                 <span>الفترة الحالية المحددة:</span>
                 <strong class="badge bg-primary px-3 py-2 text-white">
                     @switch($stats['period'])
-                        @case('today') اليوم @break
-                        @case('yesterday') أمس @break
-                        @case('this_week') هذا الأسبوع @break
-                        @case('this_month') هذا الشهر @break
-                        @case('last_month') الشهر الماضي @break
-                        @case('this_year') هذا العام @break
-                        @case('all_time') كل الأوقات @break
-                        @case('custom') مخصص (من {{ $stats['start_date'] }} إلى {{ $stats['end_date'] }}) @break
+                    @case('today') اليوم @break
+                    @case('yesterday') أمس @break
+                    @case('this_week') هذا الأسبوع @break
+                    @case('this_month') هذا الشهر @break
+                    @case('last_month') الشهر الماضي @break
+                    @case('this_year') هذا العام @break
+                    @case('all_time') كل الأوقات @break
+                    @case('custom') مخصص (من {{ $stats['start_date'] }} إلى {{ $stats['end_date'] }}) @break
                     @endswitch
                 </strong>
             </div>
@@ -295,25 +295,25 @@
                             </div>
                             <div class="card-body p-4">
                                 @if(count($paymentMethodsBreakdown) > 0)
-                                    <div class="mb-4">
-                                        <canvas id="paymentMethodsDoughnut" style="height: 200px; width: 100%;"></canvas>
-                                    </div>
-                                    <ul class="list-group list-group-flush border-top">
-                                        @foreach($paymentMethodsBreakdown as $method => $amount)
-                                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-2 px-0 text-dark">
-                                                <div>
-                                                    <i class="fas fa-circle text-primary me-2 font-size-xs" style="font-size: 8px;"></i>
-                                                    <span class="text-capitalize">{{ $method == 'online_gateway' ? 'بوابة الدفع الإلكتروني' : ($method == 'manual' ? 'تحويل يدوي / كاش' : $method) }}</span>
-                                                </div>
-                                                <span class="fw-bold">{{ \App\Models\Setting::formatPrice($amount) }}</span>
-                                            </li>
-                                        @endforeach
-                                    </ul>
+                                <div class="mb-4">
+                                    <canvas id="paymentMethodsDoughnut" style="height: 200px; width: 100%;"></canvas>
+                                </div>
+                                <ul class="list-group list-group-flush border-top">
+                                    @foreach($paymentMethodsBreakdown as $method => $amount)
+                                    <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-2 px-0 text-dark">
+                                        <div>
+                                            <i class="fas fa-circle text-primary me-2 font-size-xs" style="font-size: 8px;"></i>
+                                            <span class="text-capitalize">{{ $method == 'online_gateway' ? 'بوابة الدفع الإلكتروني' : ($method == 'manual' ? 'تحويل يدوي / كاش' : $method) }}</span>
+                                        </div>
+                                        <span class="fw-bold">{{ \App\Models\Setting::formatPrice($amount) }}</span>
+                                    </li>
+                                    @endforeach
+                                </ul>
                                 @else
-                                    <div class="text-center py-5 text-muted">
-                                        <i class="fas fa-cash-register fa-3x mb-3 text-opacity-50"></i>
-                                        <p class="mb-0">لا توجد بيانات سداد مالية في الفترة المحددة</p>
-                                    </div>
+                                <div class="text-center py-5 text-muted">
+                                    <i class="fas fa-cash-register fa-3x mb-3 text-opacity-50"></i>
+                                    <p class="mb-0">لا توجد بيانات سداد مالية في الفترة المحددة</p>
+                                </div>
                                 @endif
                             </div>
                         </div>
@@ -348,20 +348,20 @@
                                         </thead>
                                         <tbody>
                                             @forelse($topCoursesStats as $course)
-                                                <tr>
-                                                    <td class="fw-bold text-primary">{{ $course->title }}</td>
-                                                    <td>{{ $course->instructor_name }}</td>
-                                                    <td class="text-center"><span class="badge bg-primary bg-opacity-10 text-primary px-3">{{ number_format($course->enrollments_count) }}</span></td>
-                                                    <td class="text-center"><span class="badge bg-secondary bg-opacity-10 text-secondary px-3">{{ number_format($course->lesson_purchases_count) }}</span></td>
-                                                    <td class="text-end fw-bold text-success">{{ \App\Models\Setting::formatPrice($course->total_revenue) }}</td>
-                                                </tr>
+                                            <tr>
+                                                <td class="fw-bold text-primary">{{ $course->title }}</td>
+                                                <td>{{ $course->instructor_name }}</td>
+                                                <td class="text-center"><span class="badge bg-primary bg-opacity-10 text-primary px-3">{{ number_format($course->enrollments_count) }}</span></td>
+                                                <td class="text-center"><span class="badge bg-secondary bg-opacity-10 text-secondary px-3">{{ number_format($course->lesson_purchases_count) }}</span></td>
+                                                <td class="text-end fw-bold text-success">{{ \App\Models\Setting::formatPrice($course->total_revenue) }}</td>
+                                            </tr>
                                             @empty
-                                                <tr>
-                                                    <td colspan="5" class="text-center py-5 text-muted">
-                                                        <i class="fas fa-folder-open fa-3x mb-3 text-opacity-50"></i>
-                                                        <p class="mb-0">لا توجد عمليات مبيعات مسجلة في هذه الفترة</p>
-                                                    </td>
-                                                </tr>
+                                            <tr>
+                                                <td colspan="5" class="text-center py-5 text-muted">
+                                                    <i class="fas fa-folder-open fa-3x mb-3 text-opacity-50"></i>
+                                                    <p class="mb-0">لا توجد عمليات مبيعات مسجلة في هذه الفترة</p>
+                                                </td>
+                                            </tr>
                                             @endforelse
                                         </tbody>
                                     </table>
@@ -401,20 +401,20 @@
                                 </thead>
                                 <tbody>
                                     @forelse($studentProgressStats as $student)
-                                        <tr>
-                                            <td class="fw-bold text-primary">{{ $student->name }}</td>
-                                            <td>{{ $student->email }}</td>
-                                            <td class="text-center"><span class="badge bg-info bg-opacity-10 text-info px-3">{{ number_format($student->enrollments_count) }}</span></td>
-                                            <td class="text-center"><span class="badge bg-success bg-opacity-10 text-success px-3">{{ number_format($student->completed_lessons_count) }} درس</span></td>
-                                            <td class="text-end fw-bold text-warning">{{ $student->watch_time_hours }} ساعة</td>
-                                        </tr>
+                                    <tr>
+                                        <td class="fw-bold text-primary">{{ $student->name }}</td>
+                                        <td>{{ $student->email }}</td>
+                                        <td class="text-center"><span class="badge bg-info bg-opacity-10 text-info px-3">{{ number_format($student->enrollments_count) }}</span></td>
+                                        <td class="text-center"><span class="badge bg-success bg-opacity-10 text-success px-3">{{ number_format($student->completed_lessons_count) }} درس</span></td>
+                                        <td class="text-end fw-bold text-warning">{{ $student->watch_time_hours }} ساعة</td>
+                                    </tr>
                                     @empty
-                                        <tr>
-                                            <td colspan="5" class="text-center py-5 text-muted">
-                                                <i class="fas fa-running fa-3x mb-3 text-opacity-50"></i>
-                                                <p class="mb-0">لا يوجد نشاط تفاعل طلابي مسجل في هذه الفترة</p>
-                                            </td>
-                                        </tr>
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5 text-muted">
+                                            <i class="fas fa-running fa-3x mb-3 text-opacity-50"></i>
+                                            <p class="mb-0">لا يوجد نشاط تفاعل طلابي مسجل في هذه الفترة</p>
+                                        </td>
+                                    </tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -493,30 +493,30 @@
                                         </thead>
                                         <tbody>
                                             @forelse($examsStats as $exam)
-                                                <tr>
-                                                    <td class="fw-bold text-primary">{{ $exam->title }}</td>
-                                                    <td>{{ $exam->course_title }}</td>
-                                                    <td class="text-center"><span class="badge bg-primary bg-opacity-10 text-primary px-3">{{ number_format($exam->total_attempts) }}</span></td>
-                                                    <td class="text-center fw-bold">{{ round($exam->avg_score, 1) }}%</td>
-                                                    <td class="text-center">
-                                                        <span class="text-success fw-semibold"><i class="fas fa-check me-1"></i>{{ $exam->passed_count }}</span>
-                                                        <span class="mx-1 text-muted">/</span>
-                                                        <span class="text-danger fw-semibold"><i class="fas fa-times me-1"></i>{{ $exam->failed_count }}</span>
-                                                    </td>
-                                                    <td class="text-end fw-bold {{ $exam->violations_count > 0 ? 'text-warning' : 'text-muted' }}">
-                                                        @if($exam->violations_count > 0)
-                                                            <i class="fas fa-exclamation-circle me-1"></i>
-                                                        @endif
-                                                        {{ number_format($exam->violations_count) }}
-                                                    </td>
-                                                </tr>
+                                            <tr>
+                                                <td class="fw-bold text-primary">{{ $exam->title }}</td>
+                                                <td>{{ $exam->course_title }}</td>
+                                                <td class="text-center"><span class="badge bg-primary bg-opacity-10 text-primary px-3">{{ number_format($exam->total_attempts) }}</span></td>
+                                                <td class="text-center fw-bold">{{ round($exam->avg_score, 1) }}%</td>
+                                                <td class="text-center">
+                                                    <span class="text-success fw-semibold"><i class="fas fa-check me-1"></i>{{ $exam->passed_count }}</span>
+                                                    <span class="mx-1 text-muted">/</span>
+                                                    <span class="text-danger fw-semibold"><i class="fas fa-times me-1"></i>{{ $exam->failed_count }}</span>
+                                                </td>
+                                                <td class="text-end fw-bold {{ $exam->violations_count > 0 ? 'text-warning' : 'text-muted' }}">
+                                                    @if($exam->violations_count > 0)
+                                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                                    @endif
+                                                    {{ number_format($exam->violations_count) }}
+                                                </td>
+                                            </tr>
                                             @empty
-                                                <tr>
-                                                    <td colspan="6" class="text-center py-5 text-muted">
-                                                        <i class="fas fa-file-excel fa-3x mb-3 text-opacity-50"></i>
-                                                        <p class="mb-0">لا توجد محاولات امتحانات مسجلة في هذه الفترة</p>
-                                                    </td>
-                                                </tr>
+                                            <tr>
+                                                <td colspan="6" class="text-center py-5 text-muted">
+                                                    <i class="fas fa-file-excel fa-3x mb-3 text-opacity-50"></i>
+                                                    <p class="mb-0">لا توجد محاولات امتحانات مسجلة في هذه الفترة</p>
+                                                </td>
+                                            </tr>
                                             @endforelse
                                         </tbody>
                                     </table>
@@ -536,7 +536,7 @@
                             <div class="card-header bg-transparent border-0 p-4 pb-0 d-flex justify-content-between align-items-center">
                                 <div>
                                     <h5 class="fw-bold text-dark mb-0"><i class="fas fa-folder me-2 text-warning"></i>توزيع الكورسات على التصنيفات</h5>
-                                    <small class="text-muted">المنهج التعليمي والتصنيفات المتاحة</small>
+                                    <small class="text-muted">المقرر التعليمي والتصنيفات المتاحة</small>
                                 </div>
                                 <button class="btn btn-sm btn-outline-success" onclick="exportTableToCSV('categories-table', 'Course-Categories-Report')">
                                     <i class="fas fa-file-excel me-1"></i>تصدير
@@ -553,17 +553,17 @@
                                         </thead>
                                         <tbody>
                                             @forelse($categoryStats as $cat)
-                                                <tr>
-                                                    <td class="fw-bold text-primary">{{ $cat->name }}</td>
-                                                    <td class="text-end fw-bold text-dark"><span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2">{{ number_format($cat->courses_count) }}</span></td>
-                                                </tr>
+                                            <tr>
+                                                <td class="fw-bold text-primary">{{ $cat->name }}</td>
+                                                <td class="text-end fw-bold text-dark"><span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2">{{ number_format($cat->courses_count) }}</span></td>
+                                            </tr>
                                             @empty
-                                                <tr>
-                                                    <td colspan="2" class="text-center py-5 text-muted">
-                                                        <i class="fas fa-tags fa-3x mb-3 text-opacity-50"></i>
-                                                        <p class="mb-0">لا توجد تصنيفات معرفة أو نشاط في هذه الفترة</p>
-                                                    </td>
-                                                </tr>
+                                            <tr>
+                                                <td colspan="2" class="text-center py-5 text-muted">
+                                                    <i class="fas fa-tags fa-3x mb-3 text-opacity-50"></i>
+                                                    <p class="mb-0">لا توجد تصنيفات معرفة أو نشاط في هذه الفترة</p>
+                                                </td>
+                                            </tr>
                                             @endforelse
                                         </tbody>
                                     </table>
@@ -597,22 +597,22 @@
                                         </thead>
                                         <tbody>
                                             @forelse($topCoursesStats as $idx => $course)
-                                                <tr>
-                                                    <td class="fw-bold">
-                                                        <span class="me-2 text-muted">#{{ $idx + 1 }}</span>
-                                                        <span class="text-primary">{{ $course->title }}</span>
-                                                    </td>
-                                                    <td>{{ $course->instructor_name }}</td>
-                                                    <td class="text-center fw-bold">{{ number_format($course->enrollments_count) }}</td>
-                                                    <td class="text-end fw-bold text-success">{{ \App\Models\Setting::formatPrice($course->total_revenue) }}</td>
-                                                </tr>
+                                            <tr>
+                                                <td class="fw-bold">
+                                                    <span class="me-2 text-muted">#{{ $idx + 1 }}</span>
+                                                    <span class="text-primary">{{ $course->title }}</span>
+                                                </td>
+                                                <td>{{ $course->instructor_name }}</td>
+                                                <td class="text-center fw-bold">{{ number_format($course->enrollments_count) }}</td>
+                                                <td class="text-end fw-bold text-success">{{ \App\Models\Setting::formatPrice($course->total_revenue) }}</td>
+                                            </tr>
                                             @empty
-                                                <tr>
-                                                    <td colspan="4" class="text-center py-5 text-muted">
-                                                        <i class="fas fa-graduation-cap fa-3x mb-3 text-opacity-50"></i>
-                                                        <p class="mb-0">لا توجد بيانات كورسات مسجلة في هذه الفترة</p>
-                                                    </td>
-                                                </tr>
+                                            <tr>
+                                                <td colspan="4" class="text-center py-5 text-muted">
+                                                    <i class="fas fa-graduation-cap fa-3x mb-3 text-opacity-50"></i>
+                                                    <p class="mb-0">لا توجد بيانات كورسات مسجلة في هذه الفترة</p>
+                                                </td>
+                                            </tr>
                                             @endforelse
                                         </tbody>
                                     </table>
@@ -627,492 +627,424 @@
 </div>
 
 <style>
-/* CSS Stylesheet designed specifically for premium UI aesthetics */
-.admin-reports-page {
-    background-color: var(--bs-body-bg);
-    min-height: 100vh;
-    font-family: 'Cairo', sans-serif;
-}
-
-/* Custom Navigation Tabs */
-.custom-nav-pills .nav-link {
-    background-color: #ffffff;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-    transition: all 0.2s ease-in-out;
-}
-
-.custom-nav-pills .nav-link:hover {
-    color: var(--primary-color);
-    background-color: #f8fafc;
-    border-color: #cbd5e1;
-}
-
-.custom-nav-pills .nav-link.active {
-    background: linear-gradient(135deg, #4f46e5, #3730a3) !important;
-    color: #ffffff !important;
-    border-color: #4f46e5 !important;
-    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25) !important;
-}
-
-/* Dark Mode Overrides for Navigation Pills */
-[data-bs-theme="dark"] .custom-nav-pills .nav-link {
-    background-color: #1e293b;
-    color: #cbd5e1;
-    border-color: #334155;
-}
-
-[data-bs-theme="dark"] .custom-nav-pills .nav-link:hover {
-    color: #ffffff;
-    background-color: #334155;
-}
-
-/* Cards Premium Glow & Aesthetics */
-.stats-card {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid #e2e8f0 !important;
-}
-
-.stats-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
-}
-
-[data-bs-theme="dark"] .stats-card {
-    border-color: rgba(255, 255, 255, 0.05) !important;
-    background-color: #1e293b !important;
-}
-
-[data-bs-theme="dark"] .stats-card:hover {
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35) !important;
-}
-
-.stats-icon-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-}
-
-.stats-number {
-    font-size: 1.85rem;
-    letter-spacing: -0.5px;
-}
-
-/* Tables styling */
-.table th {
-    font-weight: 700;
-    font-size: 0.875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 14px 16px;
-    color: #475569 !important;
-}
-
-[data-bs-theme="dark"] .table th {
-    background-color: #334155 !important;
-    color: #cbd5e1 !important;
-}
-
-.table td {
-    padding: 14px 16px;
-    vertical-align: middle;
-}
-
-[data-bs-theme="dark"] .table-light {
-    background-color: #334155 !important;
-}
-
-/* Print CSS Stylesheet */
-@media print {
-    .navbar,
-    .dropdown,
-    form,
-    #reports-tabs,
-    .filter-group,
-    button,
-    .dropdown-toggle,
-    .stats-footer {
-        display: none !important;
-    }
-    
+    /* CSS Stylesheet designed specifically for premium UI aesthetics */
     .admin-reports-page {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        padding: 0 !important;
+        background-color: var(--bs-body-bg);
+        min-height: 100vh;
+        font-family: 'Cairo', sans-serif;
     }
 
-    .card {
-        box-shadow: none !important;
-        border: 1px solid #000000 !important;
-        margin-bottom: 2rem !important;
-        page-break-inside: avoid;
+    /* Custom Navigation Tabs */
+    .custom-nav-pills .nav-link {
+        background-color: #ffffff;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease-in-out;
     }
 
-    .tab-content > .tab-pane {
-        display: block !important;
-        opacity: 1 !important;
-        visibility: visible !important;
+    .custom-nav-pills .nav-link:hover {
+        color: var(--primary-color);
+        background-color: #f8fafc;
+        border-color: #cbd5e1;
     }
 
-    .table {
-        width: 100% !important;
-        border-collapse: collapse !important;
+    .custom-nav-pills .nav-link.active {
+        background: linear-gradient(135deg, #4f46e5, #3730a3) !important;
+        color: #ffffff !important;
+        border-color: #4f46e5 !important;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25) !important;
     }
 
-    .table th, .table td {
-        border: 1px solid #000000 !important;
-        color: #000000 !important;
-        padding: 8px !important;
+    /* Dark Mode Overrides for Navigation Pills */
+    [data-bs-theme="dark"] .custom-nav-pills .nav-link {
+        background-color: #1e293b;
+        color: #cbd5e1;
+        border-color: #334155;
     }
-}
+
+    [data-bs-theme="dark"] .custom-nav-pills .nav-link:hover {
+        color: #ffffff;
+        background-color: #334155;
+    }
+
+    /* Cards Premium Glow & Aesthetics */
+    .stats-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #e2e8f0 !important;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .stats-card {
+        border-color: rgba(255, 255, 255, 0.05) !important;
+        background-color: #1e293b !important;
+    }
+
+    [data-bs-theme="dark"] .stats-card:hover {
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    .stats-icon-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+    }
+
+    .stats-number {
+        font-size: 1.85rem;
+        letter-spacing: -0.5px;
+    }
+
+    /* Tables styling */
+    .table th {
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 16px;
+        color: #475569 !important;
+    }
+
+    [data-bs-theme="dark"] .table th {
+        background-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+
+    .table td {
+        padding: 14px 16px;
+        vertical-align: middle;
+    }
+
+    [data-bs-theme="dark"] .table-light {
+        background-color: #334155 !important;
+    }
+
+    /* Print CSS Stylesheet */
+    @media print {
+
+        .navbar,
+        .dropdown,
+        form,
+        #reports-tabs,
+        .filter-group,
+        button,
+        .dropdown-toggle,
+        .stats-footer {
+            display: none !important;
+        }
+
+        .admin-reports-page {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            padding: 0 !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #000000 !important;
+            margin-bottom: 2rem !important;
+            page-break-inside: avoid;
+        }
+
+        .tab-content>.tab-pane {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+        }
+
+        .table th,
+        .table td {
+            border: 1px solid #000000 !important;
+            color: #000000 !important;
+            padding: 8px !important;
+        }
+    }
 </style>
 
 <!-- Chart JS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-// Toggle Custom Date inputs container in the filter header
-function toggleCustomDates(value) {
-    const customDateInputs = document.getElementById('custom-date-inputs');
-    if (value === 'custom') {
-        customDateInputs.classList.remove('d-none');
-        customDateInputs.classList.add('d-flex');
-    } else {
-        customDateInputs.classList.remove('d-flex');
-        customDateInputs.classList.add('d-none');
-    }
-}
-
-// Initial state check
-document.addEventListener("DOMContentLoaded", function() {
-    const periodSel = document.getElementById('period-selector');
-    if(periodSel) {
-        toggleCustomDates(periodSel.value);
-    }
-});
-
-// CSV Export Client-side script with support for Arabic characters (UTF-8 BOM)
-function exportTableToCSV(tableId, filename) {
-    const table = document.getElementById(tableId);
-    if (!table) return;
-
-    let csv = [];
-    const rows = table.querySelectorAll("tr");
-    
-    for (let i = 0; i < rows.length; i++) {
-        let row = [], cols = rows[i].querySelectorAll("td, th");
-        
-        for (let j = 0; j < cols.length; j++) {
-            // Clean up text content
-            let cellText = cols[j].innerText.trim().replace(/(\r\n|\n|\r)/gm, " ");
-            cellText = cellText.replace(/"/g, '""'); // Escape double quotes
-            row.push('"' + cellText + '"');
+    // Toggle Custom Date inputs container in the filter header
+    function toggleCustomDates(value) {
+        const customDateInputs = document.getElementById('custom-date-inputs');
+        if (value === 'custom') {
+            customDateInputs.classList.remove('d-none');
+            customDateInputs.classList.add('d-flex');
+        } else {
+            customDateInputs.classList.remove('d-flex');
+            customDateInputs.classList.add('d-none');
         }
-        
-        csv.push(row.join(","));
     }
 
-    // Force UTF-8 BOM so Excel opens Arabic correctly
-    const csvContent = "\uFEFF" + csv.join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    
-    if (navigator.msSaveBlob) { // IE 10+
-        navigator.msSaveBlob(blob, filename + ".csv");
-    } else {
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", filename + "-" + new Date().toISOString().slice(0,10) + ".csv");
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+    // Initial state check
+    document.addEventListener("DOMContentLoaded", function() {
+        const periodSel = document.getElementById('period-selector');
+        if (periodSel) {
+            toggleCustomDates(periodSel.value);
+        }
+    });
+
+    // CSV Export Client-side script with support for Arabic characters (UTF-8 BOM)
+    function exportTableToCSV(tableId, filename) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+
+        let csv = [];
+        const rows = table.querySelectorAll("tr");
+
+        for (let i = 0; i < rows.length; i++) {
+            let row = [],
+                cols = rows[i].querySelectorAll("td, th");
+
+            for (let j = 0; j < cols.length; j++) {
+                // Clean up text content
+                let cellText = cols[j].innerText.trim().replace(/(\r\n|\n|\r)/gm, " ");
+                cellText = cellText.replace(/"/g, '""'); // Escape double quotes
+                row.push('"' + cellText + '"');
+            }
+
+            csv.push(row.join(","));
+        }
+
+        // Force UTF-8 BOM so Excel opens Arabic correctly
+        const csvContent = "\uFEFF" + csv.join("\n");
+        const blob = new Blob([csvContent], {
+            type: "text/csv;charset=utf-8;"
+        });
+        const link = document.createElement("a");
+
+        if (navigator.msSaveBlob) { // IE 10+
+            navigator.msSaveBlob(blob, filename + ".csv");
+        } else {
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", filename + "-" + new Date().toISOString().slice(0, 10) + ".csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
     }
-}
 
-// Export all tables function
-function exportAllTables() {
-    exportTableToCSV('financial-table', 'Course-Sales-Report');
-    setTimeout(() => exportTableToCSV('students-table', 'Students-Engagement-Report'), 300);
-    setTimeout(() => exportTableToCSV('exams-table', 'Exams-Performance-Report'), 600);
-    setTimeout(() => exportTableToCSV('categories-table', 'Course-Categories-Report'), 900);
-    setTimeout(() => exportTableToCSV('courses-ranking-table', 'Top-Courses-Report'), 1200);
-}
+    // Export all tables function
+    function exportAllTables() {
+        exportTableToCSV('financial-table', 'Course-Sales-Report');
+        setTimeout(() => exportTableToCSV('students-table', 'Students-Engagement-Report'), 300);
+        setTimeout(() => exportTableToCSV('exams-table', 'Exams-Performance-Report'), 600);
+        setTimeout(() => exportTableToCSV('categories-table', 'Course-Categories-Report'), 900);
+        setTimeout(() => exportTableToCSV('courses-ranking-table', 'Top-Courses-Report'), 1200);
+    }
 
-// Lightweight Instant Client-side Search for Tables
-function setupTableSearch(inputId, tableId) {
-    const input = document.getElementById(inputId);
-    const table = document.getElementById(tableId);
-    if (!input || !table) return;
+    // Lightweight Instant Client-side Search for Tables
+    function setupTableSearch(inputId, tableId) {
+        const input = document.getElementById(inputId);
+        const table = document.getElementById(tableId);
+        if (!input || !table) return;
 
-    input.addEventListener('keyup', function() {
-        const filter = input.value.toLowerCase();
-        const rows = table.querySelectorAll('tbody tr');
-        
-        rows.forEach(row => {
-            const firstCellText = row.cells[0] ? row.cells[0].innerText.toLowerCase() : '';
-            const secondCellText = row.cells[1] ? row.cells[1].innerText.toLowerCase() : '';
-            if (firstCellText.includes(filter) || secondCellText.includes(filter)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
+        input.addEventListener('keyup', function() {
+            const filter = input.value.toLowerCase();
+            const rows = table.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                const firstCellText = row.cells[0] ? row.cells[0].innerText.toLowerCase() : '';
+                const secondCellText = row.cells[1] ? row.cells[1].innerText.toLowerCase() : '';
+                if (firstCellText.includes(filter) || secondCellText.includes(filter)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        setupTableSearch('financial-search', 'financial-table');
+        setupTableSearch('students-search', 'students-table');
+        setupTableSearch('exams-search', 'exams-table');
+    });
+
+    // ==========================================
+    // Chart.js Color Themes Handler (Dynamic Dark Mode)
+    // ==========================================
+    let activeCharts = {};
+
+    function getChartColors(theme) {
+        const isDark = theme === 'dark';
+        return {
+            text: isDark ? '#94a3b8' : '#475569',
+            grid: isDark ? '#334155' : '#f1f5f9',
+            border: isDark ? '#475569' : '#cbd5e1',
+            tooltipBg: isDark ? '#1e293b' : '#ffffff',
+            tooltipText: isDark ? '#f8fafc' : '#0f172a',
+            tooltipBorder: isDark ? '#334155' : '#e2e8f0'
+        };
+    }
+
+    function updateChartThemes(theme) {
+        const colors = getChartColors(theme);
+
+        Object.keys(activeCharts).forEach(chartKey => {
+            const chart = activeCharts[chartKey];
+            if (!chart) return;
+
+            // Update gridlines & axes text
+            if (chart.options.scales) {
+                Object.keys(chart.options.scales).forEach(scaleKey => {
+                    const scale = chart.options.scales[scaleKey];
+                    if (scale.grid) scale.grid.color = colors.grid;
+                    if (scale.ticks) scale.ticks.color = colors.text;
+                });
+            }
+
+            // Update legend
+            if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+                chart.options.plugins.legend.labels.color = colors.text;
+            }
+
+            // Update tooltips
+            if (chart.options.plugins && chart.options.plugins.tooltip) {
+                chart.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
+                chart.options.plugins.tooltip.titleColor = colors.tooltipText;
+                chart.options.plugins.tooltip.bodyColor = colors.tooltipText;
+                chart.options.plugins.tooltip.borderColor = colors.tooltipBorder;
+            }
+
+            chart.update();
+        });
+    }
+
+    // Watch for layout theme transitions dynamically
+    const themeObserver = new MutationObserver(() => {
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+        updateChartThemes(currentTheme);
+    });
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-bs-theme']
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const initialTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+        const chartColors = getChartColors(initialTheme);
+
+        // 1. Revenue monthly Chart (Stacked bar chart)
+        const monthlyRevData = @json($monthlyRevenueData);
+        const monthsArabic = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+        const revLabels = monthlyRevData.map(item => monthsArabic[item.month - 1]);
+        const paymentsDataset = monthlyRevData.map(item => item.payments);
+        const ordersDataset = monthlyRevData.map(item => item.orders);
+        const lessonsDataset = monthlyRevData.map(item => item.lessons);
+
+        const revCtx = document.getElementById('revenueMonthlyChart').getContext('2d');
+        activeCharts['revenue'] = new Chart(revCtx, {
+            type: 'bar',
+            data: {
+                labels: revLabels,
+                datasets: [{
+                        label: 'اشتراكات الكورسات الأساسية',
+                        data: paymentsDataset,
+                        backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                        borderColor: 'rgb(99, 102, 241)',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'المدفوعات الفورية / الكارت',
+                        data: ordersDataset,
+                        backgroundColor: 'rgba(6, 182, 212, 0.85)',
+                        borderColor: 'rgb(6, 182, 212)',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'مبيعات الدروس والمجلدات',
+                        data: lessonsDataset,
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: chartColors.tooltipBg,
+                        titleColor: chartColors.tooltipText,
+                        bodyColor: chartColors.tooltipText,
+                        borderColor: chartColors.tooltipBorder,
+                        borderWidth: 1,
+                        bodyFont: {
+                            family: 'Cairo'
+                        },
+                        titleFont: {
+                            family: 'Cairo',
+                            weight: 'bold'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: {
+                            color: chartColors.grid
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        grid: {
+                            color: chartColors.grid
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    }
+                }
             }
         });
-    });
-}
 
-document.addEventListener("DOMContentLoaded", function() {
-    setupTableSearch('financial-search', 'financial-table');
-    setupTableSearch('students-search', 'students-table');
-    setupTableSearch('exams-search', 'exams-table');
-});
-
-// ==========================================
-// Chart.js Color Themes Handler (Dynamic Dark Mode)
-// ==========================================
-let activeCharts = {};
-
-function getChartColors(theme) {
-    const isDark = theme === 'dark';
-    return {
-        text: isDark ? '#94a3b8' : '#475569',
-        grid: isDark ? '#334155' : '#f1f5f9',
-        border: isDark ? '#475569' : '#cbd5e1',
-        tooltipBg: isDark ? '#1e293b' : '#ffffff',
-        tooltipText: isDark ? '#f8fafc' : '#0f172a',
-        tooltipBorder: isDark ? '#334155' : '#e2e8f0'
-    };
-}
-
-function updateChartThemes(theme) {
-    const colors = getChartColors(theme);
-    
-    Object.keys(activeCharts).forEach(chartKey => {
-        const chart = activeCharts[chartKey];
-        if (!chart) return;
-        
-        // Update gridlines & axes text
-        if (chart.options.scales) {
-            Object.keys(chart.options.scales).forEach(scaleKey => {
-                const scale = chart.options.scales[scaleKey];
-                if (scale.grid) scale.grid.color = colors.grid;
-                if (scale.ticks) scale.ticks.color = colors.text;
-            });
-        }
-        
-        // Update legend
-        if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
-            chart.options.plugins.legend.labels.color = colors.text;
-        }
-        
-        // Update tooltips
-        if (chart.options.plugins && chart.options.plugins.tooltip) {
-            chart.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
-            chart.options.plugins.tooltip.titleColor = colors.tooltipText;
-            chart.options.plugins.tooltip.bodyColor = colors.tooltipText;
-            chart.options.plugins.tooltip.borderColor = colors.tooltipBorder;
-        }
-        
-        chart.update();
-    });
-}
-
-// Watch for layout theme transitions dynamically
-const themeObserver = new MutationObserver(() => {
-    const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
-    updateChartThemes(currentTheme);
-});
-themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
-
-document.addEventListener("DOMContentLoaded", function() {
-    const initialTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
-    const chartColors = getChartColors(initialTheme);
-
-    // 1. Revenue monthly Chart (Stacked bar chart)
-    const monthlyRevData = @json($monthlyRevenueData);
-    const monthsArabic = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-    
-    const revLabels = monthlyRevData.map(item => monthsArabic[item.month - 1]);
-    const paymentsDataset = monthlyRevData.map(item => item.payments);
-    const ordersDataset = monthlyRevData.map(item => item.orders);
-    const lessonsDataset = monthlyRevData.map(item => item.lessons);
-
-    const revCtx = document.getElementById('revenueMonthlyChart').getContext('2d');
-    activeCharts['revenue'] = new Chart(revCtx, {
-        type: 'bar',
-        data: {
-            labels: revLabels,
-            datasets: [
-                {
-                    label: 'اشتراكات الكورسات الأساسية',
-                    data: paymentsDataset,
-                    backgroundColor: 'rgba(99, 102, 241, 0.85)',
-                    borderColor: 'rgb(99, 102, 241)',
-                    borderRadius: 4
-                },
-                {
-                    label: 'المدفوعات الفورية / الكارت',
-                    data: ordersDataset,
-                    backgroundColor: 'rgba(6, 182, 212, 0.85)',
-                    borderColor: 'rgb(6, 182, 212)',
-                    borderRadius: 4
-                },
-                {
-                    label: 'مبيعات الدروس والمجلدات',
-                    data: lessonsDataset,
-                    backgroundColor: 'rgba(16, 185, 129, 0.85)',
-                    borderColor: 'rgb(16, 185, 129)',
-                    borderRadius: 4
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'top', labels: { font: { family: 'Cairo' }, color: chartColors.text } },
-                tooltip: {
-                    backgroundColor: chartColors.tooltipBg,
-                    titleColor: chartColors.tooltipText,
-                    bodyColor: chartColors.tooltipText,
-                    borderColor: chartColors.tooltipBorder,
-                    borderWidth: 1,
-                    bodyFont: { family: 'Cairo' },
-                    titleFont: { family: 'Cairo', weight: 'bold' }
-                }
-            },
-            scales: {
-                x: { stacked: true, grid: { color: chartColors.grid }, ticks: { font: { family: 'Cairo' }, color: chartColors.text } },
-                y: { stacked: true, grid: { color: chartColors.grid }, ticks: { font: { family: 'Cairo' }, color: chartColors.text } }
-            }
-        }
-    });
-
-    // 2. User Roles Doughnut Chart
-    const uStats = @json($userStats);
-    const userRolesCtx = document.getElementById('userRolesDoughnut').getContext('2d');
-    activeCharts['userRoles'] = new Chart(userRolesCtx, {
-        type: 'doughnut',
-        data: {
-            labels: ['طلاب', 'مدرسين', 'مدراء'],
-            datasets: [{
-                data: [uStats.students, uStats.instructors, uStats.admins],
-                backgroundColor: [
-                    'rgba(99, 102, 241, 0.85)',
-                    'rgba(16, 185, 129, 0.85)',
-                    'rgba(245, 158, 11, 0.85)'
-                ],
-                borderWidth: 2,
-                borderColor: initialTheme === 'dark' ? '#1e293b' : '#ffffff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'bottom', labels: { font: { family: 'Cairo' }, color: chartColors.text } },
-                tooltip: { bodyFont: { family: 'Cairo' }, titleFont: { family: 'Cairo' } }
-            }
-        }
-    });
-
-    // 3. Registrations Line Chart
-    const regMonthlyData = @json($monthlyRegistrationsData);
-    const studentsRegs = regMonthlyData.map(item => item.students);
-    const instructorsRegs = regMonthlyData.map(item => item.instructors);
-
-    const regCtx = document.getElementById('registrationsMonthlyChart').getContext('2d');
-    activeCharts['registrations'] = new Chart(regCtx, {
-        type: 'line',
-        data: {
-            labels: revLabels,
-            datasets: [
-                {
-                    label: 'الطلاب الجدد',
-                    data: studentsRegs,
-                    borderColor: 'rgb(99, 102, 241)',
-                    backgroundColor: 'rgba(99, 102, 241, 0.15)',
-                    fill: true,
-                    tension: 0.3
-                },
-                {
-                    label: 'المدرسين الجدد',
-                    data: instructorsRegs,
-                    borderColor: 'rgb(16, 185, 129)',
-                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                    fill: true,
-                    tension: 0.3
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'top', labels: { font: { family: 'Cairo' }, color: chartColors.text } },
-                tooltip: { bodyFont: { family: 'Cairo' }, titleFont: { family: 'Cairo' } }
-            },
-            scales: {
-                x: { grid: { color: chartColors.grid }, ticks: { font: { family: 'Cairo' }, color: chartColors.text } },
-                y: { grid: { color: chartColors.grid }, ticks: { font: { family: 'Cairo' }, color: chartColors.text } }
-            }
-        }
-    });
-
-    // 4. Categories Distribution
-    const catStats = @json($categoryStats);
-    const catLabels = catStats.map(item => item.name);
-    const catCounts = catStats.map(item => item.courses_count);
-
-    const catCtx = document.getElementById('categoriesDistributionChart').getContext('2d');
-    activeCharts['categories'] = new Chart(catCtx, {
-        type: 'bar',
-        data: {
-            labels: catLabels,
-            datasets: [{
-                label: 'عدد الكورسات المنشأة',
-                data: catCounts,
-                backgroundColor: 'rgba(245, 158, 11, 0.8)',
-                borderColor: 'rgb(245, 158, 11)',
-                borderWidth: 1,
-                borderRadius: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            indexAxis: 'y', // Horizontal bars
-            plugins: {
-                legend: { display: false },
-                tooltip: { bodyFont: { family: 'Cairo' }, titleFont: { family: 'Cairo' } }
-            },
-            scales: {
-                x: { grid: { color: chartColors.grid }, ticks: { font: { family: 'Cairo' }, color: chartColors.text } },
-                y: { grid: { color: chartColors.grid }, ticks: { font: { family: 'Cairo' }, color: chartColors.text } }
-            }
-        }
-    });
-
-    // 5. Payment Methods Doughnut Chart (Financial Tab)
-    const payBreakdown = @json($paymentMethodsBreakdown);
-    const pmCtx = document.getElementById('paymentMethodsDoughnut');
-    if (pmCtx && Object.keys(payBreakdown).length > 0) {
-        const pmLabels = Object.keys(payBreakdown).map(k => k === 'online_gateway' ? 'دفع إلكتروني' : (k === 'manual' ? 'يدوي / كاش' : k));
-        const pmValues = Object.values(payBreakdown);
-
-        activeCharts['paymentMethods'] = new Chart(pmCtx.getContext('2d'), {
+        // 2. User Roles Doughnut Chart
+        const uStats = @json($userStats);
+        const userRolesCtx = document.getElementById('userRolesDoughnut').getContext('2d');
+        activeCharts['userRoles'] = new Chart(userRolesCtx, {
             type: 'doughnut',
             data: {
-                labels: pmLabels,
+                labels: ['طلاب', 'مدرسين', 'مدراء'],
                 datasets: [{
-                    data: pmValues,
+                    data: [uStats.students, uStats.instructors, uStats.admins],
                     backgroundColor: [
-                        'rgba(6, 182, 212, 0.85)',
-                        'rgba(245, 158, 11, 0.85)',
                         'rgba(99, 102, 241, 0.85)',
-                        'rgba(16, 185, 129, 0.85)'
+                        'rgba(16, 185, 129, 0.85)',
+                        'rgba(245, 158, 11, 0.85)'
                     ],
                     borderWidth: 2,
                     borderColor: initialTheme === 'dark' ? '#1e293b' : '#ffffff'
@@ -1122,45 +1054,271 @@ document.addEventListener("DOMContentLoaded", function() {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom', labels: { font: { family: 'Cairo' }, color: chartColors.text } },
-                    tooltip: { bodyFont: { family: 'Cairo' }, titleFont: { family: 'Cairo' } }
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    },
+                    tooltip: {
+                        bodyFont: {
+                            family: 'Cairo'
+                        },
+                        titleFont: {
+                            family: 'Cairo'
+                        }
+                    }
                 }
             }
         });
-    }
 
-    // 6. Exams Pass/Fail Pie Chart (Exams Tab)
-    const passCount = {{ $stats['exams_passed'] }};
-    const failCount = {{ $stats['exams_failed'] }};
-    const epCtx = document.getElementById('examsPassFailChart');
-    if (epCtx) {
-        activeCharts['examsPassFail'] = new Chart(epCtx.getContext('2d'), {
-            type: 'pie',
+        // 3. Registrations Line Chart
+        const regMonthlyData = @json($monthlyRegistrationsData);
+        const studentsRegs = regMonthlyData.map(item => item.students);
+        const instructorsRegs = regMonthlyData.map(item => item.instructors);
+
+        const regCtx = document.getElementById('registrationsMonthlyChart').getContext('2d');
+        activeCharts['registrations'] = new Chart(regCtx, {
+            type: 'line',
             data: {
-                labels: ['محاولات ناجحة', 'محاولات راسبة'],
+                labels: revLabels,
                 datasets: [{
-                    data: [passCount, failCount],
-                    backgroundColor: [
-                        'rgba(16, 185, 129, 0.85)', // Success Green
-                        'rgba(239, 68, 68, 0.85)'  // Danger Red
-                    ],
-                    borderWidth: 2,
-                    borderColor: initialTheme === 'dark' ? '#1e293b' : '#ffffff'
-                }]
+                        label: 'الطلاب الجدد',
+                        data: studentsRegs,
+                        borderColor: 'rgb(99, 102, 241)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'المدرسين الجدد',
+                        data: instructorsRegs,
+                        borderColor: 'rgb(16, 185, 129)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        fill: true,
+                        tension: 0.3
+                    }
+                ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom', labels: { font: { family: 'Cairo' }, color: chartColors.text } },
-                    tooltip: { bodyFont: { family: 'Cairo' }, titleFont: { family: 'Cairo' } }
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    },
+                    tooltip: {
+                        bodyFont: {
+                            family: 'Cairo'
+                        },
+                        titleFont: {
+                            family: 'Cairo'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: chartColors.grid
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: chartColors.grid
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    }
                 }
             }
         });
-    }
 
-    // Run initial chart styling
-    updateChartThemes(initialTheme);
-});
+        // 4. Categories Distribution
+        const catStats = @json($categoryStats);
+        const catLabels = catStats.map(item => item.name);
+        const catCounts = catStats.map(item => item.courses_count);
+
+        const catCtx = document.getElementById('categoriesDistributionChart').getContext('2d');
+        activeCharts['categories'] = new Chart(catCtx, {
+            type: 'bar',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: 'عدد الكورسات المنشأة',
+                    data: catCounts,
+                    backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                    borderColor: 'rgb(245, 158, 11)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y', // Horizontal bars
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        bodyFont: {
+                            family: 'Cairo'
+                        },
+                        titleFont: {
+                            family: 'Cairo'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: chartColors.grid
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: chartColors.grid
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Cairo'
+                            },
+                            color: chartColors.text
+                        }
+                    }
+                }
+            }
+        });
+
+        // 5. Payment Methods Doughnut Chart (Financial Tab)
+        const payBreakdown = @json($paymentMethodsBreakdown);
+        const pmCtx = document.getElementById('paymentMethodsDoughnut');
+        if (pmCtx && Object.keys(payBreakdown).length > 0) {
+            const pmLabels = Object.keys(payBreakdown).map(k => k === 'online_gateway' ? 'دفع إلكتروني' : (k === 'manual' ? 'يدوي / كاش' : k));
+            const pmValues = Object.values(payBreakdown);
+
+            activeCharts['paymentMethods'] = new Chart(pmCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: pmLabels,
+                    datasets: [{
+                        data: pmValues,
+                        backgroundColor: [
+                            'rgba(6, 182, 212, 0.85)',
+                            'rgba(245, 158, 11, 0.85)',
+                            'rgba(99, 102, 241, 0.85)',
+                            'rgba(16, 185, 129, 0.85)'
+                        ],
+                        borderWidth: 2,
+                        borderColor: initialTheme === 'dark' ? '#1e293b' : '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Cairo'
+                                },
+                                color: chartColors.text
+                            }
+                        },
+                        tooltip: {
+                            bodyFont: {
+                                family: 'Cairo'
+                            },
+                            titleFont: {
+                                family: 'Cairo'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 6. Exams Pass/Fail Pie Chart (Exams Tab)
+        const passCount = {
+            {
+                $stats['exams_passed']
+            }
+        };
+        const failCount = {
+            {
+                $stats['exams_failed']
+            }
+        };
+        const epCtx = document.getElementById('examsPassFailChart');
+        if (epCtx) {
+            activeCharts['examsPassFail'] = new Chart(epCtx.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['محاولات ناجحة', 'محاولات راسبة'],
+                    datasets: [{
+                        data: [passCount, failCount],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.85)', // Success Green
+                            'rgba(239, 68, 68, 0.85)' // Danger Red
+                        ],
+                        borderWidth: 2,
+                        borderColor: initialTheme === 'dark' ? '#1e293b' : '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Cairo'
+                                },
+                                color: chartColors.text
+                            }
+                        },
+                        tooltip: {
+                            bodyFont: {
+                                family: 'Cairo'
+                            },
+                            titleFont: {
+                                family: 'Cairo'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Run initial chart styling
+        updateChartThemes(initialTheme);
+    });
 </script>
 @endsection

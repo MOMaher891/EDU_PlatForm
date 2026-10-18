@@ -36,10 +36,10 @@
                             {{ $course->level == 'beginner' ? 'مبتدئ' : ($course->level == 'intermediate' ? 'متوسط' : 'متقدم') }}
                         </span>
                         @if($course->is_featured)
-                            <span class="badge bg-warning text-dark px-3 py-2">
-                                <i class="fas fa-star me-1"></i>
-                                مميز
-                            </span>
+                        <span class="badge bg-warning text-dark px-3 py-2">
+                            <i class="fas fa-star me-1"></i>
+                            مميز
+                        </span>
                         @endif
                     </div>
 
@@ -72,7 +72,7 @@
 
                     <div class="instructor-info d-flex align-items-center">
                         <img src="https://ui-avatars.com/api/?name={{ urlencode($course->instructor->name) }}&background=ffffff&color=6366f1&size=60"
-                             class="rounded-circle me-3" alt="{{ $course->instructor->name }}" loading="lazy" decoding="async" width="60" height="60">
+                            class="rounded-circle me-3" alt="{{ $course->instructor->name }}" loading="lazy" decoding="async" width="60" height="60">
                         <div class="text-white">
                             <h6 class="mb-1">{{ $course->instructor->name }}</h6>
                             <small class="opacity-75">مدرب معتمد</small>
@@ -85,14 +85,14 @@
                         <!-- Course Preview Video/Image -->
                         <div class="preview-container position-relative mb-3">
                             <img src="{{ $course->thumbnail_url }}"
-                                 onerror="this.onerror=null; this.src='{{ asset('images/default.png') }}';"
-                                 class="img-fluid rounded-4 shadow-lg" alt="{{ $course->title }}" fetchpriority="high" decoding="async" width="800" height="450" style="width: 100%; height: 250px; object-fit: cover;">
+                                onerror="this.onerror=null; this.src='{{ asset('images/default.png') }}';"
+                                class="img-fluid rounded-4 shadow-lg" alt="{{ $course->title }}" fetchpriority="high" decoding="async" width="800" height="450" style="width: 100%; height: 250px; object-fit: cover;">
                             @if($course->preview_video)
-                                <div class="position-absolute top-50 start-50 translate-middle">
-                                    <button class="btn btn-light btn-lg rounded-circle" data-bs-toggle="modal" data-bs-target="#previewModal" aria-label="معاينة كورس {{ $course->title }}">
-                                        <i class="fas fa-play text-primary"></i>
-                                    </button>
-                                </div>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <button class="btn btn-light btn-lg rounded-circle" data-bs-toggle="modal" data-bs-target="#previewModal" aria-label="معاينة كورس {{ $course->title }}">
+                                    <i class="fas fa-play text-primary"></i>
+                                </button>
+                            </div>
                             @endif
                         </div>
                     </div>
@@ -117,7 +117,7 @@
                         <li class="nav-item" role="presentation">
                             <button class="nav-link rounded-pill" id="curriculum-tab" data-bs-toggle="pill" data-bs-target="#curriculum" type="button">
                                 <i class="fas fa-list me-1"></i>
-                                المنهج
+                                المقرر
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
@@ -175,18 +175,18 @@
 
                                 <div class="student-curriculum-tree">
                                     @foreach($treeData as $node)
-                                        @if($node['type'] === 'folder')
-                                            <x-student-folder-node :folder="$node" :isEnrolled="$isEnrolled" :paidLessonIds="$paidLessonIds" :course="$course" />
-                                        @else
-                                            <x-student-lesson-node :lesson="$node" :isEnrolled="$isEnrolled" :paidLessonIds="$paidLessonIds" :course="$course" />
-                                        @endif
+                                    @if($node['type'] === 'folder')
+                                    <x-student-folder-node :folder="$node" :isEnrolled="$isEnrolled" :paidLessonIds="$paidLessonIds" :course="$course" />
+                                    @else
+                                    <x-student-lesson-node :lesson="$node" :isEnrolled="$isEnrolled" :paidLessonIds="$paidLessonIds" :course="$course" />
+                                    @endif
                                     @endforeach
 
                                     @if(count($treeData) === 0)
-                                        <div class="text-center py-5 text-muted">
-                                            <i class="fas fa-folder-open fa-3x mb-3 opacity-50 text-secondary"></i>
-                                            <h6 class="fw-bold">لا توجد دروس أو ملفات مرفوعة حالياً لهذا الكورس.</h6>
-                                        </div>
+                                    <div class="text-center py-5 text-muted">
+                                        <i class="fas fa-folder-open fa-3x mb-3 opacity-50 text-secondary"></i>
+                                        <h6 class="fw-bold">لا توجد دروس أو ملفات مرفوعة حالياً لهذا الكورس.</h6>
+                                    </div>
                                     @endif
                                 </div>
                             </div>
@@ -200,7 +200,7 @@
                                 <div class="row">
                                     <div class="col-md-3 text-center mb-4">
                                         <img src="https://ui-avatars.com/api/?name={{ urlencode($course->instructor->name) }}&background=6366f1&color=fff&size=150"
-                                             class="rounded-circle mb-3" alt="{{ $course->instructor->name }}" loading="lazy" decoding="async" width="150" height="150">
+                                            class="rounded-circle mb-3" alt="{{ $course->instructor->name }}" loading="lazy" decoding="async" width="150" height="150">
                                         <h3 class="h5 fw-bold">{{ $course->instructor->name }}</h3>
                                         <p class="text-muted">مدرب معتمد</p>
                                     </div>
@@ -269,20 +269,20 @@
                                         <div class="text-warning mb-2">
                                             @for($i = 1; $i <= 5; $i++)
                                                 <i class="fas fa-star"></i>
-                                            @endfor
+                                                @endfor
                                         </div>
                                         <p class="text-muted">{{ rand(100, 500) }} تقييم</p>
                                     </div>
                                     <div class="col-md-8">
                                         @for($i = 5; $i >= 1; $i--)
-                                            <div class="d-flex align-items-center mb-2">
-                                                <span class="me-2">{{ $i }}</span>
-                                                <i class="fas fa-star text-warning me-2"></i>
-                                                <div class="progress flex-grow-1 me-2" style="height: 8px;">
-                                                    <div class="progress-bar" style="width: {{ rand(60, 95) }}%"></div>
-                                                </div>
-                                                <small class="text-muted">{{ rand(10, 100) }}</small>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="me-2">{{ $i }}</span>
+                                            <i class="fas fa-star text-warning me-2"></i>
+                                            <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                                <div class="progress-bar" style="width: {{ rand(60, 95) }}%"></div>
                                             </div>
+                                            <small class="text-muted">{{ rand(10, 100) }}</small>
+                                        </div>
                                         @endfor
                                     </div>
                                 </div>
@@ -291,202 +291,202 @@
                                 <div class="reviews-list">
                                     @for($i = 1; $i <= 5; $i++)
                                         <div class="review-item border-bottom pb-4 mb-4">
-                                            <div class="d-flex align-items-start">
-                                                <img src="https://ui-avatars.com/api/?name=User{{ $i }}&background=random"
-                                                     class="rounded-circle me-3" width="50" height="50" alt="User">
-                                                <div class="flex-grow-1">
-                                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                                        <div>
-                                                            <h6 class="fw-bold mb-1">المستخدم {{ $i }}</h6>
-                                                            <div class="text-warning">
-                                                                @for($j = 1; $j <= 5; $j++)
-                                                                    <i class="fas fa-star{{ $j <= rand(4, 5) ? '' : ' opacity-25' }} small"></i>
+                                        <div class="d-flex align-items-start">
+                                            <img src="https://ui-avatars.com/api/?name=User{{ $i }}&background=random"
+                                                class="rounded-circle me-3" width="50" height="50" alt="User">
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div>
+                                                        <h6 class="fw-bold mb-1">المستخدم {{ $i }}</h6>
+                                                        <div class="text-warning">
+                                                            @for($j = 1; $j <= 5; $j++)
+                                                                <i class="fas fa-star{{ $j <= rand(4, 5) ? '' : ' opacity-25' }} small"></i>
                                                                 @endfor
-                                                            </div>
                                                         </div>
-                                                        <small class="text-muted">{{ rand(1, 30) }} يوم مضى</small>
                                                     </div>
-                                                    <p class="text-muted mb-0">
-                                                        كورس ممتاز ومفيد جداً. المدرب يشرح بطريقة واضحة ومبسطة.
-                                                        أنصح به بشدة لكل من يريد تعلم هذا المجال.
-                                                    </p>
+                                                    <small class="text-muted">{{ rand(1, 30) }} يوم مضى</small>
                                                 </div>
+                                                <p class="text-muted mb-0">
+                                                    كورس ممتاز ومفيد جداً. المدرب يشرح بطريقة واضحة ومبسطة.
+                                                    أنصح به بشدة لكل من يريد تعلم هذا المجال.
+                                                </p>
                                             </div>
                                         </div>
-                                    @endfor
                                 </div>
-
-                                <div class="text-center">
-                                    <button class="btn btn-outline-primary">
-                                        عرض المزيد من التقييمات
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sidebar -->
-            <div class="col-lg-4">
-                <!-- Purchase Card -->
-                <div class="card border-0 shadow-lg sticky-top" style="top: 100px;" data-aos="fade-left">
-                    <div class="card-body p-4">
-                        @if($isEnrolled)
-                            <div class="alert alert-success border-0 mb-4">
-                                <div class="d-flex align-items-center">
-                                    <i class="fas fa-check-circle fa-2x me-3"></i>
-                                    <div>
-                                        <h6 class="fw-bold mb-1">أنت مسجل في هذا الكورس</h6>
-                                        <small>يمكنك الوصول إلى جميع الدروس</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-grid gap-2">
-                                <a href="{{ route('student.courses.learn', $course) }}" class="btn btn-success btn-lg">
-                                    <i class="fas fa-play me-2"></i>
-                                    متابعة التعلم
-                                </a>
-                                 <!-- Removed certificate download button -->
-                            </div>
-                        @else
-                            @if(isset($paidLessonIds) && count($paidLessonIds) > 0)
-                                <div class="alert alert-success border-0 mb-4 shadow-sm">
-                                    <div class="d-flex align-items-center">
-                                        <i class="fas fa-unlock-alt fa-2x me-3 text-success"></i>
-                                        <div>
-                                            <h6 class="fw-bold mb-1">لديك دروس مشتراة</h6>
-                                            <small class="text-muted">لقد قمت بشراء {{ count($paidLessonIds) }} من الدروس بنجاح</small>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-grid gap-2 mb-4">
-                                    <a href="{{ route('student.courses.learn', ['course' => $course->id, 'lesson' => $paidLessonIds[0] ?? null]) }}" class="btn btn-success btn-lg">
-                                        <i class="fas fa-play me-2"></i>
-                                        مشاهدة الدروس المشتراة
-                                    </a>
-                                </div>
-                                <hr class="my-4">
-                            @endif
-
-                            <div class="price-section text-center mb-4">
-                                @if($course->getEffectivePrice() == 0)
-                                    <h2 class="display-4 fw-bold text-success mb-2">مجاني</h2>
-                                @else
-                                    <h2 class="display-4 fw-bold text-primary mb-2">{{ \App\Models\Setting::formatPrice($course->getEffectivePrice()) }}</h2>
-                                    @if($course->discount_price)
-                                        <div class="mb-2">
-                                            <span class="text-muted text-decoration-line-through fs-4">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
-                                            <span class="badge bg-danger ms-2 fs-6">
-                                                خصم {{ round((($course->price - $course->discount_price) / $course->price) * 100) }}%
-                                            </span>
-                                        </div>
-                                    @endif
-                                @endif
-                                <p class="text-muted mb-0">سعر لمرة واحدة • وصول طوال العام الدراسي</p>
+                                @endfor
                             </div>
 
-                            @auth
-                                <div class="d-grid gap-2 mb-3">
-                                    <a href="{{ route('payment.checkout', $course) }}" class="btn btn-primary btn-lg">
-                                        <i class="fas fa-shopping-cart me-2"></i>
-                                        {{ $course->getEffectivePrice() == 0 ? 'التسجيل المجاني' : 'شراء الكورس الآن' }}
-                                    </a>
-                                    <a href="#" id="proceedLessonsBtn" class="btn btn-outline-success btn-lg">
-                                        <i class="fas fa-list-check me-2"></i>
-                                        شراء دروس محددة
-                                    </a>
-                                    <button class="btn btn-outline-primary">
-                                        <i class="fas fa-heart me-2"></i>
-                                        إضافة للمفضلة
-                                    </button>
-                                </div>
-                            @else
-                                <div class="d-grid gap-2 mb-3">
-                                    <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
-                                        <i class="fas fa-sign-in-alt me-2"></i>
-                                        سجل دخولك للشراء
-                                    </a>
-                                    <a href="{{ route('register') }}" class="btn btn-outline-primary">
-                                        <i class="fas fa-user-plus me-2"></i>
-                                        إنشاء حساب جديد
-                                    </a>
-                                </div>
-                            @endauth
-                        @endif
-
-                        <div class="guarantee-section text-center">
-                            <div class="d-flex align-items-center justify-content-center text-success mb-2">
-                                <i class="fas fa-shield-alt me-2"></i>
-                                <small class="fw-semibold">ضمان استرداد المال</small>
+                            <div class="text-center">
+                                <button class="btn btn-outline-primary">
+                                    عرض المزيد من التقييمات
+                                </button>
                             </div>
-                            <small class="text-muted">خلال 30 يوم من تاريخ الشراء</small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Course Features -->
-                <div class="card border-0 shadow-sm mt-4" data-aos="fade-left" data-aos-delay="100">
-                    <div class="card-body p-4">
-                        <h6 class="fw-bold mb-3">
-                            <i class="fas fa-gift me-2"></i>
-                            ما ستحصل عليه
-                        </h6>
-                        <ul class="list-unstyled">
-                            <li class="d-flex align-items-center mb-3">
-                                <i class="fas fa-play-circle text-primary me-3"></i>
-                                <span>{{ $totalLessons }} درس فيديو عالي الجودة</span>
-                            </li>
-                            <li class="d-flex align-items-center mb-3">
-                                <i class="fas fa-clock text-success me-3"></i>
-                                <span>{{ $course->getFormattedDurationHours() }} ساعة من المحتوى</span>
-                            </li>
-                            <li class="d-flex align-items-center mb-3">
-                                <i class="fas fa-calendar-alt text-info me-3"></i>
-                                <span>وصول طوال العام الدراسي</span>
-                            </li>
-                            <li class="d-flex align-items-center mb-3">
-                                <i class="fas fa-clipboard-list text-warning me-3"></i>
-                                <span>امتحانات وتقييمات دورية</span>
-                            </li>
-                            <li class="d-flex align-items-center mb-3">
-                                <i class="fas fa-mobile-alt text-secondary me-3"></i>
-                                <span>متاح على جميع الأجهزة</span>
-                            </li>
-                            <li class="d-flex align-items-center mb-0">
-                                <i class="fas fa-headset text-danger me-3"></i>
-                                <span>دعم فني مجاني</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Share Course -->
-                <div class="card border-0 shadow-sm mt-4" data-aos="fade-left" data-aos-delay="200">
-                    <div class="card-body p-4">
-                        <h6 class="fw-bold mb-3">
-                            <i class="fas fa-share-alt me-2"></i>
-                            شارك الكورس
-                        </h6>
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-outline-primary flex-fill" onclick="shareOnFacebook()" aria-label="مشاركة عبر فيسبوك">
-                                <i class="fab fa-facebook"></i>
-                            </button>
-                            <button class="btn btn-outline-info flex-fill" onclick="shareOnTwitter()" aria-label="مشاركة عبر تويتر">
-                                <i class="fab fa-twitter"></i>
-                            </button>
-                            <button class="btn btn-outline-success flex-fill" onclick="shareOnWhatsApp()" aria-label="مشاركة عبر واتساب">
-                                <i class="fab fa-whatsapp"></i>
-                            </button>
-                            <button class="btn btn-outline-secondary flex-fill" onclick="copyLink()" aria-label="نسخ رابط الكورس">
-                                <i class="fas fa-link"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Purchase Card -->
+            <div class="card border-0 shadow-lg sticky-top" style="top: 100px;" data-aos="fade-left">
+                <div class="card-body p-4">
+                    @if($isEnrolled)
+                    <div class="alert alert-success border-0 mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle fa-2x me-3"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">أنت مسجل في هذا الكورس</h6>
+                                <small>يمكنك الوصول إلى جميع الدروس</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{{ route('student.courses.learn', $course) }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-play me-2"></i>
+                            متابعة التعلم
+                        </a>
+                        <!-- Removed certificate download button -->
+                    </div>
+                    @else
+                    @if(isset($paidLessonIds) && count($paidLessonIds) > 0)
+                    <div class="alert alert-success border-0 mb-4 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-unlock-alt fa-2x me-3 text-success"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">لديك دروس مشتراة</h6>
+                                <small class="text-muted">لقد قمت بشراء {{ count($paidLessonIds) }} من الدروس بنجاح</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="{{ route('student.courses.learn', ['course' => $course->id, 'lesson' => $paidLessonIds[0] ?? null]) }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-play me-2"></i>
+                            مشاهدة الدروس المشتراة
+                        </a>
+                    </div>
+                    <hr class="my-4">
+                    @endif
+
+                    <div class="price-section text-center mb-4">
+                        @if($course->getEffectivePrice() == 0)
+                        <h2 class="display-4 fw-bold text-success mb-2">مجاني</h2>
+                        @else
+                        <h2 class="display-4 fw-bold text-primary mb-2">{{ \App\Models\Setting::formatPrice($course->getEffectivePrice()) }}</h2>
+                        @if($course->discount_price)
+                        <div class="mb-2">
+                            <span class="text-muted text-decoration-line-through fs-4">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
+                            <span class="badge bg-danger ms-2 fs-6">
+                                خصم {{ round((($course->price - $course->discount_price) / $course->price) * 100) }}%
+                            </span>
+                        </div>
+                        @endif
+                        @endif
+                        <p class="text-muted mb-0">سعر لمرة واحدة • وصول طوال العام الدراسي</p>
+                    </div>
+
+                    @auth
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="{{ route('payment.checkout', $course) }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            {{ $course->getEffectivePrice() == 0 ? 'التسجيل المجاني' : 'شراء الكورس الآن' }}
+                        </a>
+                        <a href="#" id="proceedLessonsBtn" class="btn btn-outline-success btn-lg">
+                            <i class="fas fa-list-check me-2"></i>
+                            شراء دروس محددة
+                        </a>
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-heart me-2"></i>
+                            إضافة للمفضلة
+                        </button>
+                    </div>
+                    @else
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            سجل دخولك للشراء
+                        </a>
+                        <a href="{{ route('register') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>
+                            إنشاء حساب جديد
+                        </a>
+                    </div>
+                    @endauth
+                    @endif
+
+                    <div class="guarantee-section text-center">
+                        <div class="d-flex align-items-center justify-content-center text-success mb-2">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            <small class="fw-semibold">ضمان استرداد المال</small>
+                        </div>
+                        <small class="text-muted">خلال 30 يوم من تاريخ الشراء</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Features -->
+            <div class="card border-0 shadow-sm mt-4" data-aos="fade-left" data-aos-delay="100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-gift me-2"></i>
+                        ما ستحصل عليه
+                    </h6>
+                    <ul class="list-unstyled">
+                        <li class="d-flex align-items-center mb-3">
+                            <i class="fas fa-play-circle text-primary me-3"></i>
+                            <span>{{ $totalLessons }} درس فيديو عالي الجودة</span>
+                        </li>
+                        <li class="d-flex align-items-center mb-3">
+                            <i class="fas fa-clock text-success me-3"></i>
+                            <span>{{ $course->getFormattedDurationHours() }} ساعة من المحتوى</span>
+                        </li>
+                        <li class="d-flex align-items-center mb-3">
+                            <i class="fas fa-calendar-alt text-info me-3"></i>
+                            <span>وصول طوال العام الدراسي</span>
+                        </li>
+                        <li class="d-flex align-items-center mb-3">
+                            <i class="fas fa-clipboard-list text-warning me-3"></i>
+                            <span>امتحانات وتقييمات دورية</span>
+                        </li>
+                        <li class="d-flex align-items-center mb-3">
+                            <i class="fas fa-mobile-alt text-secondary me-3"></i>
+                            <span>متاح على جميع الأجهزة</span>
+                        </li>
+                        <li class="d-flex align-items-center mb-0">
+                            <i class="fas fa-headset text-danger me-3"></i>
+                            <span>دعم فني مجاني</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Share Course -->
+            <div class="card border-0 shadow-sm mt-4" data-aos="fade-left" data-aos-delay="200">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-share-alt me-2"></i>
+                        شارك الكورس
+                    </h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary flex-fill" onclick="shareOnFacebook()" aria-label="مشاركة عبر فيسبوك">
+                            <i class="fab fa-facebook"></i>
+                        </button>
+                        <button class="btn btn-outline-info flex-fill" onclick="shareOnTwitter()" aria-label="مشاركة عبر تويتر">
+                            <i class="fab fa-twitter"></i>
+                        </button>
+                        <button class="btn btn-outline-success flex-fill" onclick="shareOnWhatsApp()" aria-label="مشاركة عبر واتساب">
+                            <i class="fab fa-whatsapp"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary flex-fill" onclick="copyLink()" aria-label="نسخ رابط الكورس">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+</div>
 </div>
 
 @if($course->preview_video)
@@ -607,10 +607,12 @@
             transform: scale(0.95);
             box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4);
         }
+
         70% {
             transform: scale(1);
             box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
         }
+
         100% {
             transform: scale(0.95);
             box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
