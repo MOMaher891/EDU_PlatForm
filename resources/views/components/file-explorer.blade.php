@@ -673,21 +673,29 @@
                     </div>
                     <div class="modal-body p-4">
                         <!-- Dropzone Area -->
-                        <div class="bulk-dropzone p-4 text-center rounded-3 border-2 border-dashed mb-3"
-                             :class="{ 'border-primary bg-primary bg-opacity-10': bulkUpload.isDraggingOver, 'border-secondary-subtle bg-light': !bulkUpload.isDraggingOver }"
-                             @dragover.prevent="bulkUpload.isDraggingOver = true"
-                             @dragleave="bulkUpload.isDraggingOver = false"
+                        <div class="bulk-dropzone p-4 text-center rounded-3 mb-3"
+                             :class="{ 'is-dragover': bulkUpload.isDraggingOver }"
+                             @dragenter.prevent="bulkDragEnter($event)"
+                             @dragover.prevent="bulkDragOver($event)"
+                             @dragleave.prevent="bulkDragLeave($event)"
                              @drop.prevent="handleBulkFileDrop($event)"
                              @click="$refs.bulkFileInput.click()"
-                             style="cursor: pointer; transition: all 0.2s ease;">
+                             style="cursor: pointer;">
                             
                             <input type="file" multiple x-ref="bulkFileInput" @change="handleBulkFileSelect($event)" class="d-none">
                             
                             <div class="py-3">
-                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
-                                <h6 class="fw-bold mb-1">اضغط هنا لاختيار الملفات أو اسحبها وأفلتها هنا</h6>
-                                <p class="text-muted fs-7 mb-0">يمكنك رفع عدة ملفات معاً (فيديوهات، ملفات PDF، مستندات، صور)</p>
-                                <span class="badge bg-info bg-opacity-10 text-info mt-2">
+                                <i class="fas fa-cloud-upload-alt fa-3x mb-3 dropzone-icon" 
+                                   :class="bulkUpload.isDraggingOver ? 'text-primary' : 'text-primary'"></i>
+                                
+                                <h6 class="fw-bold mb-1 dropzone-title" x-show="!bulkUpload.isDraggingOver">اضغط هنا لاختيار الملفات أو اسحبها وأفلتها هنا</h6>
+                                <h5 class="fw-bold mb-1 dropzone-title text-primary" x-show="bulkUpload.isDraggingOver">أفلت الملفات هنا الآن للرفع! 📥</h5>
+                                
+                                <p class="text-muted fs-7 mb-0" x-show="!bulkUpload.isDraggingOver">يمكنك رفع عدة ملفات معاً (فيديوهات، ملفات PDF، مستندات، صور)</p>
+                                <p class="text-primary fs-7 mb-0 fw-semibold" x-show="bulkUpload.isDraggingOver">اترك زر الماوس لإضافة الملفات إلى القائمة فوراً</p>
+                                
+                                <span class="badge mt-2"
+                                      :class="bulkUpload.isDraggingOver ? 'bg-primary text-white shadow' : 'bg-info bg-opacity-10 text-info'">
                                     <i class="fas fa-magic me-1"></i>
                                     سيتم تسمية الدروس تلقائياً بنفس اسم الملف وتحديد نوعها من الامتداد
                                 </span>
@@ -1248,15 +1256,56 @@
 
 /* Bulk Upload Dropzone & UI */
 .bulk-dropzone {
-    border-style: dashed !important;
+    border: 2.5px dashed #94a3b8 !important;
+    background-color: rgba(248, 250, 252, 0.8) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+.bulk-dropzone * {
+    pointer-events: none;
+}
+.bulk-dropzone .dropzone-icon {
+    transition: transform 0.25s ease, color 0.25s ease;
 }
 .bulk-dropzone:hover {
     border-color: var(--primary-color) !important;
-    background-color: rgba(99, 102, 241, 0.06) !important;
+    background-color: rgba(99, 102, 241, 0.08) !important;
 }
+
+/* Active Drag Over State - Strong Visual Feedback */
+.bulk-dropzone.is-dragover {
+    border-color: #4f46e5 !important;
+    border-style: solid !important;
+    background-color: rgba(99, 102, 241, 0.18) !important;
+    box-shadow: 0 0 25px rgba(99, 102, 241, 0.4), inset 0 0 15px rgba(99, 102, 241, 0.2) !important;
+    transform: scale(1.02);
+}
+.bulk-dropzone.is-dragover .dropzone-icon {
+    transform: scale(1.3) translateY(-6px);
+    color: #4f46e5 !important;
+}
+
 [data-bs-theme="dark"] .bulk-dropzone {
     background-color: #1e293b !important;
-    border-color: #334155 !important;
+    border-color: #475569 !important;
+}
+[data-bs-theme="dark"] .bulk-dropzone:hover {
+    border-color: #818cf8 !important;
+    background-color: rgba(99, 102, 241, 0.12) !important;
+}
+[data-bs-theme="dark"] .bulk-dropzone.is-dragover {
+    border-color: #818cf8 !important;
+    border-style: solid !important;
+    background-color: rgba(99, 102, 241, 0.35) !important;
+    box-shadow: 0 0 35px rgba(99, 102, 241, 0.6), inset 0 0 25px rgba(99, 102, 241, 0.3) !important;
+    transform: scale(1.02);
+}
+[data-bs-theme="dark"] .bulk-dropzone.is-dragover .dropzone-icon {
+    transform: scale(1.3) translateY(-6px);
+    color: #a5b4fc !important;
+}
+[data-bs-theme="dark"] .bulk-dropzone.is-dragover .dropzone-title {
+    color: #a5b4fc !important;
 }
 [data-bs-theme="dark"] .bulk-files-list {
     border-color: #334155 !important;
@@ -1956,7 +2005,8 @@ function fileExplorer(courseId, csrfToken, currency) {
                 files: [],
                 isUploading: false,
                 completedCount: 0,
-                isDraggingOver: false
+                isDraggingOver: false,
+                dragCounter: 0
             };
             if (this.$refs && this.$refs.bulkFileInput) {
                 this.$refs.bulkFileInput.value = '';
@@ -1971,7 +2021,26 @@ function fileExplorer(courseId, csrfToken, currency) {
             e.target.value = '';
         },
 
+        bulkDragEnter(e) {
+            this.bulkUpload.dragCounter = (this.bulkUpload.dragCounter || 0) + 1;
+            this.bulkUpload.isDraggingOver = true;
+        },
+
+        bulkDragOver(e) {
+            e.dataTransfer.dropEffect = 'copy';
+            this.bulkUpload.isDraggingOver = true;
+        },
+
+        bulkDragLeave(e) {
+            this.bulkUpload.dragCounter = (this.bulkUpload.dragCounter || 1) - 1;
+            if (this.bulkUpload.dragCounter <= 0) {
+                this.bulkUpload.dragCounter = 0;
+                this.bulkUpload.isDraggingOver = false;
+            }
+        },
+
         handleBulkFileDrop(e) {
+            this.bulkUpload.dragCounter = 0;
             this.bulkUpload.isDraggingOver = false;
             if (e.dataTransfer && e.dataTransfer.files) {
                 const dropped = Array.from(e.dataTransfer.files);
