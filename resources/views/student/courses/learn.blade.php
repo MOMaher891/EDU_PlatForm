@@ -629,6 +629,9 @@
     </div>
 </div>
 
+{{-- Screen Capture & Recording Deterrent System --}}
+@include('partials.screen-capture-shield')
+
 @endsection
 
 @push('scripts')
@@ -717,17 +720,30 @@
         }
 
         handleKeySecurity(e) {
-            // Block common developer tools shortcuts
-            const blockedKeys = [
+            // Block common developer tools shortcuts silently
+            const devtoolsKeys = [
                 'F12', 'Ctrl+Shift+I', 'Ctrl+Shift+J', 'Ctrl+U', 'Ctrl+S',
                 'Ctrl+Shift+C', 'Ctrl+Shift+E', 'Ctrl+Shift+M', 'Ctrl+Shift+P',
                 'Ctrl+Shift+O', 'Ctrl+Shift+K', 'Ctrl+P'
             ];
 
             const keyCombo = this.getKeyCombo(e);
-            if (blockedKeys.includes(keyCombo)) {
+            if (devtoolsKeys.includes(keyCombo)) {
                 e.preventDefault();
                 e.stopPropagation();
+                return false;
+            }
+
+            // Trigger blackout ONLY for Ctrl+Shift+S or PrintScreen
+            const isCtrlShiftS = (e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 's' || e.key === 'S' || e.key === 'س' || e.code === 'KeyS' || e.keyCode === 83);
+            const isPrtScn = e.key === 'PrintScreen' || e.keyCode === 44 || e.code === 'PrintScreen';
+
+            if (isCtrlShiftS || isPrtScn) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.screenCaptureGuard) {
+                    window.screenCaptureGuard.activateBlackout();
+                }
                 return false;
             }
         }
@@ -941,6 +957,12 @@
 
     // Test function for security system
     function testSecuritySystem() {
+        if (window.screenCaptureGuard) {
+            console.log('Testing Screen Capture Guard system...');
+            window.screenCaptureGuard.activateBlackout('Manual Test Triggered');
+            return;
+        }
+
         if (window.videoSecurity) {
             console.log('Testing security system...');
             console.log('Video element:', window.videoSecurity.video);
@@ -948,11 +970,15 @@
             console.log('Current time:', Date.now());
 
             // Test security alert
-            window.videoSecurity.showSecurityAlert('اختبار النظام الأمني - هذا مجرد اختبار');
+            if (typeof window.videoSecurity.showSecurityAlert === 'function') {
+                window.videoSecurity.showSecurityAlert('اختبار النظام الأمني - هذا مجرد اختبار');
+            }
 
             // Test danger page creation
             setTimeout(() => {
-                window.videoSecurity.createDangerPage();
+                if (typeof window.videoSecurity.createDangerPage === 'function') {
+                    window.videoSecurity.createDangerPage();
+                }
             }, 2000);
         } else {
             console.log('Security system not initialized');
