@@ -62,6 +62,32 @@
                 <!-- Video Content -->
                 <div class="video-container">
                     <div class="video-wrapper">
+                        <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
+                        @if($prevLesson)
+                        <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
+                            class="floating-media-nav nav-prev"
+                            title="الدرس السابق: {{ $prevLesson->title }}"
+                            aria-label="الدرس السابق">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        @else
+                        <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق" aria-label="لا يوجد درس سابق">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        @endif
+
+                        @if($nextLesson)
+                        <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
+                            class="floating-media-nav nav-next"
+                            title="الدرس التالي: {{ $nextLesson->title }}"
+                            aria-label="الدرس التالي">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        @else
+                        <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي" aria-label="لا يوجد درس تالي">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        @endif
                         @if($currentLesson->hasFile() && $currentLesson->isVideo())
                         <!-- Main Video Player -->
                         <div class="enhanced-video-player">
@@ -217,7 +243,33 @@
 
                 @elseif($currentLesson->hasFile())
                 <!-- File Content -->
-                <div class="file-container">
+                <div class="file-container position-relative">
+                    <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
+                    @if($prevLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
+                        class="floating-media-nav nav-prev"
+                        title="الدرس السابق: {{ $prevLesson->title }}"
+                        aria-label="الدرس السابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    @endif
+
+                    @if($nextLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
+                        class="floating-media-nav nav-next"
+                        title="الدرس التالي: {{ $nextLesson->title }}"
+                        aria-label="الدرس التالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    @endif
                     @if($currentLesson->isImage())
                     <!-- Image Display -->
                     <div class="image-wrapper">
@@ -296,7 +348,33 @@
                 </div>
                 @elseif($currentLesson->file_type === 'quiz' && $currentLesson->exam)
                 <!-- Quiz / Exam Content Area -->
-                <div class="quiz-container p-4 rounded bg-white shadow-sm my-3 border text-center mx-auto" style="max-width: 700px;">
+                <div class="quiz-container p-4 rounded bg-white shadow-sm my-3 border text-center mx-auto position-relative" style="max-width: 700px;">
+                    <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
+                    @if($prevLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
+                        class="floating-media-nav nav-prev"
+                        title="الدرس السابق: {{ $prevLesson->title }}"
+                        aria-label="الدرس السابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    @endif
+
+                    @if($nextLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
+                        class="floating-media-nav nav-next"
+                        title="الدرس التالي: {{ $nextLesson->title }}"
+                        aria-label="الدرس التالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    @endif
                     <div class="rounded-circle bg-success bg-opacity-10 p-4 text-success d-inline-block mb-3">
                         <i class="fas fa-file-signature fa-3x"></i>
                     </div>
@@ -1209,10 +1287,129 @@
         color: #ef4444 !important;
     }
 
+    /* Floating Side Navigation on Player (Matches Reference Platform) */
+    .floating-media-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #2563eb;
+        color: #ffffff !important;
+        text-decoration: none !important;
+        z-index: 40;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        font-size: 1.15rem;
+    }
+
+    .floating-media-nav.nav-prev {
+        left: 0;
+        border-radius: 0 8px 8px 0;
+        border-left: none;
+    }
+
+    .floating-media-nav.nav-next {
+        right: 0;
+        border-radius: 8px 0 0 8px;
+        border-right: none;
+    }
+
+    .floating-media-nav:hover:not(.disabled) {
+        background: #1d4ed8;
+        color: #ffffff !important;
+        width: 42px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+    }
+
+    .floating-media-nav.nav-prev:hover:not(.disabled) {
+        transform: translateY(-50%) translateX(2px);
+    }
+
+    .floating-media-nav.nav-next:hover:not(.disabled) {
+        transform: translateY(-50%) translateX(-2px);
+    }
+
+    .floating-media-nav.disabled {
+        background: rgba(30, 41, 59, 0.5) !important;
+        color: rgba(255, 255, 255, 0.3) !important;
+        border-color: rgba(255, 255, 255, 0.05);
+        cursor: not-allowed;
+        box-shadow: none;
+        pointer-events: none;
+    }
+
+    @media (max-width: 576px) {
+        .floating-media-nav {
+            width: 32px;
+            height: 46px;
+            font-size: 1rem;
+        }
+        .floating-media-nav:hover:not(.disabled) {
+            width: 36px;
+        }
+    }
+
+    /* Layout: Content (Video/Player) at the TOP, Course Curriculum (Sidebar) BELOW on Tablets & Mobile */
+    @media (max-width: 1200px) {
+        .learning-interface {
+            display: flex !important;
+            flex-direction: column !important;
+            height: auto !important;
+        }
+
+        .content-section {
+            order: 1 !important;
+            width: 100% !important;
+            margin: 0 0 20px 0 !important;
+        }
+
+        .course-sidebar {
+            order: 2 !important;
+            width: 100% !important;
+            margin: 0 0 20px 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        .sidebar-toggle-trigger {
+            display: none !important;
+        }
+    }
+
     /* Responsive Mobile Layout Adjustments */
     @media (max-width: 768px) {
         .learning-interface {
             padding: 8px !important;
+            flex-direction: column !important;
+            height: auto !important;
+        }
+
+        .content-section {
+            order: 1 !important;
+            margin: 0 0 15px 0 !important;
+            border-radius: 12px !important;
+            width: 100% !important;
+        }
+
+        .content-container {
+            padding: 12px !important;
+        }
+
+        .course-sidebar {
+            order: 2 !important;
+            margin: 0 0 15px 0 !important;
+            border-radius: 12px !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
         }
 
         .learning-content {
@@ -2387,13 +2584,19 @@
     /* Responsive Design */
     @media (max-width: 768px) {
         .learning-interface {
-            flex-direction: column;
-            height: auto;
+            display: flex !important;
+            flex-direction: column !important;
+            height: auto !important;
+        }
+
+        .content-section {
+            order: 1 !important;
         }
 
         .course-sidebar {
-            width: 100%;
-            margin: 0 20px 20px 20px;
+            order: 2 !important;
+            width: 100% !important;
+            margin: 0 0 20px 0 !important;
             height: auto !important;
             max-height: none !important;
             overflow: visible !important;
