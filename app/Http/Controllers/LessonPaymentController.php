@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\CourseEnrollment;
 use App\Models\Lesson;
 use App\Models\LessonPayment;
+use App\Models\PaymentGateway;
+use App\Events\StudentEnrolled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -254,6 +257,96 @@ class LessonPaymentController extends Controller
             ->with('success', 'تم إرسال طلب الدفع بنجاح. بانتظار المراجعة.');
     }
 
+    /**
+     * Show page to purchase the full course (manual bank transfer / outside payment gateway)
+     */
+    public function createCoursePayment(Course $course)
+    {
+        $user = Auth::user();
+
+        // Check if student is already enrolled
+        $isEnrolled = $user ? $user->enrollments()->where('course_id', $course->id)->exists() : false;
+        if ($isEnrolled) {
+            return redirect()->route('student.courses.show', $course)
+                ->with('info', 'أنت مسجل بالفعل في هذا الكورس.');
+        }
+
+        // If course is free, enroll or redirect
+        if ($course->getEffectivePrice() == 0) {
+            return redirect()->route('payment.checkout', $course);
+        }
+
+        // Check if student has a pending bank transfer request for this course
+        $pendingPayment = $user ? LessonPayment::where('student_id', $user->id)
+            ->where('course_id', $course->id)
+            ->where('is_full_course', true)
+            ->where('status', 0)
+            ->latest()
+            ->first() : null;
+
+        $activeGateways = PaymentGateway::where('is_active', true)->orderBy('sort_order', 'asc')->get();
+
+        return view('student.payments.course-payment', compact('course', 'activeGateways', 'pendingPayment'));
+    }
+
+    /**
+     * Store course manual purchase request with receipt attachment
+     */
+    public function storeCoursePayment(Request $request, Course $course)
+    {
+        $user = Auth::user();
+
+        // Check if student is already enrolled
+        if ($user->enrollments()->where('course_id', $course->id)->exists()) {
+            return redirect()->route('student.courses.show', $course)
+                ->with('info', 'أنت مسجل بالفعل في هذا الكورس.');
+        }
+
+        // Check if student already has a pending payment request
+        $existingPending = LessonPayment::where('student_id', $user->id)
+            ->where('course_id', $course->id)
+            ->where('is_full_course', true)
+            ->where('status', 0)
+            ->first();
+
+        if ($existingPending) {
+            return redirect()->route('student.courses.show', $course)
+                ->with('warning', 'لديك بالفعل طلب شراء قيد المراجعة لهذا الكورس.');
+        }
+
+        $paymentOption = $request->input('payment_option', 'manual');
+
+        if ($paymentOption === 'online') {
+            return redirect()->route('payment.checkout', $course);
+        }
+
+        $request->validate([
+            'attachment' => 'required|file|image|max:10240',
+            'notes' => 'nullable|string|max:500',
+        ], [
+            'attachment.required' => 'يرجى إرفاق صورة إيصال التحويل البنكي.',
+            'attachment.image' => 'يجب أن يكون المرفق صورة صالحة (PNG, JPG, JPEG, WEBP).',
+            'attachment.max' => 'حجم الصورة لا يجب أن يتجاوز 10 ميجابايت.',
+        ]);
+
+        $path = $request->file('attachment')->store('lesson-payments', 'permanent');
+
+        LessonPayment::create([
+            'student_id' => $user->id,
+            'course_id' => $course->id,
+            'is_full_course' => true,
+            'lessons_ids' => null,
+            'folders_ids' => null,
+            'total_cost' => $course->getEffectivePrice(),
+            'attachment_path' => $path,
+            'notes' => $request->input('notes'),
+            'status' => 0,
+        ]);
+
+        return redirect()->route('student.courses.show', $course)
+            ->with('success', 'تم إرسال طلب شراء الكورس بنجاح وبانتظار مراجعة وتأكيد المدرس.');
+    }
+
     public function updateStatus(Request $request, LessonPayment $payment)
     {
         $request->validate([
@@ -268,9 +361,37 @@ class LessonPaymentController extends Controller
             abort(403);
         }
 
-        $payment->update(['status' => (int) $request->status]);
+        $oldStatus = (int) $payment->status;
+        $newStatus = (int) $request->status;
 
-        return back()->with('success', 'تم تحديث حالة الدفع.');
+        $payment->update(['status' => $newStatus]);
+
+        // If this is a full-course purchase, handle CourseEnrollment
+        if ($payment->is_full_course) {
+            if ($newStatus === 1) {
+                // Approved: Enroll student
+                CourseEnrollment::firstOrCreate([
+                    'user_id' => $payment->student_id,
+                    'course_id' => $payment->course_id,
+                ], [
+                    'enrolled_at' => now(),
+                    'progress' => 0,
+                ]);
+
+                if ($payment->student && $payment->course) {
+                    event(new StudentEnrolled($payment->student, $payment->course));
+                }
+            } elseif ($newStatus === 2 || $newStatus === 0) {
+                // Rejected or reset to pending: Remove enrollment if previously approved
+                if ($oldStatus === 1) {
+                    CourseEnrollment::where('user_id', $payment->student_id)
+                        ->where('course_id', $payment->course_id)
+                        ->delete();
+                }
+            }
+        }
+
+        return back()->with('success', 'تم تحديث حالة الدفع بنجاح.');
     }
 }
 

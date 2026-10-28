@@ -12,16 +12,19 @@ class LessonPayment extends Model
     protected $fillable = [
         'student_id',
         'course_id',
+        'is_full_course',
         'lessons_ids',
         'folders_ids',
         'total_cost',
         'attachment_path',
+        'notes',
         'status',
     ];
 
     protected $casts = [
         'total_cost' => 'decimal:2',
         'status' => 'integer',
+        'is_full_course' => 'boolean',
     ];
 
     public function getEffectivePrice()
@@ -89,6 +92,10 @@ class LessonPayment extends Model
 
     public function getSectionsNamesAttribute()
     {
+        if ($this->is_full_course) {
+            return 'الكورس كاملاً (وصول لجميع المجلدات)';
+        }
+
         $lessons = $this->selected_lessons;
         $folders = $this->selected_folders;
 
@@ -106,6 +113,10 @@ class LessonPayment extends Model
 
     public function getLessonsNamesAttribute()
     {
+        if ($this->is_full_course) {
+            return 'شراء الكورس كاملاً (جميع الدروس)';
+        }
+
         $lessons = $this->selected_lessons;
         $folders = $this->selected_folders;
 

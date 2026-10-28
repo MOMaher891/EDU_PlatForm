@@ -160,7 +160,7 @@
                         <a href="{{ route('admin.transactions.index') }}" class="sidebar-submenu-link">الاشتراكات والمعاملات</a>
                     </li>
                     <li class="sidebar-submenu-item {{ request()->routeIs('admin.lesson-payments.index') ? 'active' : '' }}">
-                        <a href="{{ route('admin.lesson-payments.index') }}" class="sidebar-submenu-link">مبيعات الدروس/المجلدات</a>
+                        <a href="{{ route('admin.lesson-payments.index') }}" class="sidebar-submenu-link">مبيعات الكورسات والدروس</a>
                     </li>
                     <li class="sidebar-submenu-item {{ request()->routeIs('admin.payment-gateways.index') ? 'active' : '' }}">
                         <a href="{{ route('admin.payment-gateways.index') }}" class="sidebar-submenu-link">بوابات الدفع</a>
@@ -259,7 +259,7 @@
                         <a href="{{ route('instructor.earnings.index') }}" class="sidebar-submenu-link">تقرير الأرباح</a>
                     </li>
                     <li class="sidebar-submenu-item {{ request()->routeIs('instructor.lesson-payments.index') ? 'active' : '' }}">
-                        <a href="{{ route('instructor.lesson-payments.index') }}" class="sidebar-submenu-link">مبيعات الدروس/المجلدات</a>
+                        <a href="{{ route('instructor.lesson-payments.index') }}" class="sidebar-submenu-link">مبيعات الكورسات والدروس</a>
                     </li>
                 </ul>
             </div>

@@ -194,6 +194,9 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
     // Select lessons and create manual payment
     Route::get('/courses/{course}/lessons/pay', [LessonPaymentController::class, 'create'])->name('courses.lessons.pay.create');
     Route::post('/courses/{course}/lessons/pay', [LessonPaymentController::class, 'store'])->name('courses.lessons.pay.store');
+    // Purchase full course (bank transfer / manual payment)
+    Route::get('/courses/{course}/pay', [LessonPaymentController::class, 'createCoursePayment'])->name('courses.pay.create');
+    Route::post('/courses/{course}/pay', [LessonPaymentController::class, 'storeCoursePayment'])->name('courses.pay.store');
     Route::post('/courses/{course}/enroll', [StudentController::class, 'enrollCourse'])->name('courses.enroll');
     Route::get('/enrolled-courses', [StudentController::class, 'enrolledCourses'])->name('enrolled-courses.index');
     Route::get('/lessons/{lesson}/download', [StudentController::class, 'downloadLessonFile'])->name('lessons.download');
@@ -311,9 +314,10 @@ Route::middleware(['auth', 'instructor'])->prefix('instructor')->name('instructo
     // Earnings
     Route::get('/earnings', [InstructorController::class, 'earnings'])->name('earnings.index');
 
-    // Lesson payments listing/show for instructor (only own courses)
+    // Lesson payments listing/show/status for instructor (only own courses)
     Route::get('/lesson-payments', [LessonPaymentController::class, 'indexInstructor'])->name('lesson-payments.index');
     Route::get('/lesson-payments/{payment}', [LessonPaymentController::class, 'showInstructor'])->name('lesson-payments.show');
+    Route::post('/lesson-payments/{payment}/status', [LessonPaymentController::class, 'updateStatus'])->name('lesson-payments.status');
 
     // Instructor Exam routes
     Route::get('/courses/{course}/exams', [\App\Http\Controllers\ExamController::class, 'index'])->name('courses.exams.index');

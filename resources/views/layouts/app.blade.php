@@ -748,9 +748,9 @@
             }
         });
 
-        // Auto-hide alerts
+        // Auto-hide dismissible flash alerts only
         setTimeout(() => {
-            const alerts = document.querySelectorAll('.alert');
+            const alerts = document.querySelectorAll('.alert.alert-dismissible');
             alerts.forEach(alert => {
                 const bsAlert = new bootstrap.Alert(alert);
                 bsAlert.close();

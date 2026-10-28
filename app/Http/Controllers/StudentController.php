@@ -409,6 +409,14 @@ class StudentController extends Controller
 
             $isEnrolled = $enrollment !== null;
 
+            // Check pending full course bank transfer payment
+            $pendingCoursePayment = $user ? \App\Models\LessonPayment::where('student_id', $user->id)
+                ->where('course_id', $course->id)
+                ->where('is_full_course', true)
+                ->where('status', 0)
+                ->latest()
+                ->first() : null;
+
             // Check section access
             $accessibleSections = $user ? $user->sectionAccess()
                 ->active()
@@ -514,7 +522,8 @@ class StudentController extends Controller
                 'totalReviews',
                 'paidLessonIds',
                 'instructorStudentsCount',
-                'treeData'
+                'treeData',
+                'pendingCoursePayment'
             ));
         } catch (\Exception $e) {
             Log::error('Error in show course: ' , [
