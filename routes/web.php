@@ -215,8 +215,11 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
     Route::get('/lessons/{lesson}/discussions', [LessonDiscussionController::class, 'getLessonDiscussion'])->name('lessons.discussions.get');
     Route::get('/discussions', [LessonDiscussionController::class, 'indexStudent'])->name('discussions.index');
     Route::get('/discussions/{discussion}', [LessonDiscussionController::class, 'showStudent'])->name('discussions.show');
+    Route::delete('/discussions/{discussion}', [LessonDiscussionController::class, 'destroyDiscussion'])->name('discussions.destroy');
     Route::get('/discussions/{discussion}/messages', [LessonDiscussionController::class, 'getMessages'])->name('discussions.messages');
     Route::post('/discussions/{discussion}/reply', [LessonDiscussionController::class, 'replyStudent'])->name('discussions.reply');
+    Route::put('/discussions/{discussion}/messages/{message}', [LessonDiscussionController::class, 'updateMessage'])->name('discussions.messages.update');
+    Route::delete('/discussions/{discussion}/messages/{message}', [LessonDiscussionController::class, 'destroyMessage'])->name('discussions.messages.destroy');
 
     // Student Exam routes
     Route::get('/exams/{exam}/take', [\App\Http\Controllers\StudentExamController::class, 'take'])->name('exams.take');
@@ -333,8 +336,11 @@ Route::middleware(['auth', 'instructor'])->prefix('instructor')->name('instructo
     // Instructor lesson discussions / Q&A
     Route::get('/discussions', [LessonDiscussionController::class, 'indexInstructor'])->name('discussions.index');
     Route::get('/discussions/{discussion}', [LessonDiscussionController::class, 'showInstructor'])->name('discussions.show');
+    Route::delete('/discussions/{discussion}', [LessonDiscussionController::class, 'destroyDiscussion'])->name('discussions.destroy');
     Route::get('/discussions/{discussion}/messages', [LessonDiscussionController::class, 'getMessages'])->name('discussions.messages');
     Route::post('/discussions/{discussion}/reply', [LessonDiscussionController::class, 'replyInstructor'])->name('discussions.reply');
+    Route::put('/discussions/{discussion}/messages/{message}', [LessonDiscussionController::class, 'updateMessage'])->name('discussions.messages.update');
+    Route::delete('/discussions/{discussion}/messages/{message}', [LessonDiscussionController::class, 'destroyMessage'])->name('discussions.messages.destroy');
 
     // Instructor Exam routes
     Route::get('/courses/{course}/exams', [\App\Http\Controllers\ExamController::class, 'index'])->name('courses.exams.index');

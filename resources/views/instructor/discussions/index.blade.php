@@ -161,12 +161,20 @@
                                     </div>
                                 </td>
                                 <td class="text-center pe-4 py-3 text-nowrap">
-                                    <a href="{{ route('instructor.discussions.show', $disc) }}" 
-                                       class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5"
-                                       style="font-size: 0.82rem;">
-                                        <i class="fas fa-reply"></i>
-                                        <span>فتح الشات والرد</span>
-                                    </a>
+                                    <div class="d-inline-flex align-items-center gap-1.5">
+                                        <a href="{{ route('instructor.discussions.show', $disc) }}" 
+                                           class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5"
+                                           style="font-size: 0.82rem;">
+                                            <i class="fas fa-reply"></i>
+                                            <span>فتح الشات والرد</span>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1.5 shadow-sm" 
+                                                onclick="deleteDiscussion({{ $disc->id }}, '{{ addslashes($disc->student->name ?? 'طالب') }}')" 
+                                                title="حذف المحادثة بالكامل">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -247,12 +255,20 @@
                             <span>{{ $disc->last_reply_at ? $disc->last_reply_at->diffForHumans() : $disc->created_at->diffForHumans() }}</span>
                         </div>
 
-                        <a href="{{ route('instructor.discussions.show', $disc) }}" 
-                           class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5"
-                           style="font-size: 0.82rem;">
-                            <i class="fas fa-reply"></i>
-                            <span>فتح الشات والرد</span>
-                        </a>
+                        <div class="d-flex align-items-center gap-1.5">
+                            <a href="{{ route('instructor.discussions.show', $disc) }}" 
+                               class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5"
+                               style="font-size: 0.82rem;">
+                                <i class="fas fa-reply"></i>
+                                <span>فتح الشات والرد</span>
+                            </a>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1.5 shadow-sm" 
+                                    onclick="deleteDiscussion({{ $disc->id }}, '{{ addslashes($disc->student->name ?? 'طالب') }}')" 
+                                    title="حذف المحادثة بالكامل">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -325,4 +341,35 @@
         border-color: rgba(16, 185, 129, 0.45) !important;
     }
 </style>
+
+@push('scripts')
+<script>
+function deleteDiscussion(discussionId, studentName) {
+    if (!confirm(`هل أنت متأكد من حذف محادثة الطالب "${studentName}" نهائياً؟\nسيتم حذف جميع الرسائل والملفات المرفقة بها نهائياً من النظام.`)) {
+        return;
+    }
+
+    fetch(`/instructor/discussions/${discussionId}`, {
+        method: 'DELETE',
+        headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else {
+            alert(data.message || 'حدث خطأ أثناء محاولة حذف المحادثة.');
+        }
+    })
+    .catch(err => {
+        console.error('Delete discussion error:', err);
+        alert('حدث خطأ أثناء محاولة حذف المحادثة.');
+    });
+}
+</script>
+@endpush
 @endsection
