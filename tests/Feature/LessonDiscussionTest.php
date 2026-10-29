@@ -10,6 +10,8 @@ use App\Models\LessonDiscussion;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LessonDiscussionTest extends TestCase
@@ -237,5 +239,188 @@ class LessonDiscussionTest extends TestCase
                 'role' => 'instructor',
                 'count' => 0,
             ]);
+    }
+
+    public function test_user_can_send_attachments_image_audio_and_file()
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->student)
+            ->postJson(route('student.lessons.discussions.send', $this->lesson), [
+                'message' => 'سؤال مبدئي',
+            ]);
+
+        $discussion = LessonDiscussion::first();
+
+        // 1. Send image
+        $imageFile = UploadedFile::fake()->image('diagram.png');
+        $imgRes = $this->actingAs($this->instructor)
+            ->postJson(route('instructor.discussions.reply', $discussion), [
+                'message' => 'انظر إلى هذه الصورة التوضيحية',
+                'attachment' => $imageFile,
+            ]);
+
+        $imgRes->assertOk()
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'has_attachment' => true,
+                    'attachment_type' => 'image',
+                    'attachment_name' => 'diagram.png',
+                ],
+            ]);
+
+        $imgMessage = $discussion->messages()->latest('id')->first();
+        Storage::disk('public')->assertExists($imgMessage->attachment_path);
+
+        // 2. Send audio note / voice
+        $audioFile = UploadedFile::fake()->create('voice_note.webm', 150, 'audio/webm');
+        $audioRes = $this->actingAs($this->student)
+            ->postJson(route('student.discussions.reply', $discussion), [
+                'message' => '',
+                'attachment' => $audioFile,
+            ]);
+
+        $audioRes->assertOk()
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'has_attachment' => true,
+                    'attachment_type' => 'audio',
+                ],
+            ]);
+
+        // 3. Send PDF document
+        $pdfFile = UploadedFile::fake()->create('summary.pdf', 300, 'application/pdf');
+        $pdfRes = $this->actingAs($this->instructor)
+            ->postJson(route('instructor.discussions.reply', $discussion), [
+                'message' => 'ملخص الدرس',
+                'attachment' => $pdfFile,
+            ]);
+
+        $pdfRes->assertOk()
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'has_attachment' => true,
+                    'attachment_type' => 'file',
+                ],
+            ]);
+    }
+
+    public function test_user_can_edit_own_message_only()
+    {
+        $this->actingAs($this->student)
+            ->postJson(route('student.lessons.discussions.send', $this->lesson), [
+                'message' => 'الرسالة الأصلية قبل التعديل',
+            ]);
+
+        $discussion = LessonDiscussion::first();
+        $message = $discussion->messages()->first();
+
+        // Student edits their own message
+        $editRes = $this->actingAs($this->student)
+            ->putJson(route('student.discussions.messages.update', [$discussion, $message]), [
+                'message' => 'الرسالة بعد التعديل والتصحيح',
+            ]);
+
+        $editRes->assertOk()
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'id' => $message->id,
+                    'message' => 'الرسالة بعد التعديل والتصحيح',
+                    'is_edited' => true,
+                ],
+            ]);
+
+        $this->assertDatabaseHas('lesson_discussion_messages', [
+            'id' => $message->id,
+            'message' => 'الرسالة بعد التعديل والتصحيح',
+        ]);
+
+        // Instructor cannot edit student's message
+        $forbiddenEdit = $this->actingAs($this->instructor)
+            ->putJson(route('instructor.discussions.messages.update', [$discussion, $message]), [
+                'message' => 'محاولة تعديل غير مسموحة',
+            ]);
+
+        $forbiddenEdit->assertStatus(403);
+    }
+
+    public function test_user_can_delete_message()
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->student)
+            ->postJson(route('student.lessons.discussions.send', $this->lesson), [
+                'message' => 'رسالة للحذف',
+            ]);
+
+        $discussion = LessonDiscussion::first();
+        $message = $discussion->messages()->first();
+
+        // Another student cannot delete it
+        $otherStudent = User::factory()->create(['role' => 'student', 'role_id' => 3]);
+        $unauthDelete = $this->actingAs($otherStudent)
+            ->deleteJson(route('student.discussions.messages.destroy', [$discussion, $message]));
+        $unauthDelete->assertStatus(403);
+
+        // Owner deletes message
+        $deleteRes = $this->actingAs($this->student)
+            ->deleteJson(route('student.discussions.messages.destroy', [$discussion, $message]));
+
+        $deleteRes->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseMissing('lesson_discussion_messages', [
+            'id' => $message->id,
+        ]);
+    }
+
+    public function test_student_and_instructor_can_delete_entire_discussion()
+    {
+        Storage::fake('public');
+
+        // Student creates discussion
+        $this->actingAs($this->student)
+            ->postJson(route('student.lessons.discussions.send', $this->lesson), [
+                'message' => 'سؤال سيتم حذفه بالكامل',
+                'attachment' => UploadedFile::fake()->create('note.pdf', 100),
+            ]);
+
+        $discussion = LessonDiscussion::first();
+        $this->assertNotNull($discussion);
+        $this->assertDatabaseHas('lesson_discussions', ['id' => $discussion->id]);
+        $this->assertDatabaseCount('lesson_discussion_messages', 1);
+
+        // Unauthorized user cannot delete
+        $stranger = User::factory()->create(['role' => 'student', 'role_id' => 3]);
+        $unauth = $this->actingAs($stranger)
+            ->deleteJson(route('student.discussions.destroy', $discussion));
+        $unauth->assertStatus(403);
+
+        // Student deletes entire discussion
+        $res = $this->actingAs($this->student)
+            ->deleteJson(route('student.discussions.destroy', $discussion));
+
+        $res->assertOk()->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('lesson_discussions', ['id' => $discussion->id]);
+        $this->assertDatabaseCount('lesson_discussion_messages', 0);
+
+        // Test Instructor can also delete a discussion
+        $this->actingAs($this->student)
+            ->postJson(route('student.lessons.discussions.send', $this->lesson), [
+                'message' => 'سؤال آخر سيحذفه المدرس',
+            ]);
+
+        $discussion2 = LessonDiscussion::first();
+        $this->assertNotNull($discussion2);
+
+        $instructorDelete = $this->actingAs($this->instructor)
+            ->deleteJson(route('instructor.discussions.destroy', $discussion2));
+
+        $instructorDelete->assertOk()->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('lesson_discussions', ['id' => $discussion2->id]);
     }
 }

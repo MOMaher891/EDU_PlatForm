@@ -8,6 +8,7 @@ use App\Models\LessonDiscussion;
 use App\Models\LessonDiscussionMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class LessonDiscussionController extends Controller
 {
@@ -17,11 +18,19 @@ class LessonDiscussionController extends Controller
     public function sendFromLesson(Request $request, Lesson $lesson)
     {
         $request->validate([
-            'message' => 'required|string|min:2|max:5000',
-        ], [
-            'message.required' => 'يرجى كتابة رسالتك أو استفسارك أولاً',
-            'message.min' => 'يجب أن تحتوي الرسالة على حرفين على الأقل',
+            'message' => 'nullable|string|max:5000',
+            'attachment' => 'nullable|file|max:25600',
         ]);
+
+        if (trim((string)$request->message) === '' && !$request->hasFile('attachment')) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'يرجى كتابة رسالتك أو استفسارك أولاً أو إرفاق ملف / تسجيل صوتي',
+                ], 422);
+            }
+            return back()->withErrors(['message' => 'يرجى كتابة رسالتك أو استفسارك أولاً']);
+        }
 
         $user = Auth::user();
 
@@ -44,23 +53,19 @@ class LessonDiscussionController extends Controller
             'last_reply_at' => now(),
         ]);
 
-        $message = $discussion->messages()->create([
+        $attachmentData = $this->handleAttachmentUpload($request, $discussion);
+
+        $message = $discussion->messages()->create(array_merge([
             'user_id' => $user->id,
-            'message' => $request->message,
+            'message' => $request->message ?? '',
             'is_read' => false,
-        ]);
+        ], $attachmentData));
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
                 'message' => 'تم إرسال استفسارك للمدرس بنجاح',
-                'data' => [
-                    'id' => $message->id,
-                    'message' => $message->message,
-                    'created_at' => $message->created_at->diffForHumans(),
-                    'user_name' => $user->name,
-                    'is_student' => true,
-                ],
+                'data' => $this->formatMessageData($message, $user, $discussion),
             ]);
         }
 
@@ -98,16 +103,8 @@ class LessonDiscussionController extends Controller
                 'pending' => 'بانتظار رد المدرس',
                 default => 'ابدأ محادثة مع المدرس',
             },
-            'messages' => $discussion ? $discussion->messages->map(function ($msg) use ($user) {
-                return [
-                    'id' => $msg->id,
-                    'message' => $msg->message,
-                    'created_at' => $msg->created_at->diffForHumans(),
-                    'time' => $msg->created_at->format('h:i A'),
-                    'user_name' => $msg->user->name,
-                    'is_me' => $msg->user_id === $user->id,
-                    'role_label' => $msg->user_id === $user->id ? 'أنت' : 'المدرس (' . $msg->user->name . ')',
-                ];
+            'messages' => $discussion ? $discussion->messages->map(function ($msg) use ($user, $discussion) {
+                return $this->formatMessageData($msg, $user, $discussion);
             }) : [],
         ]);
     }
@@ -161,16 +158,27 @@ class LessonDiscussionController extends Controller
         abort_if($discussion->student_id !== $user->id, 403);
 
         $request->validate([
-            'message' => 'required|string|min:2|max:5000',
-        ], [
-            'message.required' => 'يرجى كتابة رسالتك أولاً',
+            'message' => 'nullable|string|max:5000',
+            'attachment' => 'nullable|file|max:25600',
         ]);
 
-        $msg = $discussion->messages()->create([
+        if (trim((string)$request->message) === '' && !$request->hasFile('attachment')) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'يرجى كتابة رسالتك أو إرفاق ملف / تسجيل صوتي',
+                ], 422);
+            }
+            return back()->withErrors(['message' => 'يرجى كتابة رسالتك أو إرفاق ملف / تسجيل صوتي']);
+        }
+
+        $attachmentData = $this->handleAttachmentUpload($request, $discussion);
+
+        $msg = $discussion->messages()->create(array_merge([
             'user_id' => $user->id,
-            'message' => $request->message,
+            'message' => $request->message ?? '',
             'is_read' => false,
-        ]);
+        ], $attachmentData));
 
         $discussion->update([
             'status' => 'pending',
@@ -181,13 +189,7 @@ class LessonDiscussionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'تم إرسال ردك للمدرس بنجاح',
-                'data' => [
-                    'id' => $msg->id,
-                    'message' => $msg->message,
-                    'created_at' => $msg->created_at->format('h:i A - Y/m/d'),
-                    'user_name' => $user->name,
-                    'is_me' => true,
-                ],
+                'data' => $this->formatMessageData($msg, $user, $discussion),
             ]);
         }
 
@@ -262,16 +264,27 @@ class LessonDiscussionController extends Controller
         abort_if(!$user->isAdmin() && $discussion->instructor_id !== $user->id, 403);
 
         $request->validate([
-            'message' => 'required|string|min:2|max:5000',
-        ], [
-            'message.required' => 'يرجى كتابة نص الرد أولاً',
+            'message' => 'nullable|string|max:5000',
+            'attachment' => 'nullable|file|max:25600',
         ]);
 
-        $msg = $discussion->messages()->create([
+        if (trim((string)$request->message) === '' && !$request->hasFile('attachment')) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'يرجى كتابة نص الرد أو إرفاق ملف / تسجيل صوتي',
+                ], 422);
+            }
+            return back()->withErrors(['message' => 'يرجى كتابة نص الرد أو إرفاق ملف / تسجيل صوتي']);
+        }
+
+        $attachmentData = $this->handleAttachmentUpload($request, $discussion);
+
+        $msg = $discussion->messages()->create(array_merge([
             'user_id' => $user->id,
-            'message' => $request->message,
+            'message' => $request->message ?? '',
             'is_read' => false,
-        ]);
+        ], $attachmentData));
 
         $discussion->update([
             'status' => 'answered',
@@ -282,13 +295,7 @@ class LessonDiscussionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'تم إرسال الرد للطالب بنجاح',
-                'data' => [
-                    'id' => $msg->id,
-                    'message' => $msg->message,
-                    'created_at' => $msg->created_at->format('h:i A - Y/m/d'),
-                    'user_name' => $user->name,
-                    'is_me' => true,
-                ],
+                'data' => $this->formatMessageData($msg, $user, $discussion),
             ]);
         }
 
@@ -324,21 +331,7 @@ class LessonDiscussionController extends Controller
             },
             'latest_id' => $messages->last()?->id ?? 0,
             'messages' => $messages->map(function ($msg) use ($user, $discussion) {
-                $isMe = $msg->user_id === $user->id;
-                $isMsgFromInstructor = $msg->user_id === $discussion->instructor_id || ($msg->user && $msg->user->isAdmin());
-                return [
-                    'id' => $msg->id,
-                    'message' => $msg->message,
-                    'created_at' => $msg->created_at->format('h:i A - Y/m/d'),
-                    'time_ago' => $msg->created_at->diffForHumans(),
-                    'user_id' => $msg->user_id,
-                    'user_name' => $msg->user?->name ?? 'مستخدم',
-                    'is_me' => $isMe,
-                    'is_instructor' => $isMsgFromInstructor,
-                    'role_label' => $isMe 
-                        ? 'أنت' 
-                        : ($isMsgFromInstructor ? 'المدرس (' . ($msg->user?->name ?? '') . ')' : 'الطالب: ' . ($msg->user?->name ?? '')),
-                ];
+                return $this->formatMessageData($msg, $user, $discussion);
             }),
         ]);
     }
@@ -379,5 +372,184 @@ class LessonDiscussionController extends Controller
             'count' => $count,
             'formatted' => $count > 99 ? '99+' : (string)$count,
         ]);
+    }
+
+    /**
+     * Update an existing message text.
+     */
+    public function updateMessage(Request $request, LessonDiscussion $discussion, LessonDiscussionMessage $message)
+    {
+        $user = Auth::user();
+
+        abort_if($message->lesson_discussion_id !== $discussion->id, 404);
+        abort_if($message->user_id !== $user->id, 403, 'غير مصرح لك بتعديل هذه الرسالة');
+
+        $request->validate([
+            'message' => 'required|string|min:1|max:5000',
+        ], [
+            'message.required' => 'يرجى كتابة نص الرسالة المعدلة',
+        ]);
+
+        $message->update([
+            'message' => $request->message,
+            'edited_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تعديل الرسالة بنجاح',
+            'data' => $this->formatMessageData($message, $user, $discussion),
+        ]);
+    }
+
+    /**
+     * Delete a message from the discussion.
+     */
+    public function destroyMessage(Request $request, LessonDiscussion $discussion, LessonDiscussionMessage $message)
+    {
+        $user = Auth::user();
+
+        abort_if($message->lesson_discussion_id !== $discussion->id, 404);
+
+        $canDelete = $message->user_id === $user->id 
+            || $discussion->instructor_id === $user->id 
+            || $user->isAdmin();
+
+        abort_if(!$canDelete, 403, 'غير مصرح لك بحذف هذه الرسالة');
+
+        if ($message->attachment_path && Storage::disk('public')->exists($message->attachment_path)) {
+            Storage::disk('public')->delete($message->attachment_path);
+        }
+
+        $message->delete();
+
+        // Update discussion last_reply_at
+        $latestRemaining = $discussion->messages()->latest()->first();
+        $discussion->update([
+            'last_reply_at' => $latestRemaining?->created_at ?? $discussion->created_at,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم حذف الرسالة بنجاح',
+            'remaining_count' => $discussion->messages()->count(),
+        ]);
+    }
+
+    /**
+     * Delete an entire discussion along with all its messages and attachments.
+     */
+    public function destroyDiscussion(Request $request, LessonDiscussion $discussion)
+    {
+        $user = Auth::user();
+
+        $canDelete = $discussion->student_id === $user->id 
+            || $discussion->instructor_id === $user->id 
+            || $user->isAdmin();
+
+        abort_if(!$canDelete, 403, 'غير مصرح لك بحذف هذه المحادثة');
+
+        // Delete all attachment files from storage
+        foreach ($discussion->messages as $msg) {
+            if ($msg->attachment_path && Storage::disk('public')->exists($msg->attachment_path)) {
+                Storage::disk('public')->delete($msg->attachment_path);
+            }
+        }
+
+        // Delete messages (and discussion via cascade or explicit)
+        $discussion->messages()->delete();
+        $discussion->delete();
+
+        $redirectUrl = $user->isStudent() 
+            ? route('student.discussions.index') 
+            : route('instructor.discussions.index');
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'تم حذف المحادثة بالكامل بنجاح',
+                'redirect_url' => $redirectUrl,
+            ]);
+        }
+
+        return redirect($redirectUrl)->with('success', 'تم حذف المحادثة بالكامل بنجاح');
+    }
+
+    /**
+     * Handle attachment file upload for discussion messages.
+     */
+    protected function handleAttachmentUpload(Request $request, LessonDiscussion $discussion): array
+    {
+        if (!$request->hasFile('attachment')) {
+            return [];
+        }
+
+        $file = $request->file('attachment');
+        if (!$file->isValid()) {
+            return [];
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension());
+        $mime = $file->getMimeType() ?: '';
+        $originalName = $file->getClientOriginalName() ?: ('file_' . time() . '.' . $extension);
+        $size = $file->getSize() ?: 0;
+
+        // Determine type: audio, image, file
+        $type = 'file';
+        $imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+        $audioExts = ['mp3', 'wav', 'ogg', 'm4a', 'webm', 'aac', 'flac', 'oga', 'weba'];
+
+        if (str_starts_with($mime, 'image/') || in_array($extension, $imageExts)) {
+            $type = 'image';
+        } elseif (
+            str_starts_with($mime, 'audio/') || 
+            in_array($extension, $audioExts) || 
+            ($mime === 'video/webm' && str_contains($originalName, 'voice_'))
+        ) {
+            $type = 'audio';
+        }
+
+        $path = $file->store("discussions/{$discussion->id}", 'public');
+
+        return [
+            'attachment_type' => $type,
+            'attachment_path' => $path,
+            'attachment_name' => $originalName,
+            'attachment_size' => $size,
+        ];
+    }
+
+    /**
+     * Format a message for JSON API response.
+     */
+    protected function formatMessageData(LessonDiscussionMessage $msg, $currentUser, LessonDiscussion $discussion): array
+    {
+        $isMe = $msg->user_id === $currentUser->id;
+        $isMsgFromInstructor = $msg->user_id === $discussion->instructor_id || ($msg->user && $msg->user->isAdmin());
+
+        return [
+            'id' => $msg->id,
+            'message' => $msg->message ?? '',
+            'created_at' => $msg->created_at->format('h:i A - Y/m/d'),
+            'time' => $msg->created_at->format('h:i A'),
+            'time_ago' => $msg->created_at->diffForHumans(),
+            'user_id' => $msg->user_id,
+            'user_name' => $msg->user?->name ?? 'مستخدم',
+            'is_me' => $isMe,
+            'is_student' => !$isMsgFromInstructor,
+            'is_instructor' => $isMsgFromInstructor,
+            'role_label' => $isMe 
+                ? 'أنت' 
+                : ($isMsgFromInstructor ? 'المدرس (' . ($msg->user?->name ?? '') . ')' : 'الطالب: ' . ($msg->user?->name ?? '')),
+            'has_attachment' => !empty($msg->attachment_path),
+            'attachment_type' => $msg->attachment_type,
+            'attachment_url' => $msg->attachment_url,
+            'attachment_name' => $msg->attachment_name,
+            'attachment_size' => $msg->formatted_size,
+            'is_edited' => $msg->is_edited,
+            'edited_at' => $msg->edited_at ? $msg->edited_at->format('h:i A - Y/m/d') : null,
+            'can_edit' => $msg->user_id === $currentUser->id,
+            'can_delete' => $msg->user_id === $currentUser->id || $discussion->instructor_id === $currentUser->id || $currentUser->isAdmin(),
+        ];
     }
 }

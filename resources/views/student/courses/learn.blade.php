@@ -801,18 +801,31 @@
                 const bubble = document.createElement('div');
                 bubble.className = `d-flex flex-column ${msg.is_me ? 'align-items-start' : 'align-items-end'} w-100 mb-2`;
                 bubble.setAttribute('data-msg-id', msg.id);
+                let attachmentHtml = '';
+                if (msg.has_attachment && msg.attachment_url) {
+                    if (msg.attachment_type === 'image') {
+                        attachmentHtml = `<div class="mt-1.5 text-center"><img src="${msg.attachment_url}" class="rounded-2 shadow-sm" style="max-height: 140px; max-width: 100%; cursor: pointer; object-fit: cover;" onclick="window.open('${msg.attachment_url}', '_blank')"></div>`;
+                    } else if (msg.attachment_type === 'audio') {
+                        attachmentHtml = `<div class="mt-1.5"><audio controls src="${msg.attachment_url}" style="max-width: 100%; height: 34px; outline: none;"></audio></div>`;
+                    } else {
+                        attachmentHtml = `<div class="mt-1.5"><a href="${msg.attachment_url}" download="${escapeHtml(msg.attachment_name)}" target="_blank" class="p-1.5 rounded-2 d-flex align-items-center gap-2 text-decoration-none ${msg.is_me ? 'text-white' : 'text-light'}" style="background: rgba(0,0,0,0.15); font-size: 0.78rem;"><i class="fas fa-file-download fa-lg"></i><span class="text-truncate flex-grow-1">${escapeHtml(msg.attachment_name)}</span></a></div>`;
+                    }
+                }
+
                 bubble.innerHTML = `
                     <div style="max-width: 88%; width: fit-content;">
                         <div class="d-flex align-items-center gap-1.5 mb-1 ${msg.is_me ? 'justify-content-start' : 'justify-content-end'}" style="font-size: 0.72rem;">
                             <strong class="${msg.is_me ? 'text-primary' : 'text-success'}">${msg.role_label}</strong>
                             <span class="text-muted small" style="font-size: 0.7rem;">${msg.created_at}</span>
+                            ${msg.is_edited ? '<span class="badge bg-secondary bg-opacity-25 small" style="font-size: 0.6rem;">مُعدلة</span>' : ''}
                         </div>
                         <div class="p-2.5 rounded-3 shadow-sm text-break" 
                              style="${msg.is_me 
                                 ? 'background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-radius: 12px 12px 2px 12px;' 
                                 : 'background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px 12px 12px 2px;'} 
                                 font-size: 0.85rem; line-height: 1.5; word-break: break-word; overflow-wrap: anywhere; white-space: pre-wrap;">
-                            ${escapeHtml(msg.message)}
+                            ${msg.message ? escapeHtml(msg.message) : ''}
+                            ${attachmentHtml}
                         </div>
                     </div>
                 `;
