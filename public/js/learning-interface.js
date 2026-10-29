@@ -1089,6 +1089,21 @@ class LearningInterface {
     }
 
     handleKeyboardShortcuts(e) {
+        // Do not intercept shortcuts when typing in an input, textarea, or editable element
+        const activeEl = document.activeElement;
+        const target = e.target;
+        const isInputField = (el) => el && (
+            el.tagName === 'INPUT' || 
+            el.tagName === 'TEXTAREA' || 
+            el.tagName === 'SELECT' || 
+            el.isContentEditable || 
+            el.closest('input, textarea, select, [contenteditable="true"]')
+        );
+
+        if (isInputField(activeEl) || isInputField(target)) {
+            return;
+        }
+
         // Space bar to play/pause video
         if (e.code === 'Space' && this.videoPlayer) {
             e.preventDefault();

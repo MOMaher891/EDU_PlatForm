@@ -24,19 +24,19 @@
             <h6 class="lesson-title-text mb-1 text-truncate" title="{{ $lesson['title'] }}">{{ $lesson['title'] }}</h6>
             <div class="d-flex align-items-center gap-1.5 gap-sm-2 flex-wrap">
                 @if($lesson['is_free'])
-                    <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
+                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
                         <i class="fas fa-gift me-1"></i> مجاني
                     </span>
                 @elseif($hasAccess)
-                    <span class="badge bg-primary bg-opacity-15 text-primary rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
                         <i class="fas fa-unlock me-1"></i> متاح للدراسة
                     </span>
                 @elseif($isPaid)
-                    <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
+                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
                         <i class="fas fa-check-circle me-1"></i> تم الشراء
                     </span>
                 @else
-                    <span class="badge bg-secondary bg-opacity-15 text-secondary rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
                         <i class="fas fa-lock me-1"></i> مدفوع
                     </span>
                     @if(isset($lesson['price']) && $lesson['price'] > 0)

@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\CourseEnrollment;
 use App\Models\Lesson;
 use App\Models\LessonPayment;
+use App\Models\Payment;
 use App\Models\PaymentGateway;
 use App\Events\StudentEnrolled;
 use Illuminate\Http\Request;
@@ -14,6 +15,35 @@ use Illuminate\Support\Facades\Storage;
 
 class LessonPaymentController extends Controller
 {
+    /**
+     * Get real-time count of pending payments for badges.
+     */
+    public function pendingCount()
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['count' => 0, 'formatted' => '0']);
+        }
+
+        if ($user->role === 'admin' || $user->role === 'superadmin') {
+            $lessonPending = LessonPayment::where('status', 0)->count();
+            $paymentPending = Payment::where('status', 'pending')->count();
+            $count = $lessonPending + $paymentPending;
+        } elseif ($user->role === 'instructor') {
+            $count = LessonPayment::where('status', 0)
+                ->whereHas('course', function ($q) use ($user) {
+                    $q->where('instructor_id', $user->id);
+                })
+                ->count();
+        } else {
+            $count = 0;
+        }
+
+        return response()->json([
+            'count' => $count,
+            'formatted' => $count > 99 ? '99+' : (string) $count,
+        ]);
+    }
     // Admin listing
     public function indexAdmin(Request $request)
     {

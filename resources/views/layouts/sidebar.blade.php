@@ -122,6 +122,23 @@
                 </ul>
             </div>
 
+            <!-- Student Discussions for Admin -->
+            <div class="sidebar-item {{ request()->routeIs('instructor.discussions.*') ? 'active' : '' }}">
+                <a href="{{ route('instructor.discussions.index') }}" class="sidebar-link">
+                    <div class="sidebar-link-content">
+                        <i class="fas fa-comments link-icon"></i>
+                        <span class="link-text">استفسارات الطلاب</span>
+                    </div>
+                    @php
+                        $adminPendingQuestions = \App\Models\LessonDiscussion::where('status', 'pending')->count();
+                    @endphp
+                    @if($adminPendingQuestions > 0)
+                        <span class="badge bg-danger rounded-pill ms-auto">{{ $adminPendingQuestions }}</span>
+                    @endif
+                    <span class="link-tooltip">استفسارات الطلاب</span>
+                </a>
+            </div>
+
             <!-- Exams Group -->
             <div class="sidebar-item" :class="{ 'open': openGroups.exams }">
                 <a @click.prevent="openGroups.exams = !openGroups.exams" class="sidebar-link">
@@ -152,7 +169,12 @@
                         <i class="fas fa-wallet link-icon"></i>
                         <span class="link-text">المالية والمدفوعات</span>
                     </div>
-                    <i class="fas fa-chevron-left arrow-icon"></i>
+                    <div class="d-flex align-items-center gap-1.5">
+                        <span class="badge bg-danger rounded-pill sidebar-pending-payments-badge {{ ($sidebarPendingPaymentsCount ?? 0) > 0 ? '' : 'd-none' }}" style="font-size: 0.65rem; padding: 0.15rem 0.45rem;">
+                            {{ ($sidebarPendingPaymentsCount ?? 0) > 99 ? '99+' : ($sidebarPendingPaymentsCount ?? 0) }}
+                        </span>
+                        <i class="fas fa-chevron-left arrow-icon"></i>
+                    </div>
                     <span class="link-tooltip">المالية والمدفوعات</span>
                 </a>
                 <ul class="sidebar-submenu" x-show="openGroups.finance" x-collapse style="display: none;">
@@ -160,7 +182,12 @@
                         <a href="{{ route('admin.transactions.index') }}" class="sidebar-submenu-link">الاشتراكات والمعاملات</a>
                     </li>
                     <li class="sidebar-submenu-item {{ request()->routeIs('admin.lesson-payments.index') ? 'active' : '' }}">
-                        <a href="{{ route('admin.lesson-payments.index') }}" class="sidebar-submenu-link">مبيعات الكورسات والدروس</a>
+                        <a href="{{ route('admin.lesson-payments.index') }}" class="sidebar-submenu-link d-flex align-items-center justify-content-between">
+                            <span>مبيعات الكورسات والدروس</span>
+                            <span class="badge bg-danger rounded-pill sidebar-pending-payments-badge {{ ($sidebarPendingPaymentsCount ?? 0) > 0 ? '' : 'd-none' }}" style="font-size: 0.68rem; padding: 0.18rem 0.48rem;">
+                                {{ ($sidebarPendingPaymentsCount ?? 0) > 99 ? '99+' : ($sidebarPendingPaymentsCount ?? 0) }}
+                            </span>
+                        </a>
                     </li>
                     <li class="sidebar-submenu-item {{ request()->routeIs('admin.payment-gateways.index') ? 'active' : '' }}">
                         <a href="{{ route('admin.payment-gateways.index') }}" class="sidebar-submenu-link">بوابات الدفع</a>
@@ -244,6 +271,22 @@
                 </a>
             </div>
 
+            <div class="sidebar-item {{ request()->routeIs('instructor.discussions.*') ? 'active' : '' }}">
+                <a href="{{ route('instructor.discussions.index') }}" class="sidebar-link">
+                    <div class="sidebar-link-content">
+                        <i class="fas fa-question-circle link-icon"></i>
+                        <span class="link-text">استفسارات الطلاب</span>
+                    </div>
+                    @php
+                        $pendingQuestionsCount = \App\Models\LessonDiscussion::where('instructor_id', $user->id)->where('status', 'pending')->count();
+                    @endphp
+                    @if($pendingQuestionsCount > 0)
+                        <span class="badge bg-danger rounded-pill ms-auto">{{ $pendingQuestionsCount }}</span>
+                    @endif
+                    <span class="link-tooltip">استفسارات الطلاب</span>
+                </a>
+            </div>
+
             <!-- Instructor Finance Group -->
             <div class="sidebar-item" :class="{ 'open': openGroups.finance }">
                 <a @click.prevent="openGroups.finance = !openGroups.finance" class="sidebar-link">
@@ -295,6 +338,25 @@
                         <span class="link-text">كورساتي المسجلة</span>
                     </div>
                     <span class="link-tooltip">كورساتي المسجلة</span>
+                </a>
+            </div>
+
+            <div class="sidebar-item {{ request()->routeIs('student.discussions.*') ? 'active' : '' }}">
+                <a href="{{ route('student.discussions.index') }}" class="sidebar-link">
+                    <div class="sidebar-link-content">
+                        <i class="fas fa-comments link-icon"></i>
+                        <span class="link-text">استفساراتي ومحادثاتي</span>
+                    </div>
+                    @php
+                        $answeredQuestionsCount = \App\Models\LessonDiscussion::where('student_id', $user->id)
+                            ->whereHas('messages', function($q) use ($user) {
+                                $q->where('user_id', '!=', $user->id)->where('is_read', false);
+                            })->count();
+                    @endphp
+                    @if($answeredQuestionsCount > 0)
+                        <span class="badge bg-success rounded-pill ms-auto">{{ $answeredQuestionsCount }}</span>
+                    @endif
+                    <span class="link-tooltip">استفساراتي ومحادثاتي</span>
                 </a>
             </div>
 

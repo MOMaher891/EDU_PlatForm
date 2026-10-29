@@ -27,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->ensureStorageLinkExists();
 
+        \Carbon\Carbon::setLocale('ar');
+
         Paginator::useBootstrapFive();
 
         View::composer('*', function ($view) {
@@ -44,6 +46,18 @@ class AppServiceProvider extends ServiceProvider
                 ];
             }
             $view->with('appSettings', $settings);
+        });
+
+        View::composer('layouts.sidebar', function ($view) {
+            if (auth()->check() && in_array(auth()->user()->role, ['admin', 'superadmin'])) {
+                try {
+                    $pendingCount = \App\Models\LessonPayment::where('status', 0)->count()
+                        + \App\Models\Payment::where('status', 'pending')->count();
+                    $view->with('sidebarPendingPaymentsCount', $pendingCount);
+                } catch (\Throwable $e) {
+                    $view->with('sidebarPendingPaymentsCount', 0);
+                }
+            }
         });
     }
 
