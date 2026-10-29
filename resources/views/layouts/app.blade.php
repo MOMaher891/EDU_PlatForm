@@ -105,12 +105,18 @@
         .text-danger, small.text-danger, .text-danger.fw-bold, small.text-danger.fw-bold, .card .text-danger { color: #991b1b !important; }
         .text-info, small.text-info, .text-info.fw-bold, small.text-info.fw-bold, .card .text-info { color: #0369a1 !important; }
         
-        .badge.bg-primary.bg-opacity-10 { background-color: rgba(67, 56, 202, 0.15) !important; color: #312e81 !important; }
-        .badge.bg-success.bg-opacity-10 { background-color: rgba(21, 128, 61, 0.15) !important; color: #14532d !important; }
-        .badge.bg-warning.bg-opacity-10 { background-color: rgba(180, 83, 9, 0.15) !important; color: #78350f !important; }
-        .badge.bg-info.bg-opacity-10 { background-color: rgba(3, 105, 161, 0.15) !important; color: #0c4a6e !important; }
-        .badge.bg-danger.bg-opacity-10 { background-color: rgba(185, 28, 28, 0.15) !important; color: #7f1d1d !important; }
+        .badge.bg-primary.bg-opacity-10, .badge.bg-primary.bg-opacity-15 { background-color: rgba(67, 56, 202, 0.15) !important; color: #312e81 !important; }
+        .badge.bg-success.bg-opacity-10, .badge.bg-success.bg-opacity-15, .badge-status-answered { background-color: rgba(21, 128, 61, 0.15) !important; color: #14532d !important; font-weight: 700 !important; }
+        .badge.bg-warning.bg-opacity-10, .badge.bg-warning.bg-opacity-15, .badge-status-pending { background-color: rgba(180, 83, 9, 0.15) !important; color: #78350f !important; font-weight: 700 !important; }
+        .badge.bg-info.bg-opacity-10, .badge.bg-info.bg-opacity-15 { background-color: rgba(3, 105, 161, 0.15) !important; color: #0c4a6e !important; }
+        .badge.bg-danger.bg-opacity-10, .badge.bg-danger.bg-opacity-15 { background-color: rgba(185, 28, 28, 0.15) !important; color: #7f1d1d !important; }
 
+        /* Solid Warning Badge Contrast: Guarantee bold dark text on any solid yellow badge */
+        .badge.bg-warning:not([class*="bg-opacity-"]),
+        .badge-warning:not([class*="bg-opacity-"]) {
+            color: #0f172a !important;
+            font-weight: 700 !important;
+        }
 
         .footer .text-light,
         .footer .text-light.opacity-75,
@@ -142,11 +148,17 @@
             box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15) !important;
         }
 
-        [data-bs-theme="dark"] .badge.bg-primary.bg-opacity-10 { background-color: rgba(129, 140, 248, 0.25) !important; color: #e0e7ff !important; }
-        [data-bs-theme="dark"] .badge.bg-success.bg-opacity-10 { background-color: rgba(74, 222, 128, 0.25) !important; color: #dcfce7 !important; }
-        [data-bs-theme="dark"] .badge.bg-warning.bg-opacity-10 { background-color: rgba(251, 191, 36, 0.25) !important; color: #fef9c3 !important; }
-        [data-bs-theme="dark"] .badge.bg-info.bg-opacity-10 { background-color: rgba(56, 189, 248, 0.25) !important; color: #e0f2fe !important; }
-        [data-bs-theme="dark"] .badge.bg-danger.bg-opacity-10 { background-color: rgba(248, 113, 113, 0.25) !important; color: #fee2e2 !important; }
+        [data-bs-theme="dark"] .badge.bg-primary.bg-opacity-10, [data-bs-theme="dark"] .badge.bg-primary.bg-opacity-15 { background-color: rgba(129, 140, 248, 0.25) !important; color: #e0e7ff !important; }
+        [data-bs-theme="dark"] .badge.bg-success.bg-opacity-10, [data-bs-theme="dark"] .badge.bg-success.bg-opacity-15, [data-bs-theme="dark"] .badge-status-answered { background-color: rgba(74, 222, 128, 0.25) !important; color: #86efac !important; border-color: rgba(74, 222, 128, 0.35) !important; font-weight: 700 !important; }
+        [data-bs-theme="dark"] .badge.bg-warning.bg-opacity-10, [data-bs-theme="dark"] .badge.bg-warning.bg-opacity-15, [data-bs-theme="dark"] .badge-status-pending { background-color: rgba(251, 191, 36, 0.25) !important; color: #fde047 !important; border-color: rgba(251, 191, 36, 0.35) !important; font-weight: 700 !important; }
+        [data-bs-theme="dark"] .badge.bg-info.bg-opacity-10, [data-bs-theme="dark"] .badge.bg-info.bg-opacity-15 { background-color: rgba(56, 189, 248, 0.25) !important; color: #e0f2fe !important; }
+        [data-bs-theme="dark"] .badge.bg-danger.bg-opacity-10, [data-bs-theme="dark"] .badge.bg-danger.bg-opacity-15 { background-color: rgba(248, 113, 113, 0.25) !important; color: #fee2e2 !important; }
+
+        [data-bs-theme="dark"] .badge.bg-warning:not([class*="bg-opacity-"]),
+        [data-bs-theme="dark"] .badge-warning:not([class*="bg-opacity-"]) {
+            color: #0f172a !important;
+            font-weight: 700 !important;
+        }
 
 
 
@@ -194,16 +206,97 @@
             transform: translateY(-2px);
         }
 
-        .nav-link::after {
+        /* Underline animation only on top-level text nav links */
+        .navbar-nav > .nav-item > .nav-link:not(.dropdown-toggle):not(.nav-icon-link):not(.btn)::after {
             content: '';
             position: absolute;
-            width: 0; height: 2px; bottom: -5px; left: 50%;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
             background: #3730a3;
             transition: all 0.3s ease;
             transform: translateX(-50%);
         }
 
-        .nav-link:hover::after { width: 100%; }
+        .navbar-nav > .nav-item > .nav-link:not(.dropdown-toggle):not(.nav-icon-link):not(.btn):hover::after {
+            width: 100%;
+        }
+
+        /* Prevent unwanted underline on dropdown toggle and icon links */
+        .dropdown-toggle::after {
+            position: static !important;
+            transform: none !important;
+            width: auto !important;
+            height: auto !important;
+        }
+
+        .nav-icon-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: #475569;
+            cursor: pointer;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+        }
+
+        .nav-icon-link:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        [data-bs-theme="dark"] .nav-icon-link {
+            color: #94a3b8;
+        }
+
+        [data-bs-theme="dark"] .nav-icon-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+        }
+
+        .nav-notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            line-height: 14px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff !important;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        [data-bs-theme="dark"] .nav-notification-badge {
+            border-color: #1e293b;
+        }
+
+        @keyframes navBadgeBounce {
+            0%, 100% { transform: scale(1); }
+            30% { transform: scale(1.25) rotate(-6deg); }
+            60% { transform: scale(0.92); }
+            80% { transform: scale(1.12) rotate(6deg); }
+        }
+        .nav-badge-bounce {
+            animation: navBadgeBounce 0.8s ease-in-out;
+        }
 
         .card { border: none; border-radius: var(--border-radius); box-shadow: var(--box-shadow); transition: all 0.3s ease; overflow: hidden; }
         .card:hover { transform: translateY(-5px); box-shadow: var(--box-shadow-lg); }
@@ -419,8 +512,45 @@
 
             <!-- Mobile Controls Group (visible on mobile only) -->
             <div class="d-flex align-items-center gap-2 d-lg-none">
+                @auth
+                    @if(auth()->user()->isInstructor() || auth()->user()->isAdmin())
+                        @php
+                            $pendingDiscussionsCountMobile = \App\Models\LessonDiscussion::query()
+                                ->when(!auth()->user()->isAdmin(), fn($q) => $q->where('instructor_id', auth()->id()))
+                                ->where('status', 'pending')
+                                ->count();
+                        @endphp
+                        <a href="{{ route('instructor.discussions.index') }}" 
+                           class="nav-icon-link text-primary"
+                           id="navbarDiscussionLinkMobile"
+                           title="استفسارات الطلاب" 
+                           aria-label="استفسارات الطلاب">
+                            <i class="fas fa-comments fs-5"></i>
+                            <span id="navbarDiscussionBadgeMobile" class="nav-notification-badge bg-danger {{ $pendingDiscussionsCountMobile > 0 ? '' : 'd-none' }}">
+                                {{ $pendingDiscussionsCountMobile > 99 ? '99+' : $pendingDiscussionsCountMobile }}
+                            </span>
+                        </a>
+                    @elseif(auth()->user()->isStudent())
+                        @php
+                            $studentUnreadRepliesMobile = \App\Models\LessonDiscussion::where('student_id', auth()->id())
+                                ->whereHas('messages', function($q) {
+                                    $q->where('user_id', '!=', auth()->id())->where('is_read', false);
+                                })->count();
+                        @endphp
+                        <a href="{{ route('student.discussions.index') }}" 
+                           class="nav-icon-link text-success"
+                           id="navbarDiscussionLinkMobile"
+                           title="استفساراتك مع المدرسين">
+                            <i class="fas fa-comments fs-5"></i>
+                            <span id="navbarDiscussionBadgeMobile" class="nav-notification-badge bg-success {{ $studentUnreadRepliesMobile > 0 ? '' : 'd-none' }}">
+                                {{ $studentUnreadRepliesMobile > 99 ? '99+' : $studentUnreadRepliesMobile }}
+                            </span>
+                        </a>
+                    @endif
+                @endauth
+
                 <!-- Theme Toggle for Mobile -->
-                <button id="theme-toggle-mobile" class="nav-link p-0 d-flex align-items-center justify-content-center" type="button" style="width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;" title="تغيير المظهر" aria-label="تغيير المظهر">
+                <button id="theme-toggle-mobile" class="nav-icon-link" type="button" title="تغيير المظهر" aria-label="تغيير المظهر">
                     <i class="fas fa-moon fs-5" id="theme-toggle-dark-icon-mobile" aria-hidden="true"></i>
                     <i class="fas fa-sun fs-5 d-none" id="theme-toggle-light-icon-mobile" aria-hidden="true"></i>
                 </button>
@@ -537,9 +667,51 @@
                 </ul>
 
                 <ul class="navbar-nav align-items-center d-none d-lg-flex">
+                    @auth
+                        @if(auth()->user()->isInstructor() || auth()->user()->isAdmin())
+                            @php
+                                $pendingDiscussionsCountNavbar = \App\Models\LessonDiscussion::query()
+                                    ->when(!auth()->user()->isAdmin(), fn($q) => $q->where('instructor_id', auth()->id()))
+                                    ->where('status', 'pending')
+                                    ->count();
+                            @endphp
+                            <li class="nav-item mx-1">
+                                <a href="{{ route('instructor.discussions.index') }}" 
+                                   class="nav-icon-link"
+                                   id="navbarDiscussionLinkDesktop"
+                                   title="استفسارات وأسئلة الطلاب" 
+                                   aria-label="استفسارات الطلاب">
+                                    <i class="fas fa-comments fs-5 text-primary"></i>
+                                    <span id="navbarDiscussionBadgeDesktop" class="nav-notification-badge bg-danger {{ $pendingDiscussionsCountNavbar > 0 ? '' : 'd-none' }}">
+                                        {{ $pendingDiscussionsCountNavbar > 99 ? '99+' : $pendingDiscussionsCountNavbar }}
+                                        <span class="visually-hidden">استفسارات جديدة</span>
+                                    </span>
+                                </a>
+                            </li>
+                        @elseif(auth()->user()->isStudent())
+                            @php
+                                $studentUnreadRepliesNavbar = \App\Models\LessonDiscussion::where('student_id', auth()->id())
+                                    ->whereHas('messages', function($q) {
+                                        $q->where('user_id', '!=', auth()->id())->where('is_read', false);
+                                    })->count();
+                            @endphp
+                            <li class="nav-item mx-1">
+                                <a href="{{ route('student.discussions.index') }}" 
+                                   class="nav-icon-link"
+                                   id="navbarDiscussionLinkDesktop"
+                                   title="استفساراتك مع المدرسين">
+                                    <i class="fas fa-comments fs-5 text-success"></i>
+                                    <span id="navbarDiscussionBadgeDesktop" class="nav-notification-badge bg-success {{ $studentUnreadRepliesNavbar > 0 ? '' : 'd-none' }}">
+                                        {{ $studentUnreadRepliesNavbar > 99 ? '99+' : $studentUnreadRepliesNavbar }}
+                                    </span>
+                                </a>
+                            </li>
+                        @endif
+                    @endauth
+
                     <!-- Theme Toggle -->
-                    <li class="nav-item mx-2">
-                        <button id="theme-toggle" class="nav-link p-0 d-flex align-items-center justify-content-center" type="button" style="width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent;" title="تغيير المظهر" aria-label="تغيير المظهر">
+                    <li class="nav-item mx-1">
+                        <button id="theme-toggle" class="nav-icon-link" type="button" title="تغيير المظهر" aria-label="تغيير المظهر">
                             <i class="fas fa-moon fs-5" id="theme-toggle-dark-icon" aria-hidden="true"></i>
                             <i class="fas fa-sun fs-5 d-none" id="theme-toggle-light-icon" aria-hidden="true"></i>
                         </button>
@@ -569,8 +741,12 @@
                             <ul class="dropdown-menu dropdown-menu-end">
                                 @if(auth()->user()->isAdmin())
                                 <li><a class="dropdown-item" href="{{ route('admin.profile') }}"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
+                                <li><a class="dropdown-item" href="{{ route('instructor.discussions.index') }}"><i class="fas fa-comments me-2 text-primary"></i>استفسارات الطلاب</a></li>
                                 @else
                                 <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
+                                @if(auth()->user()->isInstructor())
+                                <li><a class="dropdown-item" href="{{ route('instructor.discussions.index') }}"><i class="fas fa-comments me-2 text-primary"></i>استفسارات الطلاب</a></li>
+                                @endif
                                 @endif
 
                                 @if(auth()->user()->isStudent())
@@ -748,9 +924,9 @@
             }
         });
 
-        // Auto-hide alerts
+        // Auto-hide dismissible flash alerts only
         setTimeout(() => {
-            const alerts = document.querySelectorAll('.alert');
+            const alerts = document.querySelectorAll('.alert.alert-dismissible');
             alerts.forEach(alert => {
                 const bsAlert = new bootstrap.Alert(alert);
                 bsAlert.close();
@@ -1047,6 +1223,140 @@
             loadAndInitIntlTelInputs();
         });
     </script>
+
+    @auth
+    <!-- Realtime Navbar Discussions Notification System -->
+    <script>
+        (function() {
+            let lastNavbarDiscussionCount = null;
+            let isCheckingNavbarDiscussions = false;
+
+            function checkNavbarDiscussions() {
+                if (isCheckingNavbarDiscussions || document.hidden) return;
+                isCheckingNavbarDiscussions = true;
+
+                fetch('{{ route("discussions.unread-count") }}', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || typeof data.count === 'undefined') return;
+
+                    const count = data.count;
+                    const formatted = data.formatted || (count > 99 ? '99+' : count);
+
+                    const badges = [
+                        document.getElementById('navbarDiscussionBadgeDesktop'),
+                        document.getElementById('navbarDiscussionBadgeMobile')
+                    ];
+
+                    badges.forEach(badge => {
+                        if (!badge) return;
+                        if (count > 0) {
+                            badge.textContent = formatted;
+                            badge.classList.remove('d-none');
+                        } else {
+                            badge.classList.add('d-none');
+                        }
+                    });
+
+                    // Trigger gentle bounce if count increased
+                    if (lastNavbarDiscussionCount !== null && count > lastNavbarDiscussionCount) {
+                        const links = [
+                            document.getElementById('navbarDiscussionLinkDesktop'),
+                            document.getElementById('navbarDiscussionLinkMobile')
+                        ];
+                        links.forEach(link => {
+                            if (link) {
+                                link.classList.add('nav-badge-bounce');
+                                setTimeout(() => link.classList.remove('nav-badge-bounce'), 900);
+                            }
+                        });
+                    }
+
+                    lastNavbarDiscussionCount = count;
+                })
+                .catch(() => {})
+                .finally(() => {
+                    isCheckingNavbarDiscussions = false;
+                });
+            }
+
+            // Check every 4.5 seconds in background
+            setInterval(checkNavbarDiscussions, 4500);
+
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    checkNavbarDiscussions();
+                }
+            });
+        })();
+
+        @if(in_array(auth()->user()->role, ['admin', 'superadmin']))
+        (function() {
+            let isCheckingPendingPayments = false;
+
+            function checkPendingPaymentsGlobal() {
+                if (isCheckingPendingPayments || document.hidden) return;
+                isCheckingPendingPayments = true;
+
+                fetch('{{ route("payments.pending-count") }}', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || typeof data.count === 'undefined') return;
+
+                    const count = parseInt(data.count, 10);
+                    const formatted = data.formatted || (count > 99 ? '99+' : count);
+
+                    // Update sidebar badges
+                    document.querySelectorAll('.sidebar-pending-payments-badge').forEach(badge => {
+                        if (count > 0) {
+                            badge.textContent = formatted;
+                            badge.classList.remove('d-none');
+                        } else {
+                            badge.classList.add('d-none');
+                        }
+                    });
+
+                    // Update quick action box if present on dashboard
+                    const quickBadge = document.getElementById('quickActionPaymentsBadge');
+                    const quickCount = document.getElementById('quickActionPaymentsCount');
+                    if (quickBadge && quickCount) {
+                        if (count > 0) {
+                            quickCount.textContent = formatted;
+                            quickBadge.classList.remove('d-none');
+                            quickBadge.style.display = 'inline-flex';
+                        } else {
+                            quickBadge.classList.add('d-none');
+                            quickBadge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(() => {})
+                .finally(() => {
+                    isCheckingPendingPayments = false;
+                });
+            }
+
+            setInterval(checkPendingPaymentsGlobal, 6000);
+
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    checkPendingPaymentsGlobal();
+                }
+            });
+        })();
+        @endif
+    </script>
+    @endauth
         </div> <!-- Closing main-wrapper -->
     </div> <!-- Closing app-container -->
 

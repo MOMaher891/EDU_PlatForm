@@ -11,6 +11,7 @@ use App\Http\Controllers\LessonPaymentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\LessonDiscussionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -167,6 +168,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Lesson payments status update (accept/reject)
     Route::post('/lesson-payments/{payment}/status', [LessonPaymentController::class, 'updateStatus'])->name('lesson-payments.status');
+    // Lesson payments pending count (real-time badge)
+    Route::get('/lesson-payments/pending-count', [LessonPaymentController::class, 'pendingCount'])->name('lesson-payments.pending-count');
     // Lesson payments listing/show for admin
     Route::get('/lesson-payments', [LessonPaymentController::class, 'indexAdmin'])->name('lesson-payments.index');
     Route::get('/lesson-payments/{payment}', [LessonPaymentController::class, 'showAdmin'])->name('lesson-payments.show');
@@ -194,6 +197,9 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
     // Select lessons and create manual payment
     Route::get('/courses/{course}/lessons/pay', [LessonPaymentController::class, 'create'])->name('courses.lessons.pay.create');
     Route::post('/courses/{course}/lessons/pay', [LessonPaymentController::class, 'store'])->name('courses.lessons.pay.store');
+    // Purchase full course (bank transfer / manual payment)
+    Route::get('/courses/{course}/pay', [LessonPaymentController::class, 'createCoursePayment'])->name('courses.pay.create');
+    Route::post('/courses/{course}/pay', [LessonPaymentController::class, 'storeCoursePayment'])->name('courses.pay.store');
     Route::post('/courses/{course}/enroll', [StudentController::class, 'enrollCourse'])->name('courses.enroll');
     Route::get('/enrolled-courses', [StudentController::class, 'enrolledCourses'])->name('enrolled-courses.index');
     Route::get('/lessons/{lesson}/download', [StudentController::class, 'downloadLessonFile'])->name('lessons.download');
@@ -203,6 +209,14 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
     Route::post('/lessons/{lesson}/progress', [StudentController::class, 'updateLessonProgress'])->name('lessons.progress.update');
     Route::post('/lessons/{lesson}/complete', [StudentController::class, 'completeLesson'])->name('lessons.complete');
     Route::post('/lessons/{lesson}/next', [StudentController::class, 'moveToNextLesson'])->name('lessons.next');
+
+    // Lesson discussions & Chat with instructor
+    Route::post('/lessons/{lesson}/discussions', [LessonDiscussionController::class, 'sendFromLesson'])->name('lessons.discussions.send');
+    Route::get('/lessons/{lesson}/discussions', [LessonDiscussionController::class, 'getLessonDiscussion'])->name('lessons.discussions.get');
+    Route::get('/discussions', [LessonDiscussionController::class, 'indexStudent'])->name('discussions.index');
+    Route::get('/discussions/{discussion}', [LessonDiscussionController::class, 'showStudent'])->name('discussions.show');
+    Route::get('/discussions/{discussion}/messages', [LessonDiscussionController::class, 'getMessages'])->name('discussions.messages');
+    Route::post('/discussions/{discussion}/reply', [LessonDiscussionController::class, 'replyStudent'])->name('discussions.reply');
 
     // Student Exam routes
     Route::get('/exams/{exam}/take', [\App\Http\Controllers\StudentExamController::class, 'take'])->name('exams.take');
@@ -311,9 +325,16 @@ Route::middleware(['auth', 'instructor'])->prefix('instructor')->name('instructo
     // Earnings
     Route::get('/earnings', [InstructorController::class, 'earnings'])->name('earnings.index');
 
-    // Lesson payments listing/show for instructor (only own courses)
+    // Lesson payments listing/show/status for instructor (only own courses)
     Route::get('/lesson-payments', [LessonPaymentController::class, 'indexInstructor'])->name('lesson-payments.index');
     Route::get('/lesson-payments/{payment}', [LessonPaymentController::class, 'showInstructor'])->name('lesson-payments.show');
+    Route::post('/lesson-payments/{payment}/status', [LessonPaymentController::class, 'updateStatus'])->name('lesson-payments.status');
+
+    // Instructor lesson discussions / Q&A
+    Route::get('/discussions', [LessonDiscussionController::class, 'indexInstructor'])->name('discussions.index');
+    Route::get('/discussions/{discussion}', [LessonDiscussionController::class, 'showInstructor'])->name('discussions.show');
+    Route::get('/discussions/{discussion}/messages', [LessonDiscussionController::class, 'getMessages'])->name('discussions.messages');
+    Route::post('/discussions/{discussion}/reply', [LessonDiscussionController::class, 'replyInstructor'])->name('discussions.reply');
 
     // Instructor Exam routes
     Route::get('/courses/{course}/exams', [\App\Http\Controllers\ExamController::class, 'index'])->name('courses.exams.index');
@@ -418,3 +439,7 @@ Route::middleware(['auth', 'section.access'])->group(function () {
     })->name('lessons.show');
 });
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('/discussions/unread-count', [LessonDiscussionController::class, 'unreadCount'])->name('discussions.unread-count');
+    Route::get('/payments/pending-count', [LessonPaymentController::class, 'pendingCount'])->name('payments.pending-count');
+});

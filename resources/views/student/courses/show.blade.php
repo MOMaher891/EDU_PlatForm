@@ -164,12 +164,25 @@
 
                     <!-- Curriculum Tab -->
                     <div class="tab-pane fade show active" id="curriculum" role="tabpanel" data-aos="fade-up">
-                        <div class="card border-0 shadow-sm">
-                            <div class="card-body p-4">
-                                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-                                    <h2 class="h4 fw-bold mb-0">محتوى الكورس</h2>
-                                    <div class="text-muted">
-                                        <small>{{ $totalLessons }} درس • {{ $course->getFormattedDurationHours() }} ساعة</small>
+                        <div class="card border-0 shadow-sm curriculum-card">
+                            <div class="card-body p-3 p-md-4">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3 gap-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="curriculum-header-icon rounded-3 d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-layer-group fa-lg"></i>
+                                        </div>
+                                        <div>
+                                            <h2 class="h4 fw-bold mb-0">محتوى الكورس</h2>
+                                            <small class="text-muted">استكشف المجلدات والدروس والملفات المتاحة</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge curriculum-stat-pill">
+                                            <i class="fas fa-play-circle text-primary me-1"></i> {{ $totalLessons }} درس
+                                        </span>
+                                        <span class="badge curriculum-stat-pill">
+                                            <i class="fas fa-clock text-info me-1"></i> {{ $course->getFormattedDurationHours() }} ساعة
+                                        </span>
                                     </div>
                                 </div>
 
@@ -387,8 +400,31 @@
                     </div>
 
                     @auth
+                    @if(isset($pendingCoursePayment) && $pendingCoursePayment)
+                    <div class="pending-status-card p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 mb-3 shadow-sm text-center">
+                        <i class="fas fa-hourglass-half fa-2x mb-2 text-warning d-block"></i>
+                        <h6 class="fw-bold mb-1 text-dark">طلب التحاقك قيد المراجعة</h6>
+                        <p class="small text-muted mb-2">تم استلام إيصال التحويل البنكي وهو بانتظار مراجعة وتأكيد المدرس لتفعيل اشتراكك في الكورس.</p>
+                        <a href="{{ $pendingCoursePayment->attachment_url }}" target="_blank" class="btn btn-sm btn-outline-warning text-dark">
+                            <i class="fas fa-receipt me-1"></i> عرض إيصال التحويل المرفوع
+                        </a>
+                    </div>
                     <div class="d-grid gap-2 mb-3">
-                        <a href="{{ route('payment.checkout', $course) }}" class="btn btn-primary btn-lg">
+                        <button class="btn btn-secondary btn-lg" disabled>
+                            <i class="fas fa-clock me-2"></i> بانتظار موافقة المدرس
+                        </button>
+                        <a href="#" id="proceedLessonsBtn" class="btn btn-outline-success btn-lg">
+                            <i class="fas fa-list-check me-2"></i>
+                            شراء دروس محددة
+                        </a>
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-heart me-2"></i>
+                            إضافة للمفضلة
+                        </button>
+                    </div>
+                    @else
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="{{ route('student.courses.pay.create', $course) }}" class="btn btn-primary btn-lg">
                             <i class="fas fa-shopping-cart me-2"></i>
                             {{ $course->getEffectivePrice() == 0 ? 'التسجيل المجاني' : 'شراء الكورس الآن' }}
                         </a>
@@ -401,6 +437,7 @@
                             إضافة للمفضلة
                         </button>
                     </div>
+                    @endif
                     @else
                     <div class="d-grid gap-2 mb-3">
                         <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
@@ -616,6 +653,353 @@
         100% {
             transform: scale(0.95);
             box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    /* Curriculum Header & Badges */
+    .curriculum-header-icon {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(79, 70, 229, 0.25));
+        color: #6366f1;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    [data-bs-theme="dark"] .curriculum-header-icon {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(79, 70, 229, 0.35));
+        color: #818cf8;
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+    }
+
+    .curriculum-stat-pill {
+        background: rgba(99, 102, 241, 0.08);
+        color: #475569;
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        padding: 0.45rem 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    [data-bs-theme="dark"] .curriculum-stat-pill {
+        background: rgba(30, 41, 59, 0.8);
+        color: #cbd5e1;
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Student Folder Node Styling */
+    .student-folder-wrapper {
+        margin-bottom: 0.85rem;
+    }
+
+    .student-folder-header {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.85rem 1.15rem;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    [data-bs-theme="dark"] .student-folder-header {
+        background: rgba(30, 41, 59, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(8px);
+    }
+
+    .student-folder-header:hover {
+        background: #f1f5f9;
+        border-color: rgba(99, 102, 241, 0.4);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-bs-theme="dark"] .student-folder-header:hover {
+        background: rgba(51, 65, 85, 0.7);
+        border-color: rgba(99, 102, 241, 0.45);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .student-folder-header.is-open {
+        border-color: rgba(99, 102, 241, 0.45);
+        background: rgba(99, 102, 241, 0.04);
+    }
+
+    [data-bs-theme="dark"] .student-folder-header.is-open {
+        border-color: rgba(99, 102, 241, 0.55);
+        background: rgba(30, 41, 59, 0.85);
+    }
+
+    .folder-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(251, 191, 36, 0.1));
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        font-size: 1.1rem;
+        transition: all 0.25s ease;
+        flex-shrink: 0;
+    }
+
+    [data-bs-theme="dark"] .folder-icon-box {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.15));
+        border-color: rgba(245, 158, 11, 0.35);
+        color: #fbbf24;
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.15);
+    }
+
+    .student-folder-header:hover .folder-icon-box {
+        transform: scale(1.05);
+    }
+
+    .folder-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: #1e293b;
+        transition: color 0.2s ease;
+    }
+
+    [data-bs-theme="dark"] .folder-title {
+        color: #f1f5f9;
+    }
+
+    .student-folder-header:hover .folder-title {
+        color: #4f46e5;
+    }
+
+    [data-bs-theme="dark"] .student-folder-header:hover .folder-title {
+        color: #818cf8;
+    }
+
+    .folder-badge {
+        background: rgba(148, 163, 184, 0.12);
+        color: #64748b;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        font-size: 0.8rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+    }
+
+    [data-bs-theme="dark"] .folder-badge {
+        background: rgba(51, 65, 85, 0.6);
+        color: #94a3b8;
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .folder-chevron-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(99, 102, 241, 0.08);
+        color: #6366f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    [data-bs-theme="dark"] .folder-chevron-circle {
+        background: rgba(99, 102, 241, 0.18);
+        color: #a5b4fc;
+    }
+
+    .student-folder-header:hover .folder-chevron-circle {
+        background: #6366f1;
+        color: #ffffff;
+    }
+
+    .folder-children-container {
+        padding-right: 1.15rem;
+        padding-left: 0.5rem;
+        padding-top: 0.4rem;
+        position: relative;
+    }
+
+    .folder-children-container::before {
+        content: '';
+        position: absolute;
+        top: 0.5rem;
+        bottom: 0.5rem;
+        right: 0.35rem;
+        width: 2px;
+        background: linear-gradient(180deg, rgba(99, 102, 241, 0.35), rgba(99, 102, 241, 0.05));
+        border-radius: 2px;
+    }
+
+    [data-bs-theme="dark"] .folder-children-container::before {
+        background: linear-gradient(180deg, rgba(99, 102, 241, 0.5), rgba(99, 102, 241, 0.08));
+    }
+
+    /* Student Lesson Node Styling */
+    .student-lesson-card {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        border-radius: 10px;
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-bs-theme="dark"] .student-lesson-card {
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .student-lesson-card:hover {
+        transform: translateX(-4px);
+        border-color: rgba(99, 102, 241, 0.35);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-bs-theme="dark"] .student-lesson-card:hover {
+        background: rgba(30, 41, 59, 0.75);
+        border-color: rgba(99, 102, 241, 0.45);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .lesson-title-text {
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0;
+    }
+
+    [data-bs-theme="dark"] .lesson-title-text {
+        color: #f8fafc;
+    }
+
+    .lesson-type-squircle {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        background: rgba(99, 102, 241, 0.08);
+        border: 1px solid rgba(99, 102, 241, 0.12);
+        flex-shrink: 0;
+    }
+
+    [data-bs-theme="dark"] .lesson-type-squircle {
+        background: rgba(99, 102, 241, 0.15);
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .lesson-action-btn {
+        transition: all 0.2s ease;
+        font-weight: 600;
+    }
+
+    .lesson-action-btn:hover {
+        transform: scale(1.04);
+    }
+
+    /* Mobile View Refinements */
+    @media (max-width: 576px) {
+        /* Fix Navigation Tabs Wrapping */
+        .course-tabs .nav-pills {
+            display: flex;
+            flex-wrap: nowrap !important;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .course-tabs .nav-pills::-webkit-scrollbar {
+            display: none;
+        }
+
+        .course-tabs .nav-link {
+            font-size: 0.82rem !important;
+            padding: 0.45rem 0.85rem !important;
+            white-space: nowrap !important;
+            flex: 0 0 auto !important;
+        }
+
+        /* Curriculum Header on Mobile */
+        .curriculum-header-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 0.85rem;
+        }
+
+        .curriculum-stat-pill {
+            padding: 0.3rem 0.65rem;
+            font-size: 0.74rem;
+        }
+
+        /* Folder Header on Mobile */
+        .student-folder-header {
+            padding: 0.65rem 0.75rem !important;
+            border-radius: 10px;
+        }
+
+        .folder-icon-box {
+            width: 34px !important;
+            height: 34px !important;
+            font-size: 0.95rem !important;
+            border-radius: 8px !important;
+        }
+
+        .folder-title {
+            font-size: 0.88rem !important;
+        }
+
+        .folder-badge {
+            font-size: 0.72rem !important;
+            padding: 0.2rem 0.5rem !important;
+        }
+
+        .folder-chevron-circle {
+            width: 26px !important;
+            height: 26px !important;
+            font-size: 0.7rem !important;
+        }
+
+        .folder-children-container {
+            padding-right: 0.65rem !important;
+            padding-left: 0 !important;
+            padding-top: 0.35rem !important;
+        }
+
+        .folder-children-container::before {
+            right: 0.15rem !important;
+        }
+
+        /* Lesson Card on Mobile */
+        .student-lesson-card {
+            padding: 0.55rem 0.65rem !important;
+            border-radius: 9px;
+            margin-bottom: 0.35rem !important;
+        }
+
+        .lesson-type-squircle {
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 0.85rem !important;
+            border-radius: 8px !important;
+        }
+
+        .lesson-title-text {
+            font-size: 0.85rem !important;
+            line-height: 1.35 !important;
+        }
+
+        .lesson-action-btn {
+            width: 32px !important;
+            height: 32px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 50% !important;
+            flex-shrink: 0 !important;
         }
     }
 </style>

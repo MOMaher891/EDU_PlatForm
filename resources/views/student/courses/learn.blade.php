@@ -41,8 +41,8 @@
                     <button class="action-btn bookmark-btn" title="إضافة إشارة مرجعية">
                         <i class="fas fa-bookmark"></i>
                     </button>
-                    <button class="action-btn note-btn" title="إضافة ملاحظة" data-bs-toggle="modal" data-bs-target="#notesModal">
-                        <i class="fas fa-sticky-note"></i>
+                    <button class="action-btn note-btn" title="اسأل المدرس عن هذا الدرس" onclick="openDiscussionsTab()">
+                        <i class="fas fa-comment-dots"></i>
                     </button>
                     @if($currentLesson->hasVideo())
                     <button class="action-btn speed-btn" title="سرعة التشغيل">
@@ -62,6 +62,32 @@
                 <!-- Video Content -->
                 <div class="video-container">
                     <div class="video-wrapper">
+                        <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
+                        @if($prevLesson)
+                        <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
+                            class="floating-media-nav nav-prev"
+                            title="الدرس السابق: {{ $prevLesson->title }}"
+                            aria-label="الدرس السابق">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        @else
+                        <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق" aria-label="لا يوجد درس سابق">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        @endif
+
+                        @if($nextLesson)
+                        <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
+                            class="floating-media-nav nav-next"
+                            title="الدرس التالي: {{ $nextLesson->title }}"
+                            aria-label="الدرس التالي">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        @else
+                        <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي" aria-label="لا يوجد درس تالي">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        @endif
                         @if($currentLesson->hasFile() && $currentLesson->isVideo())
                         <!-- Main Video Player -->
                         <div class="enhanced-video-player">
@@ -217,7 +243,33 @@
 
                 @elseif($currentLesson->hasFile())
                 <!-- File Content -->
-                <div class="file-container">
+                <div class="file-container position-relative">
+                    <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
+                    @if($prevLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
+                        class="floating-media-nav nav-prev"
+                        title="الدرس السابق: {{ $prevLesson->title }}"
+                        aria-label="الدرس السابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    @endif
+
+                    @if($nextLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
+                        class="floating-media-nav nav-next"
+                        title="الدرس التالي: {{ $nextLesson->title }}"
+                        aria-label="الدرس التالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    @endif
                     @if($currentLesson->isImage())
                     <!-- Image Display -->
                     <div class="image-wrapper">
@@ -296,7 +348,33 @@
                 </div>
                 @elseif($currentLesson->file_type === 'quiz' && $currentLesson->exam)
                 <!-- Quiz / Exam Content Area -->
-                <div class="quiz-container p-4 rounded bg-white shadow-sm my-3 border text-center mx-auto" style="max-width: 700px;">
+                <div class="quiz-container p-4 rounded bg-white shadow-sm my-3 border text-center mx-auto position-relative" style="max-width: 700px;">
+                    <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
+                    @if($prevLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
+                        class="floating-media-nav nav-prev"
+                        title="الدرس السابق: {{ $prevLesson->title }}"
+                        aria-label="الدرس السابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    @endif
+
+                    @if($nextLesson)
+                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
+                        class="floating-media-nav nav-next"
+                        title="الدرس التالي: {{ $nextLesson->title }}"
+                        aria-label="الدرس التالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    @else
+                    <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    @endif
                     <div class="rounded-circle bg-success bg-opacity-10 p-4 text-success d-inline-block mb-3">
                         <i class="fas fa-file-signature fa-3x"></i>
                     </div>
@@ -521,7 +599,7 @@
         <div class="sidebar-content">
             <div class="content-tabs">
                 <button class="tab-btn active" data-tab="curriculum">المقرر</button>
-                <button class="tab-btn" data-tab="notes">الملاحظات</button>
+                <button class="tab-btn" data-tab="notes"><i class="fas fa-comments me-1"></i> الأسئلة والنقاش</button>
                 <button class="tab-btn" data-tab="resources">الموارد</button>
             </div>
 
@@ -545,19 +623,53 @@
                 </div>
             </div>
 
-            <!-- Notes Tab -->
+            <!-- Notes / Discussions Tab -->
             <div class="tab-content" data-tab="notes">
-                <div class="notes-section">
-                    <div class="notes-header">
-                        <h6>ملاحظات الدرس</h6>
-                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#notesModal">
-                            <i class="fas fa-plus"></i>
-                            إضافة ملاحظة
-                        </button>
+                <div class="discussion-chat-panel p-2">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom" style="border-color: rgba(255,255,255,0.08) !important;">
+                        <div>
+                            <h6 class="fw-bold mb-0 text-white" style="font-size: 0.95rem;">
+                                <i class="fas fa-comments text-primary me-1"></i> استفسارات الدرس
+                            </h6>
+                            <div class="text-secondary small" style="font-size: 0.78rem;">
+                                المدرس: {{ $course->instructor->name ?? 'مدرس الكورس' }}
+                            </div>
+                        </div>
+                        <a href="{{ route('student.discussions.index') }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2.5 rounded-2" style="font-size: 0.75rem; white-space: nowrap;">
+                            <i class="fas fa-external-link-alt me-1"></i> كل استفساراتي
+                        </a>
                     </div>
-                    <div class="notes-list" id="notesList">
-                        <!-- Notes will be loaded here -->
+
+                    <!-- Chat Stream Container -->
+                    <div class="chat-stream-box rounded-3 p-3 mb-3" id="lessonChatStream" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.1); min-height: 220px; max-height: 340px; overflow-y: auto; overflow-x: hidden;">
+                        <div class="text-center py-4 text-muted small" id="chatLoading">
+                            <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                            <div>جاري تحميل المحادثة...</div>
+                        </div>
+                        <div class="d-flex flex-column gap-2.5 w-100" id="chatMessagesList" style="display: none;">
+                            <!-- Dynamically loaded messages -->
+                        </div>
                     </div>
+
+                    <!-- Input Form -->
+                    <form id="lessonChatForm" onsubmit="handleSendLessonDiscussion(event)">
+                        <div class="mb-2">
+                            <textarea id="lessonChatMessageInput" 
+                                      class="form-control rounded-3" 
+                                      rows="2" 
+                                      placeholder="اكتب سؤالك أو استفسارك للمدرس حول هذا الدرس..." 
+                                      onkeydown="event.stopPropagation()"
+                                      required></textarea>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small" id="chatStatusText" style="font-size: 0.75rem;">
+                                <i class="fas fa-clock me-1"></i> بانتظار كتابة رسالتك
+                            </span>
+                            <button type="submit" class="btn btn-primary btn-sm px-3 py-1 rounded-3 fw-bold" id="chatSubmitBtn">
+                                <i class="fas fa-paper-plane me-1"></i> إرسال للمدرس
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
@@ -670,6 +782,191 @@
             });
         }
     })();
+
+    // Lesson Discussion / Realtime Chat Functions
+    let lastKnownMessageCount = -1;
+    let lastKnownLatestId = 0;
+    let discussionPollTimer = null;
+    let isFetchingDiscussion = false;
+
+    function renderDiscussionMessages(messages, isInitial = false) {
+        const messagesList = document.getElementById('chatMessagesList');
+        if (!messagesList) return;
+
+        messagesList.style.display = 'flex';
+        messagesList.innerHTML = '';
+
+        if (messages && messages.length > 0) {
+            messages.forEach(msg => {
+                const bubble = document.createElement('div');
+                bubble.className = `d-flex flex-column ${msg.is_me ? 'align-items-start' : 'align-items-end'} w-100 mb-2`;
+                bubble.setAttribute('data-msg-id', msg.id);
+                bubble.innerHTML = `
+                    <div style="max-width: 88%; width: fit-content;">
+                        <div class="d-flex align-items-center gap-1.5 mb-1 ${msg.is_me ? 'justify-content-start' : 'justify-content-end'}" style="font-size: 0.72rem;">
+                            <strong class="${msg.is_me ? 'text-primary' : 'text-success'}">${msg.role_label}</strong>
+                            <span class="text-muted small" style="font-size: 0.7rem;">${msg.created_at}</span>
+                        </div>
+                        <div class="p-2.5 rounded-3 shadow-sm text-break" 
+                             style="${msg.is_me 
+                                ? 'background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-radius: 12px 12px 2px 12px;' 
+                                : 'background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px 12px 12px 2px;'} 
+                                font-size: 0.85rem; line-height: 1.5; word-break: break-word; overflow-wrap: anywhere; white-space: pre-wrap;">
+                            ${escapeHtml(msg.message)}
+                        </div>
+                    </div>
+                `;
+                messagesList.appendChild(bubble);
+            });
+
+            const stream = document.getElementById('lessonChatStream');
+            if (stream) {
+                stream.scrollTop = stream.scrollHeight;
+            }
+        } else {
+            messagesList.innerHTML = `
+                <div class="text-center py-4 text-muted small">
+                    <i class="fas fa-comments fa-2x mb-2 text-primary opacity-50"></i>
+                    <div>لا توجد أسئلة سابقة حول هذا الدرس.</div>
+                    <div class="text-secondary" style="font-size: 0.8rem;">اكتب سؤالك وسيقوم المدرس بالرد عليك هنا.</div>
+                </div>
+            `;
+        }
+    }
+
+    function loadLessonDiscussion(silent = false) {
+        const lessonId = '{{ $currentLesson->id ?? "" }}';
+        if (!lessonId || isFetchingDiscussion) return;
+
+        isFetchingDiscussion = true;
+        const chatLoading = document.getElementById('chatLoading');
+        const statusText = document.getElementById('chatStatusText');
+
+        if (!silent && chatLoading && lastKnownMessageCount === -1) {
+            chatLoading.style.display = 'block';
+        }
+
+        fetch(`/student/lessons/${lessonId}/discussions`, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (chatLoading) chatLoading.style.display = 'none';
+
+            const messages = data.messages || [];
+            const latestId = data.latest_id || 0;
+
+            if (lastKnownMessageCount === -1 || messages.length !== lastKnownMessageCount || latestId !== lastKnownLatestId) {
+                renderDiscussionMessages(messages, lastKnownMessageCount === -1);
+                lastKnownMessageCount = messages.length;
+                lastKnownLatestId = latestId;
+            }
+
+            if (statusText && data.status_label) {
+                statusText.innerHTML = `<i class="fas fa-circle text-success me-1" style="font-size: 0.5rem; vertical-align: middle;"></i> ${data.status_label}`;
+            }
+        })
+        .catch(err => {
+            console.error('Error loading discussions:', err);
+            if (!silent && chatLoading) chatLoading.innerHTML = '<span class="text-danger small">تعذر تحميل المحادثة</span>';
+        })
+        .finally(() => {
+            isFetchingDiscussion = false;
+        });
+    }
+
+    function startDiscussionPolling() {
+        if (discussionPollTimer) clearInterval(discussionPollTimer);
+        discussionPollTimer = setInterval(() => {
+            if (!document.hidden) {
+                loadLessonDiscussion(true);
+            }
+        }, 3500);
+    }
+
+    function handleSendLessonDiscussion(e) {
+        e.preventDefault();
+        const lessonId = '{{ $currentLesson->id ?? "" }}';
+        const input = document.getElementById('lessonChatMessageInput');
+        const submitBtn = document.getElementById('chatSubmitBtn');
+        const statusText = document.getElementById('chatStatusText');
+
+        if (!input || !input.value.trim() || !lessonId) return;
+
+        const message = input.value.trim();
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> جاري الإرسال...';
+
+        fetch(`/student/lessons/${lessonId}/discussions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(res => res.json())
+        .then(data => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> إرسال للمدرس';
+            if (data.success) {
+                input.value = '';
+                loadLessonDiscussion(false);
+                if (statusText) {
+                    statusText.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i> تم إرسال رسالتك للمدرس</span>';
+                }
+            } else {
+                alert(data.message || 'حدث خطأ أثناء الإرسال');
+            }
+        })
+        .catch(err => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> إرسال للمدرس';
+            console.error('Send discussion error:', err);
+            alert('حدث خطأ أثناء الإرسال. يرجى المحاولة ثانية.');
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function openDiscussionsTab() {
+        const tabBtn = document.querySelector('.tab-btn[data-tab="notes"]');
+        if (tabBtn) {
+            tabBtn.click();
+            const input = document.getElementById('lessonChatMessageInput');
+            if (input) {
+                setTimeout(() => input.focus(), 250);
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabNotesBtn = document.querySelector('.tab-btn[data-tab="notes"]');
+        if (tabNotesBtn) {
+            tabNotesBtn.addEventListener('click', function() {
+                loadLessonDiscussion(false);
+            });
+        }
+        @if($currentLesson)
+        loadLessonDiscussion(false);
+        startDiscussionPolling();
+        @endif
+
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                loadLessonDiscussion(true);
+            }
+        });
+    });
 </script>
 <script src="{{ asset('js/learning-interface.js') }}"></script>
 <script>
@@ -828,6 +1125,10 @@
 
     // Keyboard shortcuts info
     document.addEventListener('keydown', function(e) {
+        const target = e.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+            return;
+        }
         if (e.key === '?') {
             e.preventDefault();
             showKeyboardShortcuts();
@@ -965,6 +1266,42 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/learning-interface.css') }}">
 <style>
+    /* Discussion Chat Panel Styling */
+    .discussion-chat-panel {
+        direction: rtl !important;
+    }
+
+    #lessonChatStream {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    #lessonChatStream::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    #lessonChatStream::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+    }
+
+    #lessonChatMessageInput {
+        background: rgba(15, 23, 42, 0.75) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        font-size: 0.88rem !important;
+        resize: none;
+    }
+
+    #lessonChatMessageInput:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+    }
+
+    #lessonChatMessageInput::placeholder {
+        color: rgba(255, 255, 255, 0.45) !important;
+    }
+
     /* Custom Curriculum Dark Theme matching user screenshot design */
     .curriculum-list {
         display: flex;
@@ -1209,10 +1546,129 @@
         color: #ef4444 !important;
     }
 
+    /* Floating Side Navigation on Player (Matches Reference Platform) */
+    .floating-media-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #2563eb;
+        color: #ffffff !important;
+        text-decoration: none !important;
+        z-index: 40;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        font-size: 1.15rem;
+    }
+
+    .floating-media-nav.nav-prev {
+        left: 0;
+        border-radius: 0 8px 8px 0;
+        border-left: none;
+    }
+
+    .floating-media-nav.nav-next {
+        right: 0;
+        border-radius: 8px 0 0 8px;
+        border-right: none;
+    }
+
+    .floating-media-nav:hover:not(.disabled) {
+        background: #1d4ed8;
+        color: #ffffff !important;
+        width: 42px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+    }
+
+    .floating-media-nav.nav-prev:hover:not(.disabled) {
+        transform: translateY(-50%) translateX(2px);
+    }
+
+    .floating-media-nav.nav-next:hover:not(.disabled) {
+        transform: translateY(-50%) translateX(-2px);
+    }
+
+    .floating-media-nav.disabled {
+        background: rgba(30, 41, 59, 0.5) !important;
+        color: rgba(255, 255, 255, 0.3) !important;
+        border-color: rgba(255, 255, 255, 0.05);
+        cursor: not-allowed;
+        box-shadow: none;
+        pointer-events: none;
+    }
+
+    @media (max-width: 576px) {
+        .floating-media-nav {
+            width: 32px;
+            height: 46px;
+            font-size: 1rem;
+        }
+        .floating-media-nav:hover:not(.disabled) {
+            width: 36px;
+        }
+    }
+
+    /* Layout: Content (Video/Player) at the TOP, Course Curriculum (Sidebar) BELOW on Tablets & Mobile */
+    @media (max-width: 1200px) {
+        .learning-interface {
+            display: flex !important;
+            flex-direction: column !important;
+            height: auto !important;
+        }
+
+        .content-section {
+            order: 1 !important;
+            width: 100% !important;
+            margin: 0 0 20px 0 !important;
+        }
+
+        .course-sidebar {
+            order: 2 !important;
+            width: 100% !important;
+            margin: 0 0 20px 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        .sidebar-toggle-trigger {
+            display: none !important;
+        }
+    }
+
     /* Responsive Mobile Layout Adjustments */
     @media (max-width: 768px) {
         .learning-interface {
             padding: 8px !important;
+            flex-direction: column !important;
+            height: auto !important;
+        }
+
+        .content-section {
+            order: 1 !important;
+            margin: 0 0 15px 0 !important;
+            border-radius: 12px !important;
+            width: 100% !important;
+        }
+
+        .content-container {
+            padding: 12px !important;
+        }
+
+        .course-sidebar {
+            order: 2 !important;
+            margin: 0 0 15px 0 !important;
+            border-radius: 12px !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
         }
 
         .learning-content {
@@ -2387,13 +2843,19 @@
     /* Responsive Design */
     @media (max-width: 768px) {
         .learning-interface {
-            flex-direction: column;
-            height: auto;
+            display: flex !important;
+            flex-direction: column !important;
+            height: auto !important;
+        }
+
+        .content-section {
+            order: 1 !important;
         }
 
         .course-sidebar {
-            width: 100%;
-            margin: 0 20px 20px 20px;
+            order: 2 !important;
+            width: 100% !important;
+            margin: 0 0 20px 0 !important;
             height: auto !important;
             max-height: none !important;
             overflow: visible !important;

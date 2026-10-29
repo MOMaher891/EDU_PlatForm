@@ -69,6 +69,10 @@ class AdminController extends Controller
                 ->take(10)
                 ->get();
 
+            // Pending Payments
+            $pendingPaymentsCount = \App\Models\LessonPayment::where('status', 0)->count()
+                + \App\Models\Payment::where('status', 'pending')->count();
+
             return view('admin.dashboard', compact(
                 'totalUsers',
                 'totalCourses',
@@ -79,7 +83,8 @@ class AdminController extends Controller
                 'recentEnrollments',
                 'monthlyStats',
                 'topCourses',
-                'recentActivities'
+                'recentActivities',
+                'pendingPaymentsCount'
             ));
         } catch (\Exception $e) {
             Log::error('Error in admin dashboard: ' , [

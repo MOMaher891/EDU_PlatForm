@@ -168,7 +168,13 @@
                                 </div>
                                 <span class="quick-action-label">التصنيفات</span>
                             </a>
-                            <a href="{{ route('admin.lesson-payments.index') }}" class="quick-action-card action-payments">
+                            <a href="{{ route('admin.lesson-payments.index') }}" class="quick-action-card action-payments position-relative" id="quickActionPaymentsCard">
+                                <span id="quickActionPaymentsBadge" 
+                                      class="pending-payments-pill {{ ($pendingPaymentsCount ?? 0) > 0 ? '' : 'd-none' }}" 
+                                      title="مدفوعات قيد المراجعة والانتظار">
+                                    <i class="fas fa-clock" style="font-size: 0.62rem;"></i>
+                                    <span id="quickActionPaymentsCount">{{ ($pendingPaymentsCount ?? 0) > 99 ? '99+' : ($pendingPaymentsCount ?? 0) }}</span>
+                                </span>
                                 <div class="quick-action-icon">
                                     <i class="fas fa-credit-card"></i>
                                 </div>
@@ -442,6 +448,43 @@
     .action-reports .quick-action-icon { background: rgba(139, 92, 246, 0.12); color: #7c3aed; }
     .action-settings .quick-action-icon { background: rgba(100, 116, 139, 0.12); color: #475569; }
 
+    /* Pending Payments Notification Badge */
+    .quick-action-card.action-payments {
+        position: relative;
+    }
+    .pending-payments-pill {
+        position: absolute;
+        top: 6px;
+        inset-inline-end: 6px;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff !important;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.18rem 0.52rem;
+        border-radius: 999px;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 3.5px;
+        z-index: 5;
+        border: 2px solid #ffffff;
+        animation: pulsePaymentsBadge 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        pointer-events: none;
+        transition: transform 0.25s ease;
+    }
+    [data-bs-theme="dark"] .pending-payments-pill {
+        border-color: #1e293b;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.55);
+    }
+    @keyframes pulsePaymentsBadge {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.08);
+        }
+    }
+
     /* Hover effects */
     .quick-action-card:hover {
         transform: translateY(-4px);
@@ -625,6 +668,63 @@
             }
         }
     });
+
+    // Realtime Pending Payments Polling
+    (function() {
+        let lastCount = {{ (int) ($pendingPaymentsCount ?? 0) }};
+        let isPolling = false;
+
+        function checkPendingPayments() {
+            if (isPolling || document.hidden) return;
+            isPolling = true;
+
+            fetch('{{ route("payments.pending-count") }}', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data || typeof data.count === 'undefined') return;
+
+                const count = parseInt(data.count, 10);
+                const formatted = data.formatted || (count > 99 ? '99+' : count);
+                const badge = document.getElementById('quickActionPaymentsBadge');
+                const countText = document.getElementById('quickActionPaymentsCount');
+
+                if (badge && countText) {
+                    if (count > 0) {
+                        countText.textContent = formatted;
+                        badge.classList.remove('d-none');
+                        badge.style.display = 'inline-flex';
+
+                        if (count > lastCount) {
+                            badge.animate([
+                                { transform: 'scale(1)' },
+                                { transform: 'scale(1.25)' },
+                                { transform: 'scale(1)' }
+                            ], { duration: 400, iterations: 2 });
+                        }
+                    } else {
+                        badge.classList.add('d-none');
+                        badge.style.display = 'none';
+                    }
+                }
+                lastCount = count;
+            })
+            .catch(err => console.debug('Pending payments check:', err))
+            .finally(() => {
+                isPolling = false;
+            });
+        }
+
+        // Poll every 8 seconds
+        setInterval(checkPendingPayments, 8000);
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) checkPendingPayments();
+        });
+    })();
 </script>
 @endpush
 @endsection

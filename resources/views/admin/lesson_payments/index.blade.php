@@ -49,8 +49,8 @@
                         <th>#</th>
                         <th>الطالب</th>
                         <th>الكورس</th>
-                        <th>المجلد</th>
-                        <th>الدروس</th>
+                        <th>نوع الشراء</th>
+                        <th>المحتوى المختار</th>
                         <th>الإجمالي</th>
                         <th>الحالة</th>
                         <th>التاريخ</th>
@@ -63,12 +63,24 @@
                             <td>{{ $payment->id }}</td>
                             <td>{{ $payment->student->name ?? '-' }}</td>
                             <td>{{ $payment->course->title ?? '-' }}</td>
-                            <td>{{ $payment->sections_names }}</td>
-                            <td>{{ $payment->lessons_names }}</td>
+                            <td>
+                                @if($payment->is_full_course)
+                                    <span class="badge bg-primary">الكورس كاملاً</span>
+                                @else
+                                    <span class="badge bg-secondary">دروس محددة</span>
+                                @endif
+                            </td>
+                            <td style="max-width: 250px;">
+                                @if($payment->is_full_course)
+                                    <span class="text-muted small">وصول شامل لكل محتويات الكورس</span>
+                                @else
+                                    <span class="text-truncate d-block small" title="{{ $payment->lessons_names }}">{{ $payment->lessons_names }}</span>
+                                @endif
+                            </td>
                             <td>{{ number_format($payment->total_cost, 2) }}</td>
                             <td>
                                 @php $status = (int) $payment->status; @endphp
-                                <span class="badge {{ $status === 0 ? 'bg-warning' : ($status === 1 ? 'bg-success' : 'bg-danger') }}">
+                                <span class="badge {{ $status === 0 ? 'bg-warning text-dark' : ($status === 1 ? 'bg-success' : 'bg-danger') }}">
                                     {{ $status === 0 ? 'قيد المراجعة' : ($status === 1 ? 'مقبول' : 'مرفوض') }}
                                 </span>
                             </td>

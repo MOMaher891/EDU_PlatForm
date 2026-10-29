@@ -1196,14 +1196,21 @@
 /* Responsive Design */
 @media (max-width: 1200px) {
     .learning-interface {
-        flex-direction: column;
-        height: auto;
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+    }
+
+    .content-section {
+        order: 1 !important;
+        width: 100% !important;
+        margin: 0 0 20px 0 !important;
     }
 
     .course-sidebar {
-        width: 100%;
-        margin: 0 20px 20px 20px;
-        order: -1;
+        order: 2 !important;
+        width: 100% !important;
+        margin: 0 0 20px 0 !important;
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
@@ -1216,10 +1223,6 @@
 
     .tab-content {
         overflow-y: visible !important;
-    }
-
-    .content-section {
-        margin: 0 20px 20px 20px;
     }
 }
 
