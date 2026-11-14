@@ -348,143 +348,155 @@
                 </div>
                 @elseif($currentLesson->file_type === 'quiz' && $currentLesson->exam)
                 <!-- Quiz / Exam Content Area -->
-                <div class="quiz-container p-4 rounded bg-white shadow-sm my-3 border text-center mx-auto position-relative" style="max-width: 700px;">
-                    <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
-                    @if($prevLesson)
-                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
-                        class="floating-media-nav nav-prev"
-                        title="الدرس السابق: {{ $prevLesson->title }}"
-                        aria-label="الدرس السابق">
-                        <i class="fas fa-chevron-left"></i>
-                    </a>
-                    @else
-                    <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    @endif
-
-                    @if($nextLesson)
-                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
-                        class="floating-media-nav nav-next"
-                        title="الدرس التالي: {{ $nextLesson->title }}"
-                        aria-label="الدرس التالي">
-                        <i class="fas fa-chevron-right"></i>
-                    </a>
-                    @else
-                    <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                    @endif
-                    <div class="rounded-circle bg-success bg-opacity-10 p-4 text-success d-inline-block mb-3">
-                        <i class="fas fa-file-signature fa-3x"></i>
-                    </div>
-                    <h3 class="fw-bold text-dark mb-2">{{ $currentLesson->exam->title }}</h3>
-                    @if($currentLesson->exam->description)
-                    <p class="text-secondary mb-4">{{ $currentLesson->exam->description }}</p>
-                    @endif
-
-                    <div class="row justify-content-center g-3 mb-4">
-                        <div class="col-md-3 col-6">
-                            <div class="p-2 border rounded bg-light">
-                                <span class="text-secondary small d-block">الزمن المتاح</span>
-                                <strong class="text-dark fs-5 font-monospace">{{ $currentLesson->exam->duration_minutes }} دقيقة</strong>
+                <div class="quiz-container my-3 mx-auto position-relative" style="max-width: 760px;">
+                    <!-- Main Exam Hero Card -->
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden exam-hero-card">
+                        <div class="card-body p-4 p-md-5 text-center">
+                            
+                            <div class="exam-icon-badge mb-3 d-inline-flex align-items-center justify-content-center">
+                                <i class="fas fa-file-signature fa-2x"></i>
                             </div>
-                        </div>
-                        <div class="col-md-3 col-6">
-                            <div class="p-2 border rounded bg-light">
-                                <span class="text-secondary small d-block">الدرجة الكلية</span>
-                                <strong class="text-dark fs-5 font-monospace">{{ (float)$currentLesson->exam->total_marks }} درجة</strong>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill fs-7 fw-bold">
+                                    <i class="fas fa-graduation-cap me-1"></i> اختبار تقييمي شامل
+                                </span>
                             </div>
-                        </div>
-                        <div class="col-md-3 col-6">
-                            <div class="p-2 border rounded bg-light">
-                                <span class="text-secondary small d-block">نسبة النجاح</span>
-                                <strong class="text-dark fs-5 font-monospace">{{ $currentLesson->exam->pass_percentage }}%</strong>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-6">
-                            <div class="p-2 border rounded bg-light">
-                                <span class="text-secondary small d-block">أقصى محاولات</span>
-                                <strong class="text-dark fs-5 font-monospace">{{ $currentLesson->exam->max_attempts }} محاولات</strong>
-                            </div>
-                        </div>
-                    </div>
 
-                    @php
-                    $attemptsCount = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
-                    ->where('student_id', auth()->id())
-                    ->where('status', '!=', 'in_progress')
-                    ->count();
+                            <h2 class="fw-bold mb-2 exam-main-title">{{ $currentLesson->exam->title }}</h2>
 
-                    $activeAttempt = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
-                    ->where('student_id', auth()->id())
-                    ->where('status', 'in_progress')
-                    ->first();
-
-                    $bestAttempt = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
-                    ->where('student_id', auth()->id())
-                    ->where('status', 'completed')
-                    ->orderByDesc('percentage')
-                    ->first();
-                    @endphp
-
-                    @if($bestAttempt)
-                    <div class="alert alert-info border-0 d-inline-block py-2 px-4 mb-4 small font-monospace">
-                        <i class="fas fa-trophy me-1"></i> أفضل نتيجة لك: {{ (float)$bestAttempt->score }} / {{ (float)$currentLesson->exam->total_marks }} ({{ $bestAttempt->percentage }}%)
-                        @if($bestAttempt->percentage >= $currentLesson->exam->pass_percentage)
-                        <span class="badge bg-success ms-2"><i class="fas fa-check"></i> ناجح</span>
-                        @else
-                        <span class="badge bg-danger ms-2"><i class="fas fa-times"></i> راسب</span>
-                        @endif
-                    </div>
-                    @endif
-
-                    <div class="d-flex justify-content-center gap-3">
-                        @if($bestAttempt && $currentLesson->exam->canShowAnswers())
-                        <a href="{{ route('student.exams.review', $bestAttempt) }}" class="btn btn-outline-info btn-lg px-4 fw-bold">
-                            <i class="fas fa-eye me-1"></i> عرض الإجابات
-                        </a>
-                        @endif
-
-                        @if($activeAttempt)
-                        <a href="{{ route('student.exams.take', $currentLesson->exam) }}" class="btn btn-warning btn-lg px-5 fw-bold text-white">
-                            <i class="fas fa-play-circle me-1"></i> استئناف محاولة الاختبار
-                        </a>
-                        @elseif($attemptsCount < $currentLesson->exam->max_attempts)
-                            @php
-                            $hasPassed = $bestAttempt && ($bestAttempt->percentage >= $currentLesson->exam->pass_percentage);
-                            @endphp
-                            <a href="{{ route('student.exams.take', $currentLesson->exam) }}" class="btn btn-success btn-lg px-5 fw-bold text-white">
-                                <i class="fas fa-play-circle me-1"></i> {{ $hasPassed ? 'تحسين درجات الامتحان' : 'بدء الاختبار الآن' }}
-                            </a>
-                            @else
-                            <button class="btn btn-secondary btn-lg px-5 fw-bold cursor-not-allowed" disabled>
-                                <i class="fas fa-ban me-1"></i> تم استهلاك جميع المحاولات
-                            </button>
+                            @if($currentLesson->exam->description && trim($currentLesson->exam->description) !== trim($currentLesson->exam->title))
+                            <p class="text-muted mb-4 fs-6 exam-description" style="max-width: 580px; margin: 0 auto;">
+                                {{ $currentLesson->exam->description }}
+                            </p>
                             @endif
+
+                            <!-- 4 Modern Stat Badges -->
+                            <div class="row g-3 justify-content-center my-4">
+                                <div class="col-6 col-md-3">
+                                    <div class="exam-stat-card p-3 rounded-3 text-center">
+                                        <i class="fas fa-stopwatch text-primary mb-1 fs-5"></i>
+                                        <span class="d-block text-muted small fw-medium">الزمن المتاح</span>
+                                        <strong class="fs-5 font-monospace stat-value">{{ $currentLesson->exam->duration_minutes }} <small class="fs-7">دقيقة</small></strong>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="exam-stat-card p-3 rounded-3 text-center">
+                                        <i class="fas fa-award text-warning mb-1 fs-5"></i>
+                                        <span class="d-block text-muted small fw-medium">الدرجة الكلية</span>
+                                        <strong class="fs-5 font-monospace stat-value">{{ (float)$currentLesson->exam->total_marks }} <small class="fs-7">درجة</small></strong>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="exam-stat-card p-3 rounded-3 text-center">
+                                        <i class="fas fa-chart-line text-success mb-1 fs-5"></i>
+                                        <span class="d-block text-muted small fw-medium">نسبة النجاح</span>
+                                        <strong class="fs-5 font-monospace stat-value">{{ $currentLesson->exam->pass_percentage }}%</strong>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="exam-stat-card p-3 rounded-3 text-center">
+                                        <i class="fas fa-redo text-info mb-1 fs-5"></i>
+                                        <span class="d-block text-muted small fw-medium">أقصى محاولات</span>
+                                        <strong class="fs-5 font-monospace stat-value">{{ $currentLesson->exam->max_attempts }} <small class="fs-7">محاولات</small></strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @php
+                            $attemptsCount = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
+                                ->where('student_id', auth()->id())
+                                ->where('status', '!=', 'in_progress')
+                                ->count();
+
+                            $activeAttempt = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
+                                ->where('student_id', auth()->id())
+                                ->where('status', 'in_progress')
+                                ->first();
+
+                            $bestAttempt = \App\Models\ExamAttempt::where('exam_id', $currentLesson->exam->id)
+                                ->where('student_id', auth()->id())
+                                ->where('status', 'completed')
+                                ->orderByDesc('percentage')
+                                ->first();
+                            @endphp
+
+                            <!-- Best Attempt Status Banner (if attempted) -->
+                            @if($bestAttempt)
+                            <div class="exam-result-banner p-3 rounded-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2 text-start">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="result-trophy-icon">
+                                        <i class="fas fa-trophy fa-lg text-warning"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold mb-0">أفضل نتيجة محققة:</div>
+                                        <div class="small text-muted font-monospace">
+                                            {{ (float)$bestAttempt->score }} من {{ (float)$currentLesson->exam->total_marks }} درجة ({{ $bestAttempt->percentage }}%)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    @if($bestAttempt->percentage >= $currentLesson->exam->pass_percentage)
+                                    <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill fs-7 fw-bold">
+                                        <i class="fas fa-check-circle me-1"></i> تم الاجتياز بنجاح
+                                    </span>
+                                    @else
+                                    <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill fs-7 fw-bold">
+                                        <i class="fas fa-times-circle me-1"></i> لم يتم الاجتياز بعد
+                                    </span>
+                                    @endif
+                                </div>
+                            </div>
+                            @endif
+
+                            <!-- Main CTA Actions -->
+                            <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap pt-2">
+                                @if($bestAttempt && $currentLesson->exam->canShowAnswers())
+                                <a href="{{ route('student.exams.review', $bestAttempt) }}" class="btn btn-outline-info btn-lg px-4 py-2 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-2">
+                                    <i class="fas fa-eye"></i>
+                                    <span>عرض الإجابات</span>
+                                </a>
+                                @endif
+
+                                @if($activeAttempt)
+                                <a href="{{ route('student.exams.take', $currentLesson->exam) }}" class="btn btn-warning btn-lg px-5 py-2 rounded-pill fw-bold text-dark shadow-sm d-inline-flex align-items-center gap-2">
+                                    <i class="fas fa-play-circle"></i>
+                                    <span>استئناف محاولة الاختبار</span>
+                                </a>
+                                @elseif($attemptsCount < $currentLesson->exam->max_attempts)
+                                    @php
+                                    $hasPassed = $bestAttempt && ($bestAttempt->percentage >= $currentLesson->exam->pass_percentage);
+                                    @endphp
+                                    <a href="{{ route('student.exams.take', $currentLesson->exam) }}" class="btn btn-success btn-lg px-5 py-2 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-2 text-white">
+                                        <i class="fas fa-play-circle"></i>
+                                        <span>{{ $hasPassed ? 'تحسين درجات الامتحان' : 'بدء الاختبار الآن' }}</span>
+                                    </a>
+                                @else
+                                    <button class="btn btn-secondary btn-lg px-5 py-2 rounded-pill fw-bold cursor-not-allowed" disabled>
+                                        <i class="fas fa-ban me-1"></i> تم استهلاك جميع المحاولات
+                                    </button>
+                                @endif
+                            </div>
+
+                        </div>
+
+                        <!-- Integrated Clean Horizontal Footer Navigation (Next / Prev) -->
+                        <div class="card-footer py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2 exam-card-footer border-top">
+                            <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" id="prevLesson" {{ !$prevLesson ? 'disabled' : '' }}>
+                                <i class="fas fa-chevron-right"></i>
+                                <span>الدرس السابق</span>
+                            </button>
+
+                            <span class="text-muted small">
+                                الدرس {{ $currentLesson->order_index }}
+                            </span>
+
+                            <button type="button" class="btn btn-sm btn-primary px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" id="nextLesson" {{ !$nextLesson ? 'disabled' : '' }}>
+                                <span>الدرس التالي</span>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Lesson Navigation - Under Quiz -->
-                <div class="lesson-navigation mt-3">
-                    <button class="nav-btn prev-btn" id="prevLesson" {{ !$prevLesson ? 'disabled' : '' }}>
-                        <i class="fas fa-chevron-left"></i>
-                        الدرس السابق
-                    </button>
-
-                    <div class="lesson-actions">
-                        <button class="action-btn note-btn" title="إضافة ملاحظة" data-bs-toggle="modal" data-bs-target="#notesModal">
-                            <i class="fas fa-sticky-note"></i>
-                        </button>
-                        <button class="action-btn fullscreen-btn" title="ملء الشاشة" onclick="toggleFullscreen()">
-                            <i class="fas fa-expand"></i>
-                        </button>
-                    </div>
-
-                    <button class="nav-btn next-btn" id="nextLesson" {{ !$nextLesson ? 'disabled' : '' }}>
-                        الدرس التالي
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
                 </div>
                 @endif
             </div>
@@ -501,6 +513,7 @@
             </div>
             @endif
 
+            @if($currentLesson->file_type !== 'quiz')
             <!-- Progress Controls (Unified for all media types) -->
             <div class="progress-controls-unified mb-4 p-4 rounded-4 shadow-sm border"
                 style="backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
@@ -539,6 +552,7 @@
                     </button>
                 </div>
             </div>
+            @endif
             @else
             <div class="no-lesson-placeholder">
                 <i class="fas fa-play-circle fa-5x text-muted"></i>
@@ -1279,6 +1293,77 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/learning-interface.css') }}">
 <style>
+    /* Quiz Hero Card Theme Styling */
+    .exam-hero-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06) !important;
+    }
+    .exam-main-title {
+        color: #0f172a;
+    }
+    .exam-icon-badge {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+    }
+    .exam-stat-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .exam-stat-card:hover {
+        transform: translateY(-2px);
+        border-color: #cbd5e1;
+    }
+    .exam-stat-card .stat-value {
+        color: #1e293b;
+    }
+    .exam-result-banner {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+    }
+    .exam-card-footer {
+        background: #f8fafc;
+        border-top-color: #e2e8f0 !important;
+    }
+
+    /* Dark Theme Overrides for Exam Card */
+    [data-bs-theme="dark"] .exam-hero-card {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+    }
+    [data-bs-theme="dark"] .exam-main-title {
+        color: #f8fafc !important;
+    }
+    [data-bs-theme="dark"] .exam-icon-badge {
+        background: rgba(16, 185, 129, 0.2) !important;
+        color: #34d399 !important;
+    }
+    [data-bs-theme="dark"] .exam-stat-card {
+        background: rgba(15, 23, 42, 0.6) !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-bs-theme="dark"] .exam-stat-card:hover {
+        border-color: rgba(99, 102, 241, 0.4) !important;
+    }
+    [data-bs-theme="dark"] .exam-stat-card .stat-value {
+        color: #f8fafc !important;
+    }
+    [data-bs-theme="dark"] .exam-result-banner {
+        background: rgba(16, 185, 129, 0.1) !important;
+        border-color: rgba(16, 185, 129, 0.25) !important;
+        color: #f8fafc !important;
+    }
+    [data-bs-theme="dark"] .exam-card-footer {
+        background: rgba(15, 23, 42, 0.5) !important;
+        border-top-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
     /* Discussion Chat Panel Styling */
     .discussion-chat-panel {
         direction: rtl !important;

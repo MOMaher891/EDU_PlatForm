@@ -187,6 +187,7 @@
         .navbar-brand {
             font-weight: 700;
             font-size: 1.5rem;
+            white-space: nowrap !important;
             color: #3730a3 !important;
             background: linear-gradient(135deg, #4338ca, #0284c7);
             -webkit-background-clip: text;
@@ -194,11 +195,50 @@
             background-clip: text;
         }
 
+        .navbar-nav {
+            align-items: center;
+            gap: 2px;
+        }
+
         .nav-link {
             font-weight: 600;
             color: #1e293b !important;
+            white-space: nowrap !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px;
+            padding: 6px 12px !important;
+            border-radius: 8px;
             transition: all 0.3s ease;
             position: relative;
+        }
+
+        .user-nav-pill {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            transition: all 0.2s ease;
+        }
+        .user-nav-pill:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.35);
+        }
+        [data-bs-theme="dark"] .user-nav-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        [data-bs-theme="dark"] .user-nav-pill:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .dropdown-menu {
+            border-radius: 14px !important;
+            padding: 8px !important;
+            min-width: 230px !important;
+        }
+        .dropdown-item {
+            border-radius: 8px !important;
+            padding: 8px 14px !important;
+            font-weight: 500;
         }
 
         .nav-link:hover {
@@ -641,29 +681,6 @@
                             <li><a class="dropdown-item text-start" href="{{ route('compliance.refund') }}">سياسة الاسترجاع</a></li>
                         </ul>
                     </li>
-                    @auth
-                        @if(auth()->user()->isStudent())
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}" href="{{ route('student.dashboard') }}">
-                                    <i class="fas fa-tachometer-alt me-1"></i>
-                                    لوحة التحكم
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('student.enrolled-courses.index') ? 'active' : '' }}" href="{{ route('student.enrolled-courses.index') }}">
-                                    <i class="fas fa-graduation-cap me-1"></i>
-                                    كورساتي
-                                </a>
-                            </li>
-                        @elseif(auth()->user()->isAdmin())
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('admin.dashboard') }}">
-                                    <i class="fas fa-cog me-1"></i>
-                                    إدارة النظام
-                                </a>
-                            </li>
-                        @endif
-                    @endauth
                 </ul>
 
                 <ul class="navbar-nav align-items-center d-none d-lg-flex">
@@ -731,38 +748,47 @@
                         </li>
                     @else
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-label="قائمة حسابي الشخصي">
+                            <a class="nav-link dropdown-toggle user-nav-pill d-flex align-items-center py-1 px-3 rounded-pill" href="#" role="button" data-bs-toggle="dropdown" aria-label="قائمة حسابي الشخصي">
                                 <div class="avatar me-2">
                                     <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=6366f1&color=fff"
-                                         class="rounded-circle" width="32" height="32" alt="صورة المستخدم">
+                                         class="rounded-circle" width="30" height="30" alt="صورة المستخدم">
                                 </div>
-                                {{ auth()->user()->name }}
+                                <span class="fw-semibold">{{ auth()->user()->name }}</span>
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                @if(auth()->user()->isAdmin())
-                                <li><a class="dropdown-item" href="{{ route('admin.profile') }}"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
-                                <li><a class="dropdown-item" href="{{ route('instructor.discussions.index') }}"><i class="fas fa-comments me-2 text-primary"></i>استفسارات الطلاب</a></li>
-                                @else
-                                <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
-                                @if(auth()->user()->isInstructor())
-                                <li><a class="dropdown-item" href="{{ route('instructor.discussions.index') }}"><i class="fas fa-comments me-2 text-primary"></i>استفسارات الطلاب</a></li>
-                                @endif
-                                @endif
-
-                                @if(auth()->user()->isStudent())
-                                <li><a class="dropdown-item" href="{{ route('student.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-success"></i>لوحة التحكم</a></li>
-                                <li><a class="dropdown-item" href="{{ route('student.enrolled-courses.index') }}"><i class="fas fa-graduation-cap me-2 text-primary"></i>كورساتي</a></li>
-                                @endif
+                            <ul class="dropdown-menu dropdown-menu-end mt-2 shadow-lg border-0 py-2">
+                                <li class="dropdown-header text-start py-2 px-3 border-bottom mb-2">
+                                    <div class="fw-bold fs-6">{{ auth()->user()->name }}</div>
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mt-1">
+                                        <small class="text-muted font-monospace text-truncate" style="max-width: 140px;">{{ auth()->user()->email }}</small>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary py-1 px-2 rounded-pill fs-7">
+                                            {{ auth()->user()->isAdmin() ? 'مدير' : (auth()->user()->isInstructor() ? 'مدرس' : 'طالب') }}
+                                        </span>
+                                    </div>
+                                </li>
 
                                 @if(auth()->user()->isAdmin())
-                                 <li><a class="dropdown-item" href="{{ route('admin.exams.index') }}"><i class="fas fa-file-signature me-2"></i>إدارة الامتحانات</a></li>
-                                 <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i class="fas fa-cog me-2"></i>إعدادات النظام</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.payment-gateways.index') }}"><i class="fas fa-wallet me-2"></i>بوابات الدفع الإلكتروني</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.transactions.index') }}"><i class="fas fa-file-invoice-dollar me-2"></i>سجل المعاملات والمدفوعات</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}"><i class="fas fa-chart-pie me-2 text-primary"></i>لوحة الإدارة</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('admin.profile') }}"><i class="fas fa-user me-2 text-info"></i>الملف الشخصي</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('instructor.discussions.index') }}"><i class="fas fa-comments me-2 text-success"></i>استفسارات الطلاب</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('admin.exams.index') }}"><i class="fas fa-file-signature me-2 text-warning"></i>إدارة الامتحانات</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('admin.settings.index') }}"><i class="fas fa-cog me-2 text-secondary"></i>إعدادات النظام</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('admin.payment-gateways.index') }}"><i class="fas fa-wallet me-2 text-success"></i>بوابات الدفع الإلكتروني</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('admin.transactions.index') }}"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i>سجل المعاملات والمدفوعات</a></li>
+                                @elseif(auth()->user()->isInstructor())
+                                <li><a class="dropdown-item py-2" href="{{ route('instructor.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-success"></i>لوحة التحكم</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('profile.edit') }}"><i class="fas fa-user me-2 text-info"></i>الملف الشخصي</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('instructor.courses.index') }}"><i class="fas fa-book-open me-2 text-primary"></i>إدارة دوراتي</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('instructor.discussions.index') }}"><i class="fas fa-comments me-2 text-warning"></i>استفسارات الطلاب</a></li>
+                                @elseif(auth()->user()->isStudent())
+                                <li><a class="dropdown-item py-2" href="{{ route('student.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-success"></i>لوحة التحكم</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('student.enrolled-courses.index') }}"><i class="fas fa-graduation-cap me-2 text-primary"></i>كورساتي المسجلة</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('profile.edit') }}"><i class="fas fa-user-circle me-2 text-info"></i>الملف الشخصي</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('student.discussions.index') }}"><i class="fas fa-comments me-2 text-warning"></i>استفساراتي مع المدرسين</a></li>
                                 @endif
-                                <li><hr class="dropdown-divider"></li>
+
+                                <li><hr class="dropdown-divider my-2"></li>
                                 <li>
-                                    <a class="dropdown-item text-danger" href="{{ route('logout') }}"
+                                    <a class="dropdown-item text-danger py-2" href="{{ route('logout') }}"
                                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                         <i class="fas fa-sign-out-alt me-2"></i>
                                         تسجيل الخروج

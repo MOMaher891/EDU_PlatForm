@@ -126,7 +126,7 @@
         <!-- Questions Editor -->
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm bg-white mb-4">
-                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center exam-builder-sticky-header">
                     <h5 class="fw-bold text-dark mb-0"><i class="fas fa-list-ol me-2 text-primary"></i> أسئلة الاختبار (<span x-text="questions.length"></span>)</h5>
                     <div class="d-flex gap-2">
                         <button type="button" @click="addQuestion('mcq')" class="btn btn-sm btn-outline-primary">
@@ -145,12 +145,23 @@
                     <div x-show="questions.length === 0" class="text-center py-5">
                         <i class="fas fa-question-circle fa-3x text-muted opacity-30 mb-3"></i>
                         <h6 class="text-muted">لا يوجد أسئلة مضافة في هذا الاختبار بعد</h6>
-                        <p class="text-secondary small mb-3">اختر أحد أنواع الأسئلة من القائمة في الأعلى لبدء الإضافة.</p>
+                        <p class="text-secondary small mb-3">اختر أحد أنواع الأسئلة من القائمة في الأعلى أو من هنا لبدء الإضافة:</p>
+                        <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+                            <button type="button" @click="addQuestion('mcq')" class="btn btn-outline-primary px-3 py-2 fw-semibold shadow-sm">
+                                <i class="fas fa-plus me-1"></i> خيار متعدد (MCQ)
+                            </button>
+                            <button type="button" @click="addQuestion('true_false')" class="btn btn-outline-success px-3 py-2 fw-semibold shadow-sm">
+                                <i class="fas fa-plus me-1"></i> صح / خطأ (T/F)
+                            </button>
+                            <button type="button" @click="addQuestion('essay')" class="btn btn-outline-info px-3 py-2 fw-semibold shadow-sm">
+                                <i class="fas fa-plus me-1"></i> سؤال مقالي (Essay)
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Questions List -->
                     <template x-for="(question, qIndex) in questions" :key="qIndex">
-                        <div class="card border border-light shadow-sm p-3 mb-4 bg-light bg-opacity-10 position-relative">
+                        <div class="card border border-light shadow-sm p-3 mb-4 bg-light bg-opacity-10 position-relative question-card-item">
                             
                             <!-- Header / Controls -->
                             <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
@@ -180,7 +191,7 @@
                                 <!-- Text -->
                                 <div class="col-12">
                                     <label class="form-label small fw-bold">نص السؤال</label>
-                                    <input type="text" class="form-control" x-model="question.question_text" placeholder="اكتب نص السؤال هنا..." required>
+                                    <input type="text" class="form-control question-text-input" x-model="question.question_text" placeholder="اكتب نص السؤال هنا..." required>
                                 </div>
 
                                 <!-- Marks & Explanation -->
@@ -209,7 +220,7 @@
                                             <input type="radio" :name="'correct-opt-' + qIndex" :checked="option.is_correct" @change="setCorrectOption(qIndex, oIndex)" class="form-check-input mt-0" style="width: 20px; height: 20px;" title="تعيين كخيار صحيح">
                                             
                                             <!-- Text Input -->
-                                            <input type="text" class="form-control" x-model="option.option_text" placeholder="نص الخيار..." required>
+                                            <input type="text" class="form-control option-text-input" x-model="option.option_text" placeholder="اكتب نص الخيار..." required>
                                             
                                             <!-- Delete Option -->
                                             <button type="button" class="btn btn-sm btn-outline-danger p-2 py-1" @click="removeOption(qIndex, oIndex)" :disabled="question.options.length <= 2">
@@ -248,6 +259,28 @@
 
                         </div>
                     </template>
+
+                    <!-- Add Question Bottom Section (Quick action at the end of questions) -->
+                    <div x-show="questions.length > 0" class="add-question-footer border border-2 border-dashed rounded-3 p-4 text-center mt-3">
+                        <div class="fw-bold mb-3 d-flex align-items-center justify-content-center gap-2">
+                            <i class="fas fa-plus-circle text-primary fs-5"></i>
+                            <span class="fs-6">إضافة سؤال جديد إلى الاختبار:</span>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 flex-wrap">
+                            <button type="button" @click="addQuestion('mcq')" class="btn btn-outline-primary px-3 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+                                <i class="fas fa-list-ul"></i>
+                                <span>خيار متعدد (MCQ)</span>
+                            </button>
+                            <button type="button" @click="addQuestion('true_false')" class="btn btn-outline-success px-3 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+                                <i class="fas fa-check-circle"></i>
+                                <span>صح / خطأ (T/F)</span>
+                            </button>
+                            <button type="button" @click="addQuestion('essay')" class="btn btn-outline-info px-3 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+                                <i class="fas fa-pen-nib"></i>
+                                <span>سؤال مقالي (Essay)</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -258,6 +291,40 @@
 <style>
     .breadcrumb-item a { color: #6366f1; text-decoration: none; }
     .breadcrumb-item.active { color: #4b5563; }
+
+    .exam-builder-sticky-header {
+        position: sticky;
+        top: 75px;
+        z-index: 1020;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        border-top-left-radius: inherit;
+        border-top-right-radius: inherit;
+    }
+    [data-bs-theme="dark"] .exam-builder-sticky-header {
+        background-color: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-bs-theme="light"] .exam-builder-sticky-header {
+        background-color: #ffffff !important;
+    }
+
+    .add-question-footer {
+        border-color: rgba(99, 102, 241, 0.35) !important;
+        background: rgba(99, 102, 241, 0.03);
+        transition: all 0.2s ease-in-out;
+    }
+    .add-question-footer:hover {
+        border-color: rgba(99, 102, 241, 0.6) !important;
+        background: rgba(99, 102, 241, 0.07);
+    }
+    [data-bs-theme="dark"] .add-question-footer {
+        border-color: rgba(129, 140, 248, 0.35) !important;
+        background: rgba(129, 140, 248, 0.05);
+    }
+    [data-bs-theme="dark"] .add-question-footer:hover {
+        border-color: rgba(129, 140, 248, 0.6) !important;
+        background: rgba(129, 140, 248, 0.1);
+    }
 </style>
 @endpush
 
@@ -296,8 +363,8 @@
 
                 if (type === 'mcq') {
                     defaultQuestion.options = [
-                        { option_text: 'خيار أ', is_correct: true },
-                        { option_text: 'خيار ب', is_correct: false }
+                        { option_text: '', is_correct: true },
+                        { option_text: '', is_correct: false }
                     ];
                 } else if (type === 'true_false') {
                     defaultQuestion.tf_correct = 'true';
@@ -306,6 +373,18 @@
                 }
 
                 this.questions.push(defaultQuestion);
+
+                this.$nextTick(() => {
+                    const cards = document.querySelectorAll('.question-card-item');
+                    if (cards.length > 0) {
+                        const lastCard = cards[cards.length - 1];
+                        lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        const input = lastCard.querySelector('input.question-text-input');
+                        if (input) {
+                            setTimeout(() => input.focus(), 250);
+                        }
+                    }
+                });
             },
 
             removeQuestion(index) {
@@ -316,8 +395,18 @@
 
             addOption(qIndex) {
                 this.questions[qIndex].options.push({
-                    option_text: 'خيار جديد',
+                    option_text: '',
                     is_correct: false
+                });
+
+                this.$nextTick(() => {
+                    const cards = document.querySelectorAll('.question-card-item');
+                    if (cards[qIndex]) {
+                        const optInputs = cards[qIndex].querySelectorAll('.option-text-input');
+                        if (optInputs.length > 0) {
+                            optInputs[optInputs.length - 1].focus();
+                        }
+                    }
                 });
             },
 
