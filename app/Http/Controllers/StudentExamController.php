@@ -306,6 +306,33 @@ class StudentExamController extends Controller
                     'score' => $totalObjectiveScore,
                     'percentage' => round($percentage, 2)
                 ]);
+
+                // If auto-graded and passed, mark associated quiz lesson as completed and update progress
+                if (!$hasEssays && $percentage >= (float) $exam->pass_percentage) {
+                    $quizLesson = \App\Models\Lesson::where('exam_id', $exam->id)->first();
+                    if ($quizLesson) {
+                        \App\Models\LessonProgress::updateOrCreate(
+                            [
+                                'user_id' => $attempt->student_id,
+                                'course_id' => $quizLesson->course_id,
+                                'lesson_id' => $quizLesson->id
+                            ],
+                            [
+                                'is_completed' => true,
+                                'completed_at' => now()
+                            ]
+                        );
+
+                        $student = $attempt->student;
+                        if ($student) {
+                            try {
+                                app(\App\Http\Controllers\StudentController::class)->updateCourseProgress($student, $quizLesson->course_id);
+                            } catch (\Exception $progEx) {
+                                Log::warning('Could not update course progress on exam submit: ' . $progEx->getMessage());
+                            }
+                        }
+                    }
+                }
             });
 
             return redirect()->route('student.exams.review', $attempt)

@@ -614,6 +614,31 @@ class StudentController extends Controller
                 ->pluck('is_completed', 'lesson_id')
                 ->toArray();
 
+            // Ensure any quiz lessons where student passed the exam are marked completed
+            foreach ($flatLessons as $fl) {
+                if ($fl->file_type === 'quiz' && $fl->exam_id && empty($lessonProgress[$fl->id])) {
+                    $hasPassed = \App\Models\ExamAttempt::where('exam_id', $fl->exam_id)
+                        ->where('student_id', $user->id)
+                        ->where('status', 'completed')
+                        ->where('percentage', '>=', $fl->exam->pass_percentage ?? 50)
+                        ->exists();
+                    if ($hasPassed) {
+                        $lessonProgress[$fl->id] = 1;
+                        \App\Models\LessonProgress::updateOrCreate(
+                            [
+                                'user_id' => $user->id,
+                                'course_id' => $course->id,
+                                'lesson_id' => $fl->id
+                            ],
+                            [
+                                'is_completed' => true,
+                                'completed_at' => now()
+                            ]
+                        );
+                    }
+                }
+            }
+
             // Get lesson watch times
             $lessonWatchTimes = $user->lessonProgress()
                 ->where('course_id', $course->id)
@@ -989,7 +1014,7 @@ class StudentController extends Controller
         }
     }
 
-    private function updateCourseProgress(User $user, $courseId)
+    public function updateCourseProgress(User $user, $courseId)
     {
         try {
             $enrollment = $user->enrollments()->where('course_id', $courseId)->first();

@@ -179,6 +179,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Activities
     Route::get('/activities', [AdminController::class, 'activities'])->name('activities.index');
+    Route::delete('/activities/clear', [AdminController::class, 'clearActivities'])->name('activities.clear');
 
     // Settings
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings.index');

@@ -1674,6 +1674,22 @@ public function updateCourse(Request $request, Course $course)
         }
     }
 
+    // Clear all activities
+    public function clearActivities()
+    {
+        try {
+            \App\Models\Activity::query()->delete();
+            return redirect()->route('admin.activities.index')->with('success', 'تم مسح جميع سجلات الأنشطة بنجاح.');
+        } catch (\Exception $e) {
+            Log::error('Error clearing activities: ', [
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()->back()->with('error', 'حدث خطأ أثناء مسح سجلات الأنشطة: ' . $e->getMessage());
+        }
+    }
+
     // Settings
     public function settings()
     {
