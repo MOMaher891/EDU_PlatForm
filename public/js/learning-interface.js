@@ -753,10 +753,9 @@ class LearningInterface {
         // Recalculate completed lessons count from DOM
         const completedCountEl = document.querySelector('.completed-lessons');
         if (completedCountEl) {
-            let totalCompleted = 0;
-            document.querySelectorAll('.section-item').forEach(sec => {
-                totalCompleted += sec.querySelectorAll('.lesson-item.completed').length;
-            });
+            // Count all completed lessons directly across the curriculum (supports both tree folder nodes and sections)
+            const completedLessons = document.querySelectorAll('.lesson-item.completed');
+            const totalCompleted = completedLessons.length;
             completedCountEl.textContent = totalCompleted;
 
             // Recalculate overall progress bar percentage dynamically if courseProgress was not explicitly passed
@@ -766,7 +765,7 @@ class LearningInterface {
                     const totalLessonsText = totalLessonsEl.textContent.replace(/[^0-9]/g, '');
                     const totalLessons = parseInt(totalLessonsText);
                     if (totalLessons > 0) {
-                        const newPercent = Math.round((totalCompleted / totalLessons) * 100);
+                        const newPercent = Math.min(100, Math.round((totalCompleted / totalLessons) * 100));
                         const progressBar = document.querySelector('.progress-fill');
                         const progressText = document.querySelector('.progress-percentage');
 
@@ -779,7 +778,7 @@ class LearningInterface {
     }
 
     updateSectionProgressUI() {
-        document.querySelectorAll('.section-item').forEach(sectionItem => {
+        document.querySelectorAll('.section-item, .sidebar-folder-item').forEach(sectionItem => {
             const sectionLessons = sectionItem.querySelectorAll('.lesson-item');
             const totalLessons = sectionLessons.length;
             const completedLessons = sectionItem.querySelectorAll('.lesson-item.completed').length;

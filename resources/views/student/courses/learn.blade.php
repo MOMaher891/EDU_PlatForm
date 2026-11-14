@@ -570,13 +570,16 @@
         </button>
 
         <!-- Course Header -->
-        <div class="sidebar-header">
+        <div class="sidebar-header course-sidebar-header">
             <div class="course-info">
                 <img src="{{ $course->thumbnail_url }}"
                     alt="{{ $course->title }}" class="course-thumbnail">
                 <div class="course-details">
-                    <h6 class="course-title">{{ $course->title }}</h6>
-                    <p class="instructor-name">{{ $course->instructor->name }}</p>
+                    <h6 class="course-title" title="{{ $course->title }}"><bdi>{{ $course->title }}</bdi></h6>
+                    <p class="instructor-name">
+                        <i class="fas fa-chalkboard-teacher me-1 opacity-75"></i>
+                        <span>{{ $course->instructor->name }}</span>
+                    </p>
                 </div>
             </div>
 
@@ -585,20 +588,23 @@
             $totalAccessibleLessons = isset($flatLessons) ? $flatLessons->count() : $course->getTotalLessons();
             $totalCompletedLessons = 0;
             if (isset($flatLessons) && isset($lessonProgress)) {
-            foreach ($flatLessons as $l) {
-            if (!empty($lessonProgress[$l->id]) && ($lessonProgress[$l->id] == 1 || $lessonProgress[$l->id] === true)) {
-            $totalCompletedLessons++;
-            }
-            }
+                foreach ($flatLessons as $l) {
+                    if (!empty($lessonProgress[$l->id]) && ($lessonProgress[$l->id] == 1 || $lessonProgress[$l->id] === true)) {
+                        $totalCompletedLessons++;
+                    }
+                }
             }
             $calculatedProgress = $totalAccessibleLessons > 0 ? round(($totalCompletedLessons / $totalAccessibleLessons) * 100) : 0;
             $displayProgress = ($enrollment && $enrollment->progress > 0) ? round($enrollment->progress) : $calculatedProgress;
             @endphp
-            <div class="progress-overview">
-                <div class="progress-stats">
-                    <span class="completed-lessons">{{ $totalCompletedLessons }}</span>
-                    <span class="total-lessons">/ {{ $totalAccessibleLessons }}</span>
-                    <span class="progress-text">دروس مكتملة</span>
+            <div class="course-progress-card">
+                <div class="progress-stats-row">
+                    <span class="progress-label">التقدم في الدورة</span>
+                    <div class="progress-counter">
+                        <span class="completed-lessons">{{ $totalCompletedLessons }}</span>
+                        <span class="total-lessons">/ {{ $totalAccessibleLessons }}</span>
+                        <span class="progress-unit">دروس</span>
+                    </div>
                 </div>
                 <div class="progress-bar-wrapper">
                     <div class="progress-bar">
@@ -2626,78 +2632,215 @@
         }
     }
 
-    .sidebar-header {
-        padding: 20px;
-        border-bottom: 1px solid #e9ecef;
-        border-radius: 8px 8px 0 0;
+    /* Scoped Course Sidebar Header */
+    .course-sidebar-header,
+    .course-sidebar .sidebar-header {
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        padding: 16px !important;
+        gap: 12px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        background: transparent !important;
+        border-radius: 8px 8px 0 0 !important;
     }
 
-    .course-info {
-        display: flex;
-        gap: 15px;
-        margin-bottom: 15px;
+    [data-bs-theme="light"] .course-sidebar-header,
+    [data-bs-theme="light"] .course-sidebar .sidebar-header {
+        border-bottom: 1px solid #e2e8f0 !important;
+        background: #f8fafc !important;
     }
 
-    .course-thumbnail {
-        width: 60px;
-        height: 60px;
-        object-fit: cover;
-        border-radius: 6px;
+    [data-bs-theme="dark"] .course-sidebar-header,
+    [data-bs-theme="dark"] .course-sidebar .sidebar-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        background: rgba(15, 23, 42, 0.6) !important;
     }
 
-    .course-title {
-        margin: 0 0 5px 0;
-        font-size: 1rem;
+    .course-sidebar-header .course-info,
+    .course-sidebar .course-info {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
     }
 
-    .instructor-name {
-        margin: 0;
-        color: #6c757d;
-        font-size: 0.9rem;
+    .course-sidebar-header .course-thumbnail,
+    .course-sidebar .course-thumbnail {
+        width: 50px !important;
+        height: 50px !important;
+        min-width: 50px !important;
+        border-radius: 10px !important;
+        object-fit: cover !important;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
 
-    .progress-overview {
-        text-align: center;
+    [data-bs-theme="light"] .course-sidebar-header .course-thumbnail,
+    [data-bs-theme="light"] .course-sidebar .course-thumbnail {
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
     }
 
-    .progress-stats {
-        margin-bottom: 10px;
+    .course-sidebar-header .course-details,
+    .course-sidebar .course-details {
+        flex: 1 !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: 3px !important;
     }
 
-    .completed-lessons {
-        font-size: 1.5rem;
-        font-weight: bold;
-        color: #007bff;
+    .course-sidebar-header .course-title,
+    .course-sidebar .course-title {
+        font-size: 0.95rem !important;
+        font-weight: 700 !important;
+        line-height: 1.35 !important;
+        margin: 0 !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
     }
 
-    .total-lessons {
-        color: #6c757d;
+    [data-bs-theme="dark"] .course-sidebar-header .course-title,
+    [data-bs-theme="dark"] .course-sidebar .course-title {
+        color: #f1f5f9 !important;
     }
 
-    .progress-bar-wrapper {
-        position: relative;
+    [data-bs-theme="light"] .course-sidebar-header .course-title,
+    [data-bs-theme="light"] .course-sidebar .course-title {
+        color: #0f172a !important;
     }
 
-    .progress-bar {
-        width: 100%;
-        height: 8px;
-        background: #e9ecef;
-        border-radius: 4px;
-        overflow: hidden;
+    .course-sidebar-header .instructor-name,
+    .course-sidebar .instructor-name {
+        font-size: 0.8rem !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
     }
 
-    .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #007bff, #28a745);
-        transition: width 0.3s;
+    [data-bs-theme="dark"] .course-sidebar-header .instructor-name,
+    [data-bs-theme="dark"] .course-sidebar .instructor-name {
+        color: #94a3b8 !important;
     }
 
-    .progress-percentage {
-        position: absolute;
-        top: -20px;
-        right: 0;
-        font-size: 0.8rem;
-        color: #6c757d;
+    [data-bs-theme="light"] .course-sidebar-header .instructor-name,
+    [data-bs-theme="light"] .course-sidebar .instructor-name {
+        color: #64748b !important;
+    }
+
+    /* Course Progress Card */
+    .course-progress-card {
+        width: 100% !important;
+        padding: 10px 12px !important;
+        border-radius: 10px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        box-sizing: border-box !important;
+    }
+
+    [data-bs-theme="dark"] .course-progress-card {
+        background: rgba(30, 41, 59, 0.6) !important;
+        border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+
+    [data-bs-theme="light"] .course-progress-card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .course-progress-card .progress-stats-row {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        font-size: 0.8rem !important;
+    }
+
+    .course-progress-card .progress-label {
+        font-weight: 600 !important;
+        opacity: 0.85 !important;
+    }
+
+    .course-progress-card .progress-counter {
+        display: flex !important;
+        align-items: baseline !important;
+        gap: 4px !important;
+        direction: ltr !important;
+    }
+
+    .course-progress-card .completed-lessons {
+        font-size: 1.05rem !important;
+        font-weight: 800 !important;
+        color: #3b82f6 !important;
+        line-height: 1 !important;
+    }
+
+    .course-progress-card .total-lessons {
+        font-weight: 600 !important;
+        opacity: 0.7 !important;
+        font-size: 0.85rem !important;
+    }
+
+    .course-progress-card .progress-unit {
+        font-size: 0.75rem !important;
+        opacity: 0.7 !important;
+        margin-left: 2px !important;
+    }
+
+    .course-progress-card .progress-bar-wrapper {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .course-progress-card .progress-bar {
+        flex: 1 !important;
+        height: 7px !important;
+        border-radius: 999px !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        position: relative !important;
+    }
+
+    [data-bs-theme="dark"] .course-progress-card .progress-bar {
+        background: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    [data-bs-theme="light"] .course-progress-card .progress-bar {
+        background: #e2e8f0 !important;
+    }
+
+    .course-progress-card .progress-fill {
+        height: 100% !important;
+        border-radius: 999px !important;
+        background: linear-gradient(90deg, #3b82f6, #6366f1) !important;
+        transition: width 0.4s ease !important;
+    }
+
+    .course-progress-card .progress-percentage {
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        color: #3b82f6 !important;
+        min-width: 34px !important;
+        text-align: right !important;
+        font-family: inherit !important;
+        position: static !important;
     }
 
     .sidebar-content {

@@ -197,7 +197,21 @@
 
         .navbar-nav {
             align-items: center;
-            gap: 2px;
+            gap: 4px;
+        }
+
+        .navbar .btn {
+            white-space: nowrap !important;
+            padding: 7px 18px !important;
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
+            border-radius: 999px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            line-height: 1.4 !important;
+            height: 38px !important;
         }
 
         .nav-link {
@@ -349,6 +363,7 @@
             border-radius: var(--border-radius);
             font-weight: 600;
             padding: 12px 28px;
+            white-space: nowrap;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             border: 2px solid transparent;
             position: relative;
@@ -683,7 +698,7 @@
                     </li>
                 </ul>
 
-                <ul class="navbar-nav align-items-center d-none d-lg-flex">
+                <ul class="navbar-nav align-items-center d-none d-lg-flex gap-2">
                     @auth
                         @if(auth()->user()->isInstructor() || auth()->user()->isAdmin())
                             @php
@@ -734,16 +749,16 @@
                         </button>
                     </li>
                     @guest
-                        <li class="nav-item me-2">
+                        <li class="nav-item">
                             <a class="btn btn-outline-primary" href="{{ route('login') }}">
                                 <i class="fas fa-sign-in-alt me-1"></i>
-                                تسجيل الدخول
+                                <span>تسجيل الدخول</span>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="btn btn-primary" href="{{ route('register') }}">
                                 <i class="fas fa-user-plus me-1"></i>
-                                إنشاء حساب
+                                <span>إنشاء حساب</span>
                             </a>
                         </li>
                     @else

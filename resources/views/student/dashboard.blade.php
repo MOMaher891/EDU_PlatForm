@@ -18,9 +18,22 @@
                 </div>
                 <div class="col-md-4" data-aos="fade-left">
                     <div class="text-center text-white">
-                        <div class="learning-streak rounded-4 p-3 border border-white border-opacity-10" style="background: rgba(255, 255, 255, 0.15) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
-                            <h3 class="fw-bold mb-1 text-white" style="font-size: 1.8rem;">🔥 {{ auth()->user()->learning_streak }}</h3>
-                            <small style="color: rgba(255, 255, 255, 0.85); font-size: 0.8rem; font-weight: 500; display: block;">{{ auth()->user()->learning_streak == 1 ? 'يوم متتالي في التعلم' : 'أيام متتالية في التعلم' }}</small>
+                        <div class="learning-streak rounded-4 p-3 border border-white border-opacity-15 shadow-sm" style="background: rgba(255, 255, 255, 0.15) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+                            @php
+                                $daysCount = (int) auth()->user()->created_at->diffInDays(now());
+                                $durationText = auth()->user()->created_at->diffForHumans(null, true);
+                                $joinDate = auth()->user()->created_at->format('Y/m/d');
+                            @endphp
+                            <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                                <span style="font-size: 1.5rem;">🗓️</span>
+                                <h3 class="fw-bold mb-0 text-white" style="font-size: 1.5rem;">
+                                    عضو منذ {{ $daysCount > 0 ? $daysCount . ' يوم' : 'اليوم' }}
+                                </h3>
+                            </div>
+                            <small style="color: rgba(255, 255, 255, 0.9); font-size: 0.8rem; font-weight: 500; display: block;">
+                                <i class="far fa-calendar-alt me-1 opacity-75"></i>
+                                انضم بتاريخ: <span dir="ltr">{{ $joinDate }}</span> ({{ $durationText }})
+                            </small>
                         </div>
                     </div>
                 </div>
@@ -160,89 +173,75 @@
                         @if($enrolledCourses->count() > 0)
                             <div class="enrolled-courses-grid">
                                 @foreach($enrolledCourses as $enrollment)
-                                    <div class="enrolled-course-card p-4 rounded-4 mb-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(6, 182, 212, 0.05)); border: 1px solid rgba(99, 102, 241, 0.1);">
-                                        <div class="row align-items-center">
-                                            <div class="col-md-3">
+                                    <div class="enrolled-course-card p-3 p-md-4 rounded-4 mb-3 border">
+                                        <div class="d-flex flex-column flex-md-row align-items-md-center gap-3 gap-md-4">
+                                            
+                                            <!-- Thumbnail -->
+                                            <div class="course-thumb-wrapper flex-shrink-0 position-relative">
                                                 <img src="{{ $enrollment->course->thumbnail_url }}"
-                                                     class="img-fluid rounded-3" style="width: 100%; height: 120px; object-fit: cover;"
+                                                     class="rounded-3 course-thumb-img shadow-sm"
                                                      alt="{{ $enrollment->course->title }}">
+                                                <span class="badge position-absolute top-0 start-0 m-2 px-2 py-1 fs-7 rounded-pill shadow-sm {{ $enrollment->progress >= 100 ? 'bg-success' : ($enrollment->progress > 0 ? 'bg-warning text-dark' : 'bg-secondary') }}">
+                                                    {{ $enrollment->progress >= 100 ? 'مكتمل' : ($enrollment->progress > 0 ? 'قيد التقدم' : 'لم يبدأ') }}
+                                                </span>
                                             </div>
-                                            <div class="col-md-6">
-                                                <div class="course-info">
-                                                    <h6 class="fw-bold mb-2 text-primary">{{ $enrollment->course->title }}</h6>
-                                                    <p class="text-muted mb-2">
-                                                        <i class="fas fa-user me-1"></i>
-                                                        {{ $enrollment->course->instructor->name }}
-                                                    </p>
-                                                    <p class="text-muted mb-2">
-                                                        <i class="fas fa-layer-group me-1"></i>
-                                                        {{ $enrollment->course->category->name ?? 'بدون تصنيف' }}
-                                                    </p>
 
-                                                    <!-- Progress Section -->
-                                                    <div class="progress-section mb-3">
-                                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                                            <small class="text-muted">التقدم العام</small>
-                                                            <small class="fw-bold text-primary">{{ $enrollment->progress }}%</small>
-                                                        </div>
-                                                        <div class="progress" style="height: 10px;">
-                                                            <div class="progress-bar bg-gradient" style="width: {{ $enrollment->progress }}%; background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Course Stats -->
-                                                    <div class="course-stats d-flex gap-3">
-                                                        <div class="stat-item text-center">
-                                                            <small class="text-muted d-block">المدة</small>
-                                                            <span class="fw-bold">{{ $enrollment->course->duration_hours ?? 0 }} ساعة</span>
-                                                        </div>
-                                                        <div class="stat-item text-center">
-                                                            <small class="text-muted d-block">الدروس</small>
-                                                            <span class="fw-bold">{{ $enrollment->course->getTotalLessons() ?? 0 }}</span>
-                                                        </div>
-                                                        <div class="stat-item text-center">
-                                                            <small class="text-muted d-block">الحالة</small>
-                                                            @if($enrollment->progress >= 100)
-                                                                <span class="badge bg-success">مكتمل</span>
-                                                            @elseif($enrollment->progress > 0)
-                                                                <span class="badge bg-warning">قيد التقدم</span>
-                                                            @else
-                                                                <span class="badge bg-secondary">لم يبدأ</span>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3 text-center">
-                                                <div class="course-actions d-grid gap-2">
-                                                    @if($enrollment->progress >= 100)
-                                                        <button class="btn btn-success btn-sm" disabled>
-                                                            <i class="fas fa-certificate me-1"></i>
-                                                            مكتمل
-                                                        </button>
-                                                    @else
-                                                        <a href="{{ route('student.courses.learn', $enrollment->course) }}"
-                                                           class="btn btn-primary btn-sm">
-                                                            <i class="fas fa-play me-1"></i>
-                                                            {{ $enrollment->progress > 0 ? 'متابعة' : 'ابدأ التعلم' }}
-                                                        </a>
+                                            <!-- Main Details -->
+                                            <div class="course-body flex-grow-1 min-w-0">
+                                                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap text-muted small">
+                                                    @if($enrollment->course->category)
+                                                    <span class="badge bg-primary bg-opacity-10 text-primary px-2 py-1 rounded-pill fw-semibold fs-7">
+                                                        {{ $enrollment->course->category->name }}
+                                                    </span>
                                                     @endif
+                                                    <span class="text-secondary"><i class="fas fa-chalkboard-teacher me-1"></i> {{ $enrollment->course->instructor->name }}</span>
+                                                </div>
 
-                                                    <a href="{{ route('student.courses.show', $enrollment->course) }}"
-                                                       class="btn btn-outline-secondary btn-sm">
-                                                        <i class="fas fa-eye me-1"></i>
-                                                        عرض التفاصيل
+                                                <!-- Title with bdi to prevent mixed language wrapping issues -->
+                                                <h5 class="fw-bold mb-2 course-card-title">
+                                                    <a href="{{ route('student.courses.show', $enrollment->course) }}" class="text-decoration-none">
+                                                        <bdi>{{ $enrollment->course->title }}</bdi>
                                                     </a>
+                                                </h5>
 
+                                                <!-- Progress Section -->
+                                                <div class="progress-section mb-2" style="max-width: 480px;">
+                                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                                        <small class="text-muted fs-7">التقدم في الدورة</small>
+                                                        <small class="fw-bold text-primary font-monospace fs-7">{{ $enrollment->progress }}%</small>
+                                                    </div>
+                                                    <div class="progress rounded-pill bg-light" style="height: 6px;">
+                                                        <div class="progress-bar rounded-pill" role="progressbar" style="width: {{ $enrollment->progress }}%; background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Meta stats -->
+                                                <div class="d-flex align-items-center gap-3 text-muted small fs-7 flex-wrap">
+                                                    <span><i class="far fa-clock me-1 text-primary"></i> {{ $enrollment->course->duration_hours ?? 0 }} ساعة</span>
+                                                    <span><i class="far fa-play-circle me-1 text-info"></i> {{ $enrollment->course->getTotalLessons() ?? 0 }} درس</span>
                                                     @if($enrollment->progress > 0)
-                                                        <div class="mt-2">
-                                                            <small class="text-muted">
-                                                                آخر نشاط: {{ $enrollment->updated_at->diffForHumans() }}
-                                                            </small>
-                                                        </div>
+                                                    <span class="text-secondary"><i class="far fa-calendar-alt me-1"></i> آخر نشاط: {{ $enrollment->updated_at->diffForHumans() }}</span>
                                                     @endif
                                                 </div>
                                             </div>
+
+                                            <!-- Actions -->
+                                            <div class="course-actions-wrapper flex-shrink-0 d-flex flex-row flex-md-column gap-2 justify-content-center">
+                                                @if($enrollment->progress >= 100)
+                                                    <a href="{{ route('student.courses.learn', $enrollment->course) }}" class="btn btn-outline-success btn-sm px-4 py-2 rounded-pill fw-bold">
+                                                        <i class="fas fa-redo me-1"></i> مراجعة
+                                                    </a>
+                                                @else
+                                                    <a href="{{ route('student.courses.learn', $enrollment->course) }}" class="btn btn-primary btn-sm px-4 py-2 rounded-pill fw-bold shadow-sm text-white">
+                                                        <i class="fas fa-play me-1"></i> {{ $enrollment->progress > 0 ? 'متابعة' : 'ابدأ التعلم' }}
+                                                    </a>
+                                                @endif
+
+                                                <a href="{{ route('student.courses.show', $enrollment->course) }}" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-pill fw-medium">
+                                                    <i class="fas fa-eye me-1"></i> عرض التفاصيل
+                                                </a>
+                                            </div>
+
                                         </div>
                                     </div>
                                 @endforeach
@@ -286,11 +285,11 @@
                             <div class="col-md-6">
                                 <div class="achievement-item d-flex align-items-center p-3 rounded-3" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));">
                                     <div class="achievement-icon bg-success bg-opacity-20 rounded-circle p-2 me-3">
-                                        <i class="fas fa-fire text-success fa-lg"></i>
+                                        <i class="fas fa-calendar-check text-success fa-lg"></i>
                                     </div>
                                     <div>
-                                        <h6 class="fw-bold mb-1">متعلم نشط</h6>
-                                        <small class="text-muted">{{ auth()->user()->learning_streak }} {{ auth()->user()->learning_streak == 1 ? 'يوم متتالي في التعلم' : 'أيام متتالية في التعلم' }}</small>
+                                        <h6 class="fw-bold mb-1">عضو في المنصة</h6>
+                                        <small class="text-muted">{{ (int) auth()->user()->created_at->diffInDays(now()) }} يوم • انضم {{ auth()->user()->created_at->format('Y/m/d') }}</small>
                                     </div>
                                 </div>
                             </div>
@@ -538,114 +537,57 @@
         transition: all 0.3s ease;
     }
 
-    /* Enrolled Courses Styles */
+    /* Enrolled Courses Modern Styling */
+    .course-thumb-img {
+        width: 140px;
+        height: 95px;
+        object-fit: cover;
+    }
+    @media (max-width: 768px) {
+        .course-thumb-img {
+            width: 100%;
+            height: 160px;
+        }
+    }
     .enrolled-course-card {
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        transition: all 0.25s ease;
     }
-
-    .enrolled-course-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-        transition: left 0.5s ease;
-    }
-
-    .enrolled-course-card:hover::before {
-        left: 100%;
-    }
-
     .enrolled-course-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 35px rgba(99, 102, 241, 0.15);
-        border-color: rgba(99, 102, 241, 0.3);
-    }
-
-    .enrolled-course-card .course-info h6 {
-        transition: color 0.3s ease;
-    }
-
-    .enrolled-course-card:hover .course-info h6 {
-        color: #6366f1 !important;
-    }
-
-    .course-stats .stat-item {
-        transition: all 0.3s ease;
-        padding: 8px;
-        border-radius: 8px;
-    }
-
-    .course-stats .stat-item:hover {
-        background: rgba(99, 102, 241, 0.1);
         transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        border-color: rgba(99, 102, 241, 0.3) !important;
     }
-
-    .progress-section .progress {
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    [data-bs-theme="dark"] .enrolled-course-card {
+        background: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
     }
-
-    .progress-section .progress-bar {
-        border-radius: 10px;
-        position: relative;
-        overflow: hidden;
+    [data-bs-theme="dark"] .enrolled-course-card:hover {
+        border-color: rgba(129, 140, 248, 0.35) !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
     }
-
-    .progress-section .progress-bar::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-        animation: shimmer 2s infinite;
+    .course-card-title {
+        font-size: 1.05rem;
+        line-height: 1.5;
     }
-
-    @keyframes shimmer {
-        0% { left: -100%; }
-        100% { left: 100%; }
+    .course-card-title a {
+        color: #1e293b;
+        transition: color 0.2s ease;
     }
-
-    .course-actions .btn {
-        transition: all 0.3s ease;
-        border-radius: 8px;
-        font-weight: 500;
+    .course-card-title a:hover {
+        color: #6366f1;
     }
-
-    .course-actions .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    [data-bs-theme="dark"] .course-card-title a {
+        color: #f8fafc !important;
     }
-
+    [data-bs-theme="dark"] .course-card-title a:hover {
+        color: #818cf8 !important;
+    }
     .enrolled-courses-grid {
-        max-height: 600px;
-        overflow-y: auto;
-        padding-right: 10px;
-    }
-
-    .enrolled-courses-grid::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    .enrolled-courses-grid::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.05);
-        border-radius: 10px;
-    }
-
-    .enrolled-courses-grid::-webkit-scrollbar-thumb {
-        background: rgba(99, 102, 241, 0.3);
-        border-radius: 10px;
-    }
-
-    .enrolled-courses-grid::-webkit-scrollbar-thumb:hover {
-        background: rgba(99, 102, 241, 0.5);
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
     }
 </style>
 @endpush

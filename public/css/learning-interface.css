@@ -504,8 +504,19 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.course-sidebar .sidebar-header {
-    padding: 25px;
+.course-sidebar .sidebar-header,
+.course-sidebar .course-sidebar-header {
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    padding: 16px !important;
+    gap: 12px !important;
     border-bottom: 2px solid #e9ecef;
     background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
 }
