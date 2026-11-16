@@ -30,7 +30,7 @@
                 </div>
 
                 <!-- Parameters list -->
-                <div class="row g-2 mb-4">
+                <div class="row g-2 mb-3">
                     <div class="col-6">
                         <div class="p-2 border rounded bg-light">
                             <span class="text-secondary small d-block">زمن الاختبار</span>
@@ -43,6 +43,19 @@
                             <strong class="text-dark">{{ $attemptsCount }} / {{ $exam->max_attempts }} محاولات</strong>
                         </div>
                     </div>
+                </div>
+
+                <!-- Availability Notice -->
+                <div class="mb-4">
+                    @if($exam->isAlwaysAvailable())
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill small">
+                            <i class="fas fa-infinity me-1"></i> متاح دائماً (طول العمر بدون تاريخ انتهاء)
+                        </span>
+                    @elseif($exam->end_time)
+                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 rounded-pill small">
+                            <i class="fas fa-hourglass-half me-1"></i> متاح للتقديم حتى: {{ $exam->end_time->format('Y-m-d H:i') }}
+                        </span>
+                    @endif
                 </div>
 
                 <!-- Action Form -->

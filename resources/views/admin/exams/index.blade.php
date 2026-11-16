@@ -52,7 +52,17 @@
                                 <tr>
                                     <td>
                                         <div class="fw-bold text-dark">{{ $exam->title }}</div>
-                                        <small class="text-muted font-monospace">محاولات: {{ $exam->max_attempts }}</small>
+                                        <small class="text-muted font-monospace d-block">محاولات: {{ $exam->max_attempts }}</small>
+                                        @if($exam->isAlwaysAvailable())
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fs-8 mt-1 d-inline-block">
+                                                <i class="fas fa-infinity me-1"></i> متاح طول العمر
+                                            </span>
+                                        @else
+                                            <small class="text-secondary d-block fs-8 mt-1 font-monospace">
+                                                <i class="far fa-calendar-alt me-1"></i>
+                                                {{ $exam->start_time ? $exam->start_time->format('Y-m-d H:i') : 'من الآن' }} &larr; {{ $exam->end_time ? $exam->end_time->format('Y-m-d H:i') : 'مفتوح' }}
+                                            </small>
+                                        @endif
                                     </td>
                                     <td>
                                         @if($exam->course)

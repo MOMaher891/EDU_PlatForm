@@ -32,42 +32,42 @@
     <!-- Stats Row -->
     <div class="row g-3 mb-4">
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm p-3 bg-white">
+            <div class="card border-0 shadow-sm p-3 rounded-3" style="background: var(--bs-card-bg, #ffffff);">
                 <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary me-3">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary me-3 flex-shrink-0">
                         <i class="fas fa-file-alt fa-2x"></i>
                     </div>
                     <div>
-                        <h6 class="text-muted mb-1">إجمالي الاختبارات</h6>
-                        <h4 class="fw-bold mb-0 text-dark">{{ $exams->count() }}</h4>
+                        <h6 class="text-muted mb-1 fs-7">إجمالي الاختبارات</h6>
+                        <h3 class="fw-bold mb-0 text-body">{{ $exams->count() }}</h3>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm p-3 bg-white">
+            <div class="card border-0 shadow-sm p-3 rounded-3" style="background: var(--bs-card-bg, #ffffff);">
                 <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning me-3">
+                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning me-3 flex-shrink-0">
                         <i class="fas fa-clock fa-2x"></i>
                     </div>
                     <div>
-                        <h6 class="text-muted mb-1">محاولات بانتظار التقييم اليدوي</h6>
-                        <h4 class="fw-bold mb-0 text-dark">{{ $pendingAttempts->count() }}</h4>
+                        <h6 class="text-muted mb-1 fs-7">محاولات بانتظار التقييم اليدوي</h6>
+                        <h3 class="fw-bold mb-0 text-body">{{ $pendingAttempts->count() }}</h3>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm p-3 bg-white">
+            <div class="card border-0 shadow-sm p-3 rounded-3" style="background: var(--bs-card-bg, #ffffff);">
                 <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success me-3">
+                    <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success me-3 flex-shrink-0">
                         <i class="fas fa-user-shield fa-2x"></i>
                     </div>
                     <div>
-                        <h6 class="text-muted mb-1">الاستثناءات الممنوحة</h6>
-                        <h4 class="fw-bold mb-0 text-dark">
+                        <h6 class="text-muted mb-1 fs-7">الاستثناءات الممنوحة</h6>
+                        <h3 class="fw-bold mb-0 text-body">
                             {{ $lessons->flatMap(fn($l) => $l->exceptions)->count() }}
-                        </h4>
+                        </h3>
                     </div>
                 </div>
             </div>
@@ -75,32 +75,35 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="card border-0 shadow-sm bg-white mb-4">
-        <div class="card-header bg-white border-0 pt-3">
-            <ul class="nav nav-tabs card-header-tabs" id="examsTabs" role="tablist">
+    <div class="card exams-table-card shadow-sm mb-4">
+        <div class="card-header border-0 pt-3 pb-0 px-4" style="background: transparent;">
+            <ul class="nav nav-tabs exams-nav-tabs" id="examsTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active fw-semibold" id="exams-tab" data-bs-toggle="tab" data-bs-target="#exams-content" type="button" role="tab" aria-controls="exams-content" aria-selected="true">
-                        <i class="fas fa-graduation-cap me-1"></i> الاختبارات
+                    <button class="nav-link active fw-bold" id="exams-tab" data-bs-toggle="tab" data-bs-target="#exams-content" type="button" role="tab" aria-controls="exams-content" aria-selected="true">
+                        <i class="fas fa-graduation-cap me-1.5 text-primary"></i> الاختبارات
+                        @if($exams->count() > 0)
+                            <span class="badge bg-primary bg-opacity-15 text-primary ms-1 px-2 rounded-pill font-monospace fs-8">{{ $exams->count() }}</span>
+                        @endif
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-semibold position-relative" id="grading-tab" data-bs-toggle="tab" data-bs-target="#grading-content" type="button" role="tab" aria-controls="grading-content" aria-selected="false">
-                        <i class="fas fa-check-double me-1"></i> التقييم اليدوي
+                    <button class="nav-link fw-bold position-relative" id="grading-tab" data-bs-toggle="tab" data-bs-target="#grading-content" type="button" role="tab" aria-controls="grading-content" aria-selected="false">
+                        <i class="fas fa-check-double me-1.5 text-warning"></i> التقييم اليدوي
                         @if($pendingAttempts->count() > 0)
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        <span class="badge rounded-pill bg-danger ms-1 px-2 fs-8">
                             {{ $pendingAttempts->count() }}
                         </span>
                         @endif
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-semibold" id="gatekeeping-tab" data-bs-toggle="tab" data-bs-target="#gatekeeping-content" type="button" role="tab" aria-controls="gatekeeping-content" aria-selected="false">
-                        <i class="fas fa-key me-1"></i> شروط العبور والاستثناءات
+                    <button class="nav-link fw-bold" id="gatekeeping-tab" data-bs-toggle="tab" data-bs-target="#gatekeeping-content" type="button" role="tab" aria-controls="gatekeeping-content" aria-selected="false">
+                        <i class="fas fa-key me-1.5 text-info"></i> شروط العبور والاستثناءات
                     </button>
                 </li>
             </ul>
         </div>
-        <div class="card-body p-4">
+        <div class="card-body p-0">
             <div class="tab-content" id="examsTabsContent">
 
                 <!-- Tab 1: Exams List -->
@@ -108,79 +111,126 @@
                     @if($exams->isEmpty())
                     <div class="text-center py-5">
                         <i class="fas fa-file-signature fa-3x text-muted opacity-30 mb-3"></i>
-                        <h5 class="text-muted">لا يوجد اختبارات مضافة حالياً</h5>
+                        <h5 class="text-muted fw-bold">لا يوجد اختبارات مضافة حالياً</h5>
                         <p class="text-secondary mb-3 small">أنشئ اختبارات لتقييم أداء الطلاب وقفل أجزاء المقرر بناءً عليها.</p>
-                        <a href="{{ route($routePrefix . '.courses.exams.create', $course) }}" class="btn btn-primary btn-sm">
+                        <a href="{{ route($routePrefix . '.courses.exams.create', $course) }}" class="btn btn-primary btn-sm rounded-pill px-3">
                             <i class="fas fa-plus me-1"></i> إنشاء أول اختبار
                         </a>
                     </div>
                     @else
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light text-secondary small text-uppercase">
+                        <table class="table exams-custom-table align-middle">
+                            <thead>
                                 <tr>
-                                    <th>عنوان الاختبار</th>
-                                    <th>عدد الأسئلة</th>
-                                    <th>الدرجة الكلية</th>
-                                    <th>الحد الأدنى للنجاح</th>
-                                    <th>حالة النشر</th>
-                                    <th>إظهار الإجابات النموذجية</th>
-                                    <th class="text-end">الإجراءات</th>
+                                    <th style="min-width: 260px;">عنوان الاختبار</th>
+                                    <th class="text-center" style="width: 110px;">عدد الأسئلة</th>
+                                    <th class="text-center" style="width: 120px;">الدرجة الكلية</th>
+                                    <th class="text-center" style="width: 120px;">الحد الأدنى للنجاح</th>
+                                    <th class="text-center" style="width: 110px;">حالة النشر</th>
+                                    <th style="min-width: 180px;">إظهار الإجابات النموذجية</th>
+                                    <th class="text-end" style="min-width: 220px;">الإجراءات</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($exams as $exam)
+                                @php
+                                    $modeLabels = [
+                                        'immediately' => 'فوراً بعد الحل',
+                                        'after_exam_ends' => 'بعد نهاية موعد الاختبار',
+                                        'specific_date' => 'في تاريخ محدد',
+                                        'manual' => 'تحكم يدوي',
+                                        'never' => 'مخفية دائماً'
+                                    ];
+                                    $modeLabel = $modeLabels[$exam->show_answers_mode] ?? $exam->show_answers_mode;
+                                @endphp
                                 <tr>
                                     <td>
-                                        <div class="fw-bold text-dark">{{ $exam->title }}</div>
-                                        <small class="text-muted font-monospace">مدة الحل: {{ $exam->duration_minutes }} دقيقة | محاولات: {{ $exam->max_attempts }}</small>
+                                        <div class="fw-bold fs-6 text-body mb-1">{{ $exam->title }}</div>
+                                        <div class="d-flex align-items-center gap-2 text-muted small mb-1.5 flex-wrap fs-8">
+                                            <span><i class="fas fa-stopwatch text-warning me-1"></i>مدة الحل: <strong class="text-body font-monospace">{{ $exam->duration_minutes }}</strong> دقيقة</span>
+                                            <span class="opacity-30">•</span>
+                                            <span><i class="fas fa-redo text-info me-1"></i>محاولات: <strong class="text-body font-monospace">{{ $exam->max_attempts }}</strong></span>
+                                        </div>
+                                        <div>
+                                            @if($exam->isAlwaysAvailable())
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill fs-8">
+                                                    <i class="fas fa-infinity me-1"></i> متاح طول العمر
+                                                </span>
+                                            @else
+                                                <span class="exam-date-pill">
+                                                    <i class="far fa-calendar-alt text-primary"></i>
+                                                    <span>{{ $exam->start_time ? $exam->start_time->format('d/m/Y H:i') : 'من الآن' }}</span>
+                                                    <i class="fas fa-arrow-left text-muted fs-8"></i>
+                                                    <span>{{ $exam->end_time ? $exam->end_time->format('d/m/Y H:i') : 'مفتوح' }}</span>
+                                                </span>
+                                            @endif
+                                        </div>
                                     </td>
-                                    <td>
-                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ $exam->questions_count }} سؤال</span>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-secondary bg-opacity-10 text-body border px-2.5 py-1 font-monospace fs-8">
+                                            <i class="fas fa-list-ol me-1 text-secondary"></i>{{ $exam->questions_count }} أسئلة
+                                        </span>
                                     </td>
-                                    <td>
-                                        <span class="badge bg-primary bg-opacity-10 text-primary font-monospace">{{ (float)$exam->total_marks }} درجة</span>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1 font-monospace fs-8">
+                                            <i class="fas fa-star me-1 text-warning"></i>{{ (float)$exam->total_marks }} درجة
+                                        </span>
                                     </td>
-                                    <td>
-                                        <span class="badge bg-info bg-opacity-10 text-info font-monospace">{{ $exam->pass_percentage }}%</span>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2.5 py-1 font-monospace fs-8">
+                                            <i class="fas fa-chart-pie me-1"></i>{{ $exam->pass_percentage }}%
+                                        </span>
                                     </td>
-                                    <td>
+                                    <td class="text-center">
                                         @if($exam->is_published)
-                                        <span class="badge bg-success bg-opacity-10 text-success"><i class="fas fa-check-circle me-1"></i> منشور</span>
+                                        <span class="badge rounded-pill bg-success bg-opacity-15 text-success border border-success border-opacity-25 px-2.5 py-1 fs-8">
+                                            <i class="fas fa-check-circle me-1"></i> منشور
+                                        </span>
                                         @else
-                                        <span class="badge bg-warning bg-opacity-10 text-warning"><i class="fas fa-edit me-1"></i> مسودة</span>
+                                        <span class="badge rounded-pill bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25 px-2.5 py-1 fs-8">
+                                            <i class="fas fa-pencil-alt me-1"></i> مسودة
+                                        </span>
                                         @endif
                                     </td>
                                     <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            @if($exam->is_answers_visible)
-                                            <span class="badge bg-success bg-opacity-10 text-success"><i class="fas fa-eye me-1"></i> مرئية</span>
-                                            @else
-                                            <span class="badge bg-danger bg-opacity-10 text-danger"><i class="fas fa-eye-slash me-1"></i> مخفية</span>
-                                            @endif
+                                        <div class="d-flex flex-column gap-1">
+                                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                                @if($exam->is_answers_visible)
+                                                <span class="badge rounded-pill bg-success bg-opacity-15 text-success border border-success border-opacity-25 px-2 py-1 fs-8">
+                                                    <i class="fas fa-eye me-1"></i> مرئية للطلاب
+                                                </span>
+                                                @else
+                                                <span class="badge rounded-pill bg-danger bg-opacity-15 text-danger border border-danger border-opacity-25 px-2 py-1 fs-8">
+                                                    <i class="fas fa-eye-slash me-1"></i> مخفية
+                                                </span>
+                                                @endif
 
-                                            <form action="{{ route($routePrefix . '.exams.toggle-answers', $exam) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-secondary p-1 py-0 fs-7" title="تبديل حالة إظهار الإجابات يدوياً">
-                                                    <i class="fas fa-sync-alt"></i> تبديل يدوياً
-                                                </button>
-                                            </form>
+                                                <form action="{{ route($routePrefix . '.exams.toggle-answers', $exam) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8" title="تبديل حالة الإظهار يدوياً">
+                                                        <i class="fas fa-sync-alt me-1"></i> تبديل
+                                                    </button>
+                                                </form>
+                                            </div>
+                                            <small class="text-muted fs-8">الوضع: <span class="fw-semibold text-body">{{ $modeLabel }}</span></small>
                                         </div>
-                                        <small class="text-muted d-block mt-1">الوضع الحالي: <span class="fw-semibold">{{ $exam->show_answers_mode }}</span></small>
                                     </td>
                                     <td class="text-end">
-                                        <div class="d-flex justify-content-end gap-2">
-                                            <a href="{{ route($routePrefix . '.exams.attempts', $exam) }}" class="btn btn-sm btn-outline-info" title="عرض محاولات الطلاب ونتائجهم">
-                                                <i class="fas fa-users"></i> المحاولات
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-1.5 flex-wrap">
+                                            <a href="{{ route($routePrefix . '.exams.attempts', $exam) }}" class="btn btn-sm btn-outline-info rounded-pill px-2.5 py-1 action-btn-pill" title="عرض نتائج ومحاولات الطلاب">
+                                                <i class="fas fa-users"></i>
+                                                <span>المحاولات</span>
                                             </a>
-                                            <a href="{{ route($routePrefix . '.exams.edit', $exam) }}" class="btn btn-sm btn-outline-primary" title="تعديل الاختبار والأسئلة">
-                                                <i class="fas fa-edit"></i> تعديل
+                                            <a href="{{ route($routePrefix . '.exams.edit', $exam) }}" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 action-btn-pill" title="تعديل الاختبار والأسئلة">
+                                                <i class="fas fa-edit"></i>
+                                                <span>تعديل</span>
                                             </a>
                                             <form action="{{ route($routePrefix . '.exams.destroy', $exam) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف هذا الاختبار بشكل نهائي؟')" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
-                                                    <i class="fas fa-trash-alt"></i> حذف
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 action-btn-pill" title="حذف الاختبار">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                    <span>حذف</span>
                                                 </button>
                                             </form>
                                         </div>
@@ -203,14 +253,14 @@
                     </div>
                     @else
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light text-secondary small text-uppercase">
+                        <table class="table exams-custom-table align-middle">
+                            <thead>
                                 <tr>
                                     <th>الطالب</th>
                                     <th>الاختبار</th>
                                     <th>تاريخ التقديم</th>
-                                    <th>الدرجة الموضوعية الحالية</th>
-                                    <th>إجراء</th>
+                                    <th class="text-center">الدرجة الحالية</th>
+                                    <th class="text-end">الإجراء</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -220,23 +270,25 @@
                                         <div class="d-flex align-items-center">
                                             <img src="https://ui-avatars.com/api/?name={{ urlencode($attempt->student->name) }}&background=eef2ff&color=4f46e5&size=32" class="rounded-circle me-2" alt="">
                                             <div>
-                                                <div class="fw-bold text-dark">{{ $attempt->student->name }}</div>
-                                                <small class="text-muted">{{ $attempt->student->email }}</small>
+                                                <div class="fw-bold text-body">{{ $attempt->student->name }}</div>
+                                                <small class="text-muted fs-8">{{ $attempt->student->email }}</small>
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="fw-semibold text-dark">{{ $attempt->exam->title }}</div>
-                                        <small class="text-muted">درجة النجاح المطلوبة: {{ $attempt->exam->pass_percentage }}%</small>
+                                        <div class="fw-semibold text-body mb-0.5">{{ $attempt->exam->title }}</div>
+                                        <small class="text-muted fs-8">درجة النجاح: {{ $attempt->exam->pass_percentage }}%</small>
                                     </td>
-                                    <td class="font-monospace">
-                                        {{ $attempt->submitted_at ? $attempt->submitted_at->format('Y-m-d H:i') : '' }}
+                                    <td class="font-monospace fs-8 text-muted">
+                                        {{ $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '' }}
                                     </td>
-                                    <td>
-                                        <span class="badge bg-warning bg-opacity-10 text-warning font-monospace">{{ (float)$attempt->score }} / {{ (float)$attempt->exam->total_marks }}</span>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25 font-monospace px-2.5 py-1 fs-8">
+                                            {{ (float)$attempt->score }} / {{ (float)$attempt->exam->total_marks }}
+                                        </span>
                                     </td>
-                                    <td>
-                                        <a href="{{ route($routePrefix . '.exam-attempts.grade', $attempt) }}" class="btn btn-sm btn-primary">
+                                    <td class="text-end">
+                                        <a href="{{ route($routePrefix . '.exam-attempts.grade', $attempt) }}" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fs-8">
                                             <i class="fas fa-pen-nib me-1"></i> بدء التقييم
                                         </a>
                                     </td>
@@ -378,4 +430,105 @@
     @endif
     @endforeach
 </div>
+
+<style>
+    .exams-table-card {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(226, 232, 240, 0.8) !important;
+        background: var(--bs-card-bg, #ffffff);
+    }
+    [data-bs-theme="dark"] .exams-table-card {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        background: #1e293b;
+    }
+    
+    .exams-nav-tabs {
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+    }
+    [data-bs-theme="dark"] .exams-nav-tabs {
+        border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    .exams-nav-tabs .nav-link {
+        color: var(--bs-secondary-color, #64748b);
+        border: none !important;
+        border-bottom: 2px solid transparent !important;
+        padding: 10px 18px;
+        transition: all 0.2s ease;
+    }
+    .exams-nav-tabs .nav-link:hover {
+        color: var(--bs-primary, #6366f1);
+    }
+    .exams-nav-tabs .nav-link.active {
+        color: var(--bs-primary, #6366f1) !important;
+        background: transparent !important;
+        border-bottom: 2px solid var(--bs-primary, #6366f1) !important;
+    }
+
+    .exams-custom-table {
+        margin-bottom: 0;
+        min-width: 1000px;
+    }
+    .exams-custom-table thead th {
+        background: rgba(99, 102, 241, 0.04) !important;
+        color: var(--bs-body-color, #475569) !important;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+        padding: 14px 16px;
+        white-space: nowrap;
+    }
+    [data-bs-theme="dark"] .exams-custom-table thead th {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+        color: #94a3b8 !important;
+    }
+    .exams-custom-table tbody tr {
+        border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        transition: background-color 0.15s ease;
+    }
+    [data-bs-theme="dark"] .exams-custom-table tbody tr {
+        border-bottom-color: rgba(255, 255, 255, 0.05);
+    }
+    .exams-custom-table tbody tr:hover {
+        background-color: rgba(99, 102, 241, 0.03) !important;
+    }
+    [data-bs-theme="dark"] .exams-custom-table tbody tr:hover {
+        background-color: rgba(255, 255, 255, 0.03) !important;
+    }
+    .exams-custom-table td {
+        padding: 14px 16px;
+        vertical-align: middle;
+    }
+    .exam-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-family: monospace;
+        white-space: nowrap;
+        background: rgba(99, 102, 241, 0.06);
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        color: var(--bs-body-color, #475569);
+    }
+    [data-bs-theme="dark"] .exam-date-pill {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: #cbd5e1;
+    }
+    .action-btn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+</style>
 @endsection

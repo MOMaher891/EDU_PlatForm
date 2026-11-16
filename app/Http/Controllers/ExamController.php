@@ -123,9 +123,9 @@ class ExamController extends Controller
             'max_attempts' => 'required|integer|min:1',
             'is_published' => 'boolean',
             'show_answers_mode' => 'required|in:immediately,after_exam_ends,specific_date,manual,never',
-            'answers_visible_at' => 'nullable|date_format:Y-m-d\TH:i',
-            'start_time' => 'nullable|date_format:Y-m-d\TH:i',
-            'end_time' => 'nullable|date_format:Y-m-d\TH:i',
+            'answers_visible_at' => 'nullable|date',
+            'start_time' => 'nullable|date',
+            'end_time' => 'nullable|date|after_or_equal:start_time',
             'questions' => 'required|array|min:1',
             'questions.*.question_text' => 'required|string',
             'questions.*.question_type' => 'required|in:mcq,true_false,essay',
@@ -189,6 +189,22 @@ class ExamController extends Controller
                             'is_prerequisite_mandatory' => true
                         ]);
                     }
+                } else {
+                    // Standalone exam (not dependent on any previous lessons and doesn't gate any lesson)
+                    $lastLesson = Lesson::where('course_id', $course->id)->orderByDesc('order_index')->first();
+                    $nextOrder = $lastLesson ? $lastLesson->order_index + 1 : 1;
+                    Lesson::create([
+                        'course_id' => $course->id,
+                        'folder_id' => $lastLesson ? $lastLesson->folder_id : null,
+                        'title' => $exam->title,
+                        'file_type' => 'quiz',
+                        'exam_id' => $exam->id,
+                        'order_index' => $nextOrder,
+                        'is_free' => false,
+                        'is_active' => true,
+                        'prerequisite_exam_id' => null,
+                        'is_prerequisite_mandatory' => false
+                    ]);
                 }
 
                 foreach ($validated['questions'] as $qIndex => $qData) {
@@ -304,9 +320,9 @@ class ExamController extends Controller
             'max_attempts' => 'required|integer|min:1',
             'is_published' => 'boolean',
             'show_answers_mode' => 'required|in:immediately,after_exam_ends,specific_date,manual,never',
-            'answers_visible_at' => 'nullable|date_format:Y-m-d\TH:i',
-            'start_time' => 'nullable|date_format:Y-m-d\TH:i',
-            'end_time' => 'nullable|date_format:Y-m-d\TH:i',
+            'answers_visible_at' => 'nullable|date',
+            'start_time' => 'nullable|date',
+            'end_time' => 'nullable|date|after_or_equal:start_time',
             'questions' => 'required|array|min:1',
             'questions.*.question_text' => 'required|string',
             'questions.*.question_type' => 'required|in:mcq,true_false,essay',
@@ -404,7 +420,24 @@ class ExamController extends Controller
                 } else {
                     if ($quizLesson) {
                         $quizLesson->update([
-                            'title' => $validated['title']
+                            'title' => $validated['title'],
+                            'prerequisite_exam_id' => null,
+                            'is_prerequisite_mandatory' => false
+                        ]);
+                    } else {
+                        $lastLesson = Lesson::where('course_id', $exam->course_id)->orderByDesc('order_index')->first();
+                        $nextOrder = $lastLesson ? $lastLesson->order_index + 1 : 1;
+                        Lesson::create([
+                            'course_id' => $exam->course_id,
+                            'folder_id' => $lastLesson ? $lastLesson->folder_id : null,
+                            'title' => $validated['title'],
+                            'file_type' => 'quiz',
+                            'exam_id' => $exam->id,
+                            'order_index' => $nextOrder,
+                            'is_free' => false,
+                            'is_active' => true,
+                            'prerequisite_exam_id' => null,
+                            'is_prerequisite_mandatory' => false
                         ]);
                     }
                 }

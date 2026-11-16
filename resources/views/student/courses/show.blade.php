@@ -121,6 +121,15 @@
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill" id="exams-tab" data-bs-toggle="pill" data-bs-target="#exams" type="button">
+                                <i class="fas fa-file-signature me-1"></i>
+                                الاختبارات
+                                @if(isset($exams) && $exams->count() > 0)
+                                    <span class="badge bg-primary bg-opacity-15 text-primary ms-1 px-2 rounded-pill font-monospace" style="font-size: 0.72rem;">{{ $exams->count() }}</span>
+                                @endif
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
                             <button class="nav-link rounded-pill" id="instructor-tab" data-bs-toggle="pill" data-bs-target="#instructor" type="button">
                                 <i class="fas fa-user me-1"></i>
                                 المدرب
@@ -202,6 +211,172 @@
                                     </div>
                                     @endif
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exams Tab -->
+                    <div class="tab-pane fade" id="exams" role="tabpanel" data-aos="fade-up">
+                        <div class="card border-0 shadow-sm curriculum-card">
+                            <div class="card-body p-3 p-md-4">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3 gap-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="curriculum-header-icon rounded-3 d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-file-signature fa-lg"></i>
+                                        </div>
+                                        <div>
+                                            <h2 class="h4 fw-bold mb-0">اختبارات الكورس</h2>
+                                            <small class="text-muted">جميع الاختبارات والتقييمات المتاحة لهذا المقرر</small>
+                                        </div>
+                                    </div>
+                                    @if(isset($exams) && $exams->count() > 0)
+                                    <span class="badge curriculum-stat-pill">
+                                        <i class="fas fa-check-double text-success me-1"></i> {{ $exams->count() }} اختبار
+                                    </span>
+                                    @endif
+                                </div>
+
+                                @if(!isset($exams) || $exams->isEmpty())
+                                    <div class="text-center py-5 text-muted">
+                                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center p-4 mb-3" style="width: 80px; height: 80px;">
+                                            <i class="fas fa-clipboard-list fa-2x opacity-40 text-secondary"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-dark">لا توجد اختبارات مضافة حالياً</h5>
+                                        <p class="small text-muted mb-0">سيتم إضافة الاختبارات والتقييمات من قِبل مدرب الكورس لاحقاً.</p>
+                                    </div>
+                                @else
+                                    <div class="d-flex flex-column gap-3">
+                                        @foreach($exams as $examItem)
+                                            @php
+                                                $isFuture = $examItem->start_time && now()->lessThan($examItem->start_time);
+                                                $isExpired = $examItem->end_time && now()->greaterThan($examItem->end_time);
+                                                $userAttemptsCount = $examItem->user_attempts_count ?? 0;
+                                                $activeAttempt = $examItem->active_attempt ?? null;
+                                                $bestAttempt = $examItem->best_attempt ?? null;
+                                                $attemptsRemaining = max(0, $examItem->max_attempts - $userAttemptsCount);
+                                                $canTake = $canAccessExams && !$isFuture && !$isExpired && ($activeAttempt || $attemptsRemaining > 0);
+                                            @endphp
+
+                                            <div class="card border border-light shadow-sm rounded-3 p-3 p-md-4 transition-all">
+                                                <div class="row align-items-center g-3">
+                                                    
+                                                    <!-- Main Exam Info -->
+                                                    <div class="col-lg-8">
+                                                        <div class="d-flex align-items-start gap-3">
+                                                            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0 mt-1" style="width: 44px; height: 44px;">
+                                                                <i class="fas fa-award fa-lg"></i>
+                                                            </div>
+                                                            <div class="flex-grow-1">
+                                                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                                                    <h5 class="fw-bold mb-0 text-dark">{{ $examItem->title }}</h5>
+                                                                    @if($examItem->isAlwaysAvailable())
+                                                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill fs-8">
+                                                                            <i class="fas fa-infinity me-1"></i> متاح طول العمر
+                                                                        </span>
+                                                                    @elseif($isFuture)
+                                                                        <span class="badge bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25 rounded-pill fs-8">
+                                                                            <i class="fas fa-clock me-1"></i> يبدأ: {{ $examItem->start_time->format('Y-m-d H:i') }}
+                                                                        </span>
+                                                                    @elseif($isExpired)
+                                                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill fs-8">
+                                                                            <i class="fas fa-calendar-times me-1"></i> منتهي
+                                                                        </span>
+                                                                    @else
+                                                                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill fs-8">
+                                                                            <i class="fas fa-hourglass-half me-1"></i> متاح حتى: {{ $examItem->end_time->format('Y-m-d H:i') }}
+                                                                        </span>
+                                                                    @endif
+                                                                </div>
+
+                                                                @if($examItem->description)
+                                                                    <p class="text-muted small mb-2" style="line-height: 1.5;">{{ $examItem->description }}</p>
+                                                                @endif
+
+                                                                <!-- Exam Metadata Badges -->
+                                                                <div class="d-flex flex-wrap align-items-center gap-2 text-secondary small pt-1">
+                                                                    <span class="badge bg-light text-dark border">
+                                                                        <i class="fas fa-question-circle text-primary me-1"></i> {{ $examItem->questions_count }} أسئلة
+                                                                    </span>
+                                                                    <span class="badge bg-light text-dark border font-monospace">
+                                                                        <i class="fas fa-stopwatch text-warning me-1"></i> {{ $examItem->duration_minutes }} دقيقة
+                                                                    </span>
+                                                                    <span class="badge bg-light text-dark border font-monospace">
+                                                                        <i class="fas fa-star text-info me-1"></i> {{ (float)$examItem->total_marks }} درجة
+                                                                    </span>
+                                                                    <span class="badge bg-light text-dark border font-monospace">
+                                                                        <i class="fas fa-chart-pie text-success me-1"></i> النجاح {{ $examItem->pass_percentage }}%
+                                                                    </span>
+                                                                    <span class="badge bg-light text-dark border">
+                                                                        <i class="fas fa-redo text-secondary me-1"></i> {{ $examItem->max_attempts }} محاولات كحد أقصى
+                                                                    </span>
+                                                                </div>
+
+                                                                <!-- Best Result if student attempted -->
+                                                                @if($bestAttempt)
+                                                                    <div class="mt-2 text-success small fw-semibold d-flex align-items-center gap-2 flex-wrap">
+                                                                        <i class="fas fa-trophy text-warning"></i>
+                                                                        <span>أفضل نتيجة لك: {{ (float)$bestAttempt->score }} من {{ (float)$examItem->total_marks }} ({{ $bestAttempt->percentage }}%)</span>
+                                                                        @if($bestAttempt->percentage >= $examItem->pass_percentage)
+                                                                            <span class="badge bg-success bg-opacity-20 text-success rounded-pill px-2">ناجح</span>
+                                                                        @else
+                                                                            <span class="badge bg-danger bg-opacity-20 text-danger rounded-pill px-2">لم يجتز بعد</span>
+                                                                        @endif
+                                                                        <span class="text-muted font-monospace">({{ $userAttemptsCount }} / {{ $examItem->max_attempts }} محاولات مستهلكة)</span>
+                                                                    </div>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Action CTA -->
+                                                    <div class="col-lg-4 text-lg-end text-center">
+                                                        @if(!Auth::check())
+                                                            <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm px-3 rounded-pill fw-semibold">
+                                                                <i class="fas fa-sign-in-alt me-1"></i> تسجيل الدخول لبدء الاختبار
+                                                            </a>
+                                                        @elseif(!$canAccessExams)
+                                                            <div class="d-inline-flex flex-column align-items-lg-end align-items-center gap-1">
+                                                                <button class="btn btn-secondary btn-sm px-3 rounded-pill fw-semibold cursor-not-allowed" disabled>
+                                                                    <i class="fas fa-lock me-1"></i> يتطلب الاشتراك في الكورس
+                                                                </button>
+                                                                <small class="text-danger fs-8">غير متاح إلا للمشتركين بعد الدفع</small>
+                                                            </div>
+                                                        @elseif($activeAttempt)
+                                                            <a href="{{ route('student.exams.take', $examItem) }}" class="btn btn-warning btn-sm px-4 py-2 rounded-pill fw-bold text-dark shadow-sm">
+                                                                <i class="fas fa-play-circle me-1"></i> استئناف الاختبار
+                                                            </a>
+                                                        @elseif($isFuture)
+                                                            <button class="btn btn-secondary btn-sm px-3 rounded-pill" disabled>
+                                                                <i class="fas fa-clock me-1"></i> لم يحن موعد الاختبار
+                                                            </button>
+                                                        @elseif($isExpired)
+                                                            <button class="btn btn-secondary btn-sm px-3 rounded-pill" disabled>
+                                                                <i class="fas fa-ban me-1"></i> انتهت فترة الإتاحة
+                                                            </button>
+                                                        @elseif($attemptsRemaining <= 0)
+                                                            <div class="d-inline-flex flex-column align-items-lg-end align-items-center gap-1">
+                                                                <button class="btn btn-secondary btn-sm px-3 rounded-pill" disabled>
+                                                                    <i class="fas fa-ban me-1"></i> تم استهلاك جميع المحاولات
+                                                                </button>
+                                                                @if($bestAttempt && $examItem->canShowAnswers())
+                                                                    <a href="{{ route('student.exams.review', $bestAttempt) }}" class="btn btn-outline-info btn-sm px-3 rounded-pill mt-1">
+                                                                        <i class="fas fa-eye me-1"></i> عرض الإجابات
+                                                                    </a>
+                                                                @endif
+                                                            </div>
+                                                        @else
+                                                            <a href="{{ route('student.exams.take', $examItem) }}" class="btn btn-primary btn-sm px-4 py-2 rounded-pill fw-bold shadow-sm">
+                                                                <i class="fas fa-pen-alt me-1"></i> بدء الاختبار الآن
+                                                            </a>
+                                                        @endif
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+
                             </div>
                         </div>
                     </div>
