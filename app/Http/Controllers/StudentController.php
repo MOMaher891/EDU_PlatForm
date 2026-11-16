@@ -445,6 +445,34 @@ class StudentController extends Controller
             // Compute paid lesson IDs for this student in this course
             $paidLessonIds = $user ? $this->sectionAccessService->getAccessibleLessonIds($user, $course) : [];
 
+            // Get published exams for this course
+            $exams = $course->exams()
+                ->where('is_published', true)
+                ->withCount('questions')
+                ->get();
+
+            $canAccessExams = $user && ($user->isAdmin() || $user->isInstructor() || $isEnrolled || $hasSectionAccess || count($paidLessonIds) > 0);
+
+            if ($user && $exams->isNotEmpty()) {
+                foreach ($exams as $exam) {
+                    $exam->user_attempts_count = \App\Models\ExamAttempt::where('exam_id', $exam->id)
+                        ->where('student_id', $user->id)
+                        ->where('status', '!=', 'in_progress')
+                        ->count();
+
+                    $exam->active_attempt = \App\Models\ExamAttempt::where('exam_id', $exam->id)
+                        ->where('student_id', $user->id)
+                        ->where('status', 'in_progress')
+                        ->first();
+
+                    $exam->best_attempt = \App\Models\ExamAttempt::where('exam_id', $exam->id)
+                        ->where('student_id', $user->id)
+                        ->where('status', 'completed')
+                        ->orderByDesc('percentage')
+                        ->first();
+                }
+            }
+
             // Build hierarchical folder and lesson tree for student
             $folders = \App\Models\CourseFolder::where('course_id', $course->id)
                 ->orderBy('order_index')
@@ -523,7 +551,9 @@ class StudentController extends Controller
                 'paidLessonIds',
                 'instructorStudentsCount',
                 'treeData',
-                'pendingCoursePayment'
+                'pendingCoursePayment',
+                'exams',
+                'canAccessExams'
             ));
         } catch (\Exception $e) {
             Log::error('Error in show course: ' , [

@@ -72,12 +72,15 @@
                     <div class="mb-3">
                         <label for="dependentLessonId" class="form-label fw-bold text-dark">الدرس الذي يعتمد على هذا الاختبار</label>
                         <select class="form-select" id="dependentLessonId" x-model="dependent_lesson_id" style="font-family: 'Cairo', sans-serif;">
-                            <option value="">-- لا يوجد (اختبار حر) --</option>
+                            <option value="">-- لا يوجد (اختبار حر غير معتمد على الدروس السابقة) --</option>
                             @foreach($lessons as $l)
                                 <option value="{{ $l->id }}">{{ $l->title }}</option>
                             @endforeach
                         </select>
-                        <small class="text-secondary d-block mt-1 fs-7" style="line-height: 1.4;">إذا اخترت درساً، فسيتم إغلاق هذا الدرس تلقائياً ولن يفتح للطالب إلا بعد اجتياز هذا الاختبار. كما سيتم إضافة الاختبار تلقائياً في قائمة الدروس قبل هذا الدرس مباشرة.</small>
+                        <small class="text-secondary d-block mt-1 fs-7" style="line-height: 1.4;">
+                            <strong>اختبار حر (بدون اعتماد):</strong> يستطيع الطالب دخول الاختبار في أي وقت دون التقيد بمشاهدة الدروس التي قبله.<br>
+                            <strong>اختبار مشروط:</strong> إذا حددت درساً، فسيتم إغلاق ذلك الدرس ولن يفتح للطالب إلا بعد اجتياز هذا الاختبار أولاً.
+                        </small>
                     </div>
 
                     <hr class="my-4 text-muted">
@@ -101,17 +104,21 @@
                     </div>
 
                     <!-- Time boundary settings -->
-                    <div class="row g-2 mb-3">
+                    <div class="row g-2 mb-2">
                         <div class="col-6">
-                            <label for="startTime" class="form-label fw-bold">تاريخ بدء النشر</label>
+                            <label for="startTime" class="form-label fw-bold">تاريخ البدء (Start Date)</label>
                             <input type="datetime-local" class="form-control font-monospace" id="startTime" x-model="exam.start_time">
                             <small class="text-secondary fs-7">اختياري</small>
                         </div>
                         <div class="col-6">
-                            <label for="endTime" class="form-label fw-bold">تاريخ الإغلاق النهائي</label>
+                            <label for="endTime" class="form-label fw-bold">تاريخ الانتهاء (End Date)</label>
                             <input type="datetime-local" class="form-control font-monospace" id="endTime" x-model="exam.end_time">
                             <small class="text-secondary fs-7">اختياري</small>
                         </div>
+                    </div>
+                    <div class="alert alert-light border border-info border-opacity-25 rounded-3 py-2 px-3 small text-muted mb-3 d-flex align-items-center gap-2">
+                        <i class="fas fa-infinity text-info fs-6"></i>
+                        <span>إذا تُرك تاريخ البدء وتاريخ الانتهاء فارغين، يظهر الاختبار للطلاب دائماً (طول العمر بدون تاريخ انتهاء).</span>
                     </div>
 
                     <!-- Published toggle -->
@@ -194,19 +201,8 @@
                                     <input type="text" class="form-control question-text-input" x-model="question.question_text" placeholder="اكتب نص السؤال هنا..." required>
                                 </div>
 
-                                <!-- Marks & Explanation -->
-                                <div class="col-md-4">
-                                    <label class="form-label small fw-bold">درجات السؤال</label>
-                                    <input type="number" class="form-control font-monospace" x-model.number="question.marks" step="0.5" min="0.1" required>
-                                </div>
-
-                                <div class="col-md-8">
-                                    <label class="form-label small fw-bold">شرح / تفسير الإجابة الصحيحة</label>
-                                    <input type="text" class="form-control" x-model="question.explanation" placeholder="تفسير بسيط يظهر للطلاب بعد التصحيح... (اختياري)">
-                                </div>
-
-                                <!-- MCQ Type Editor -->
-                                <div class="col-12 mt-3" x-show="question.question_type === 'mcq'">
+                                <!-- MCQ Type Editor (Options directly after question) -->
+                                <div class="col-12" x-show="question.question_type === 'mcq'">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <label class="form-label small fw-bold text-dark mb-0">الخيارات المتاحة (يجب تحديد الخيار الصحيح)</label>
                                         <button type="button" class="btn btn-sm btn-outline-secondary p-1 px-2 py-0 fs-7" @click="addOption(qIndex)">
@@ -231,7 +227,7 @@
                                 </div>
 
                                 <!-- True/False Type Editor -->
-                                <div class="col-12 mt-3" x-show="question.question_type === 'true_false'">
+                                <div class="col-12" x-show="question.question_type === 'true_false'">
                                     <label class="form-label small fw-bold text-dark">الإجابة الصحيحة</label>
                                     <div class="d-flex gap-4">
                                         <div class="form-check">
@@ -246,7 +242,7 @@
                                 </div>
 
                                 <!-- Essay Type Editor -->
-                                <div class="col-12 mt-3" x-show="question.question_type === 'essay'">
+                                <div class="col-12" x-show="question.question_type === 'essay'">
                                     <label for="essayType" class="form-label small fw-bold text-dark">نوع تسليم الإجابة المقالية</label>
                                     <select class="form-select" x-model="question.essay_submission_type">
                                         <option value="text_only">نص كتابي فقط</option>
@@ -254,6 +250,17 @@
                                         <option value="both">كتابة نص ورفع ملف معاً</option>
                                     </select>
                                     <small class="text-secondary d-block mt-1">يتيح للطلاب الكتابة في محرر نصوص أو تصوير ورقة الحل وإرفاقها.</small>
+                                </div>
+
+                                <!-- Marks & Explanation (After Choices) -->
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">درجات السؤال</label>
+                                    <input type="number" class="form-control font-monospace" x-model.number="question.marks" step="0.5" min="0.1" required>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-bold">شرح / تفسير الإجابة الصحيحة</label>
+                                    <input type="text" class="form-control" x-model="question.explanation" placeholder="تفسير بسيط يظهر للطلاب بعد التصحيح... (اختياري)">
                                 </div>
                             </div>
 
@@ -340,7 +347,7 @@
                 duration_minutes: {{ $exam ? $exam->duration_minutes : 30 }},
                 pass_percentage: {{ $exam ? $exam->pass_percentage : 50 }},
                 max_attempts: {{ $exam ? $exam->max_attempts : 1 }},
-                is_published: {{ $exam && $exam->is_published ? 'true' : 'false' }},
+                is_published: {{ $exam ? ($exam->is_published ? 'true' : 'false') : 'true' }},
                 show_answers_mode: '{{ $exam ? $exam->show_answers_mode : "immediately" }}',
                 answers_visible_at: '{{ $exam && $exam->answers_visible_at ? $exam->answers_visible_at->format("Y-m-d\TH:i") : "" }}',
                 start_time: '{{ $exam && $exam->start_time ? $exam->start_time->format("Y-m-d\TH:i") : "" }}',

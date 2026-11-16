@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\Course;
+use App\Models\User;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\ExamAttempt;
@@ -22,11 +24,45 @@ class StudentExamController extends Controller
     }
 
     /**
+     * Check if user is authorized to access exams for this course (enrolled / paid).
+     */
+    protected function hasCourseAccess(User $user, Course $course): bool
+    {
+        if ($user->isAdmin() || $user->isInstructor()) {
+            return true;
+        }
+
+        // 1. Enrolled in course
+        if ($user->enrollments()->where('course_id', $course->id)->exists()) {
+            return true;
+        }
+
+        // 2. Active section access
+        if ($user->sectionAccess()->active()->where('course_id', $course->id)->exists()) {
+            return true;
+        }
+
+        // 3. Paid lessons for this course
+        $paidLessonIds = app(\App\Services\SectionAccessService::class)->getAccessibleLessonIds($user, $course);
+        if (count($paidLessonIds) > 0) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Show the exam start details page or direct to taking it.
      */
     public function take(Exam $exam)
     {
         $user = Auth::user();
+
+        // Verify that student has paid / enrolled in the course
+        if (!$this->hasCourseAccess($user, $exam->course)) {
+            return redirect()->route('student.courses.show', $exam->course)
+                ->with('error', 'يجب الاشتراك في الكورس أولاً وسداد الرسوم لتتمكن من دخول هذا الاختبار.');
+        }
 
         // Count previous completed attempts
         $attemptsCount = ExamAttempt::where('exam_id', $exam->id)
@@ -67,6 +103,12 @@ class StudentExamController extends Controller
     {
         $user = Auth::user();
 
+        // Verify that student has paid / enrolled in the course
+        if (!$this->hasCourseAccess($user, $exam->course)) {
+            return redirect()->route('student.courses.show', $exam->course)
+                ->with('error', 'يجب الاشتراك في الكورس أولاً وسداد الرسوم لتتمكن من دخول هذا الاختبار.');
+        }
+
         // Verify if there is an in-progress attempt to resume
         $activeAttempt = ExamAttempt::where('exam_id', $exam->id)
             ->where('student_id', $user->id)
@@ -86,6 +128,17 @@ class StudentExamController extends Controller
         if ($attemptsCount >= $exam->max_attempts) {
             return redirect()->route('student.courses.learn', $exam->course)
                 ->with('error', 'لقد تجاوزت الحد الأقصى للمحاولات المسموح بها لهذا الاختبار.');
+        }
+
+        // Verify time boundaries if set (if neither is set, exam is open forever)
+        $now = now();
+        if ($exam->start_time && $now->lessThan($exam->start_time)) {
+            return redirect()->route('student.courses.learn', $exam->course)
+                ->with('error', 'هذا الاختبار لم يبدأ بعد. موعد البدء: ' . $exam->start_time->format('Y-m-d H:i'));
+        }
+        if ($exam->end_time && $now->greaterThan($exam->end_time)) {
+            return redirect()->route('student.courses.learn', $exam->course)
+                ->with('error', 'لقد انتهى وقت إتاحة هذا الاختبار.');
         }
 
         // Create new attempt
@@ -112,6 +165,11 @@ class StudentExamController extends Controller
 
         if ($attempt->student_id !== $user->id) {
             abort(403, 'غير مصرح لك بالوصول لهذه المحاولة.');
+        }
+
+        if (!$this->hasCourseAccess($user, $attempt->exam->course)) {
+            return redirect()->route('student.courses.show', $attempt->exam->course)
+                ->with('error', 'يجب الاشتراك في الكورس أولاً وسداد الرسوم لتتمكن من الوصول للاختبار.');
         }
 
         if ($attempt->status !== 'in_progress') {

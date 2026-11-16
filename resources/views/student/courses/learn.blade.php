@@ -371,6 +371,34 @@
                             </p>
                             @endif
 
+                            @php
+                                $examObj = $currentLesson->exam;
+                                $isFutureStart = $examObj->start_time && now()->lessThan($examObj->start_time);
+                                $isPastEnd = $examObj->end_time && now()->greaterThan($examObj->end_time);
+                                $isAvailableNow = !$isFutureStart && !$isPastEnd;
+                            @endphp
+
+                            <!-- Exam Availability Banner -->
+                            <div class="mb-3 d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                                @if($examObj->isAlwaysAvailable())
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill fs-7">
+                                        <i class="fas fa-infinity me-1"></i> متاح دائماً (طول العمر بدون تاريخ انتهاء)
+                                    </span>
+                                @elseif($isFutureStart)
+                                    <span class="badge bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25 px-3 py-2 rounded-pill fs-7">
+                                        <i class="fas fa-clock me-1"></i> يبدأ الاختبار في: {{ $examObj->start_time->format('Y-m-d H:i') }}
+                                    </span>
+                                @elseif($isPastEnd)
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill fs-7">
+                                        <i class="fas fa-calendar-times me-1"></i> انتهت فترة إتاحة هذا الاختبار ({{ $examObj->end_time->format('Y-m-d H:i') }})
+                                    </span>
+                                @else
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 rounded-pill fs-7">
+                                        <i class="fas fa-hourglass-half me-1"></i> متاح للتقديم حتى: {{ $examObj->end_time ? $examObj->end_time->format('Y-m-d H:i') : 'غير محدد' }}
+                                    </span>
+                                @endif
+                            </div>
+
                             <!-- 4 Modern Stat Badges -->
                             <div class="row g-3 justify-content-center my-4">
                                 <div class="col-6 col-md-3">
@@ -463,6 +491,14 @@
                                     <i class="fas fa-play-circle"></i>
                                     <span>استئناف محاولة الاختبار</span>
                                 </a>
+                                @elseif($isFutureStart)
+                                <button class="btn btn-secondary btn-lg px-5 py-2 rounded-pill fw-bold cursor-not-allowed" disabled>
+                                    <i class="fas fa-clock me-1"></i> الاختبار لم يبدأ بعد
+                                </button>
+                                @elseif($isPastEnd)
+                                <button class="btn btn-secondary btn-lg px-5 py-2 rounded-pill fw-bold cursor-not-allowed" disabled>
+                                    <i class="fas fa-calendar-times me-1"></i> انتهت فترة إتاحة الاختبار
+                                </button>
                                 @elseif($attemptsCount < $currentLesson->exam->max_attempts)
                                     @php
                                     $hasPassed = $bestAttempt && ($bestAttempt->percentage >= $currentLesson->exam->pass_percentage);

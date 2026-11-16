@@ -429,4 +429,107 @@ class ExamSystemTest extends TestCase
         $lesson1->refresh();
         $this->assertNull($lesson1->prerequisite_exam_id);
     }
+
+    /**
+     * Test exam availability without start and end dates (available forever).
+     */
+    public function test_exam_without_dates_is_always_available()
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $course = Course::factory()->create();
+
+        $student->enrollments()->create([
+            'course_id' => $course->id,
+            'enrolled_at' => now(),
+            'progress' => 0
+        ]);
+
+        $exam = Exam::create([
+            'course_id' => $course->id,
+            'title' => 'اختبار متاح طول العمر',
+            'duration_minutes' => 30,
+            'pass_percentage' => 50,
+            'total_marks' => 10,
+            'max_attempts' => 2,
+            'is_published' => true,
+            'start_time' => null,
+            'end_time' => null,
+        ]);
+
+        $this->assertTrue($exam->isAlwaysAvailable());
+        $this->assertTrue($exam->isAvailable());
+
+        // Student can access take page
+        $this->actingAs($student);
+        $response = $this->get(route('student.exams.take', $exam));
+        $response->assertStatus(200);
+
+        // Student can start exam
+        $response = $this->post(route('student.exams.start', $exam));
+        $response->assertRedirect();
+        $this->assertDatabaseHas('exam_attempts', [
+            'exam_id' => $exam->id,
+            'student_id' => $student->id,
+            'status' => 'in_progress',
+        ]);
+    }
+
+    /**
+     * Test that student cannot access or take exam without paying/enrolling in the course.
+     */
+    public function test_unpaid_student_cannot_access_exam()
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $course = Course::factory()->create(['price' => 500]);
+
+        $exam = Exam::create([
+            'course_id' => $course->id,
+            'title' => 'اختبار نهائي للمشتركين فقط',
+            'duration_minutes' => 30,
+            'pass_percentage' => 50,
+            'total_marks' => 10,
+            'max_attempts' => 2,
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($student);
+
+        // Cannot access take page without paying/enrolling
+        $response = $this->get(route('student.exams.take', $exam));
+        $response->assertRedirect(route('student.courses.show', $course));
+        $response->assertSessionHas('error');
+
+        // Cannot start attempt without paying/enrolling
+        $startResponse = $this->post(route('student.exams.start', $exam));
+        $startResponse->assertRedirect(route('student.courses.show', $course));
+        $startResponse->assertSessionHas('error');
+
+        $this->assertDatabaseMissing('exam_attempts', [
+            'exam_id' => $exam->id,
+            'student_id' => $student->id
+        ]);
+    }
+
+    /**
+     * Test course show page renders exams tab and lists exams.
+     */
+    public function test_course_show_page_renders_exams_tab()
+    {
+        $course = Course::factory()->create();
+
+        $exam = Exam::create([
+            'course_id' => $course->id,
+            'title' => 'اختبار شامل معلن',
+            'duration_minutes' => 45,
+            'pass_percentage' => 70,
+            'total_marks' => 20,
+            'max_attempts' => 3,
+            'is_published' => true,
+        ]);
+
+        $response = $this->get(route('student.courses.show', $course));
+        $response->assertStatus(200);
+        $response->assertSee('الاختبارات');
+        $response->assertSee('اختبار شامل معلن');
+    }
 }

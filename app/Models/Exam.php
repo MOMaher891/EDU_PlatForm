@@ -69,6 +69,29 @@ class Exam extends Model
     }
 
     /**
+     * Check if exam has no start/end time restrictions and is available forever.
+     */
+    public function isAlwaysAvailable(): bool
+    {
+        return is_null($this->start_time) && is_null($this->end_time);
+    }
+
+    /**
+     * Check if exam is currently open/available based on time boundaries.
+     */
+    public function isAvailable(): bool
+    {
+        $now = now();
+        if ($this->start_time && $now->lessThan($this->start_time)) {
+            return false;
+        }
+        if ($this->end_time && $now->greaterThan($this->end_time)) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * Check if exam results/model answers can be displayed to the student.
      */
     public function canShowAnswers(): bool
