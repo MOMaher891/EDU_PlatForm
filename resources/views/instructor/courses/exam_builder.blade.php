@@ -204,12 +204,12 @@
 
                                 <!-- Question Image Attachment (MCQ, True/False, Essay) -->
                                 <div class="col-12">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
                                         <label class="form-label small fw-bold text-dark mb-0">
                                             <i class="far fa-images text-primary me-1"></i> صور توضيحية مع السؤال (اختياري - يدعم رفع أكثر من صورة)
                                         </label>
-                                        <span class="badge bg-secondary bg-opacity-10 text-secondary small">
-                                            يدعم: رفع من الجهاز، السحب والإفلات، ولصق الحافظة (Ctrl+V)
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary small text-nowrap">
+                                            يدعم: رفع من الجهاز، السحب والإفلات، ولصق الحافظة <span dir="ltr" class="fw-bold">Ctrl+V</span>
                                         </span>
                                     </div>
 
@@ -223,15 +223,17 @@
 
                                     <!-- Attached Images Gallery Box (when has images) -->
                                     <div x-show="question.images && question.images.length > 0" class="p-3 border rounded-3 bg-white shadow-sm">
-                                        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <span class="badge bg-primary bg-opacity-10 text-primary">
+                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 border-bottom pb-2">
+                                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                                <span class="badge bg-primary bg-opacity-10 text-primary text-nowrap">
                                                     <i class="fas fa-check-circle me-1"></i> تم إرفاق <span x-text="question.images.length"></span> صورة
                                                 </span>
-                                                <span class="text-muted fs-7">يمكنك سحب صور إضافية أو لصقها مباشرة (Ctrl + V)</span>
+                                                <span class="text-muted fs-7">
+                                                    يمكنك سحب صور إضافية أو لصقها مباشرة <kbd dir="ltr" class="text-nowrap px-1.5 py-0.5 bg-secondary text-white rounded">Ctrl + V</kbd>
+                                                </span>
                                             </div>
                                             <button type="button" 
-                                                    class="btn btn-sm btn-outline-primary py-1 px-2.5 fs-7" 
+                                                    class="btn btn-sm btn-outline-primary py-1 px-2.5 fs-7 text-nowrap" 
                                                     @click="triggerFileInput(qIndex)">
                                                 <i class="fas fa-plus me-1"></i> إضافة صورة أخرى للسؤال
                                             </button>
@@ -293,7 +295,6 @@
                                                @dragover.prevent="activeDropIndex = qIndex"
                                                @dragleave.prevent="activeDropIndex = null"
                                                @drop.prevent="handleDrop(qIndex, $event)"
-                                               @paste="handleQuestionPaste(qIndex, $event)"
                                                @keydown.enter.prevent="triggerFileInput(qIndex)">
 
                                             <!-- Uploading Spinner -->
@@ -309,7 +310,7 @@
                                                     انقر لاختيار صورة أو أكثر من جهازك، أو اسحب الصور وأفلتها هنا
                                                 </div>
                                                 <div class="text-muted fs-7">
-                                                    يمكنك إرفاق عدة صور بالسؤال، أو نسخ أي صورة ولصقها مباشرة عبر <kbd class="px-1.5 py-0.5 bg-secondary text-white rounded">Ctrl + V</kbd>
+                                                    يمكنك إرفاق عدة صور بالسؤال، أو نسخ أي صورة ولصقها مباشرة عبر <kbd dir="ltr" class="text-nowrap px-1.5 py-0.5 bg-secondary text-white rounded">Ctrl + V</kbd>
                                                 </div>
                                             </div>
                                         </label>
@@ -476,7 +477,7 @@
             loading: false,
             courseId: {{ $course->id }},
             examId: {{ $exam ? $exam->id : 'null' }},
-            uploadUrl: '{{ route($routePrefix . ".exams.upload-question-image") }}',
+            uploadUrl: '{{ route($routePrefix . ".exams.upload-question-image", [], false) }}',
             activeDropIndex: null,
             uploadingIndex: null,
             exam: {
@@ -615,6 +616,7 @@
             },
 
             uploadImageFiles(qIndex, fileList) {
+                if (this.uploadingIndex === qIndex) return;
                 if (!fileList || fileList.length === 0) return;
 
                 const validFiles = [];
@@ -695,22 +697,40 @@
             },
 
             handleQuestionPaste(qIndex, event) {
+                if (this.uploadingIndex === qIndex) return;
+
                 const clipboardData = event.clipboardData || window.clipboardData;
-                if (!clipboardData || !clipboardData.items) return;
+                if (!clipboardData) return;
 
                 const pastedFiles = [];
-                for (let i = 0; i < clipboardData.items.length; i++) {
-                    const item = clipboardData.items[i];
-                    if (item.type.indexOf('image') !== -1) {
-                        event.preventDefault();
-                        const file = item.getAsFile();
-                        if (file) {
+
+                // 1. Check clipboardData.files
+                if (clipboardData.files && clipboardData.files.length > 0) {
+                    for (let i = 0; i < clipboardData.files.length; i++) {
+                        const file = clipboardData.files[i];
+                        if (file && file.type && file.type.startsWith('image/')) {
                             pastedFiles.push(file);
                         }
                     }
                 }
 
+                // 2. If no files in .files, check clipboardData.items (e.g. screenshot pasted directly)
+                if (pastedFiles.length === 0 && clipboardData.items && clipboardData.items.length > 0) {
+                    for (let i = 0; i < clipboardData.items.length; i++) {
+                        const item = clipboardData.items[i];
+                        if (item.kind === 'file' && item.type.startsWith('image/')) {
+                            const file = item.getAsFile();
+                            if (file) {
+                                pastedFiles.push(file);
+                                break; // Only take one image file to prevent duplicate entries
+                            }
+                        }
+                    }
+                }
+
                 if (pastedFiles.length > 0) {
+                    event.preventDefault();
+                    event.stopPropagation();
                     this.uploadImageFiles(qIndex, pastedFiles);
                 }
             },
