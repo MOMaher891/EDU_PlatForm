@@ -23,6 +23,18 @@ class Exam extends Model
                 'required_pass_percentage' => 50,
                 'is_prerequisite_mandatory' => false
             ]);
+
+            // Delete all question images from storage
+            foreach ($exam->questions as $question) {
+                foreach ($question->image_paths as $path) {
+                    if ($path && \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
+                    }
+                    if ($path && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($path)) {
+                        \Illuminate\Support\Facades\Storage::disk('permanent')->delete($path);
+                    }
+                }
+            }
         });
     }
 

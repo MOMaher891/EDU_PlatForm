@@ -168,7 +168,8 @@
 
                     <!-- Questions List -->
                     <template x-for="(question, qIndex) in questions" :key="qIndex">
-                        <div class="card border border-light shadow-sm p-3 mb-4 bg-light bg-opacity-10 position-relative question-card-item">
+                        <div class="card border border-light shadow-sm p-3 mb-4 bg-light bg-opacity-10 position-relative question-card-item"
+                             @paste="handleQuestionPaste(qIndex, $event)">
                             
                             <!-- Header / Controls -->
                             <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
@@ -199,6 +200,120 @@
                                 <div class="col-12">
                                     <label class="form-label small fw-bold">نص السؤال</label>
                                     <input type="text" class="form-control question-text-input" x-model="question.question_text" placeholder="اكتب نص السؤال هنا..." required>
+                                </div>
+
+                                <!-- Question Image Attachment (MCQ, True/False, Essay) -->
+                                <div class="col-12">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label small fw-bold text-dark mb-0">
+                                            <i class="far fa-images text-primary me-1"></i> صور توضيحية مع السؤال (اختياري - يدعم رفع أكثر من صورة)
+                                        </label>
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary small">
+                                            يدعم: رفع من الجهاز، السحب والإفلات، ولصق الحافظة (Ctrl+V)
+                                        </span>
+                                    </div>
+
+                                    <!-- Hidden File Input supporting multiple images -->
+                                    <input type="file" 
+                                           accept="image/*" 
+                                           multiple 
+                                           class="d-none" 
+                                           :id="'fileInput_' + qIndex"
+                                           @change="handleFileSelect(qIndex, $event)">
+
+                                    <!-- Attached Images Gallery Box (when has images) -->
+                                    <div x-show="question.images && question.images.length > 0" class="p-3 border rounded-3 bg-white shadow-sm">
+                                        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge bg-primary bg-opacity-10 text-primary">
+                                                    <i class="fas fa-check-circle me-1"></i> تم إرفاق <span x-text="question.images.length"></span> صورة
+                                                </span>
+                                                <span class="text-muted fs-7">يمكنك سحب صور إضافية أو لصقها مباشرة (Ctrl + V)</span>
+                                            </div>
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-primary py-1 px-2.5 fs-7" 
+                                                    @click="triggerFileInput(qIndex)">
+                                                <i class="fas fa-plus me-1"></i> إضافة صورة أخرى للسؤال
+                                            </button>
+                                        </div>
+
+                                        <!-- Images Grid -->
+                                        <div class="row g-2">
+                                            <template x-for="(img, imgIdx) in question.images" :key="imgIdx">
+                                                <div class="col-sm-6 col-md-4 col-lg-3">
+                                                    <div class="card h-100 border rounded position-relative overflow-hidden bg-light shadow-sm">
+                                                        <!-- Image Index Badge -->
+                                                        <span class="position-absolute top-0 start-0 m-1 badge bg-dark bg-opacity-75 fs-7 font-monospace" x-text="'صورة ' + (imgIdx + 1)"></span>
+
+                                                        <!-- Delete Single Image Button -->
+                                                        <button type="button" 
+                                                                class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 rounded-circle p-0 shadow"
+                                                                style="width: 24px; height: 24px; line-height: 24px; text-align: center; z-index: 5;"
+                                                                @click="removeSingleImage(qIndex, imgIdx)" 
+                                                                title="حذف هذه الصورة">
+                                                            <i class="fas fa-times fs-7"></i>
+                                                        </button>
+
+                                                        <!-- Thumbnail -->
+                                                        <div class="text-center p-2" style="height: 140px; display: flex; align-items: center; justify-content: center; background: #fff;">
+                                                            <img :src="img.url" 
+                                                                 class="img-fluid rounded" 
+                                                                 style="max-height: 100%; max-width: 100%; object-fit: contain; cursor: pointer;" 
+                                                                 alt="صورة السؤال"
+                                                                 @click="window.open(img.url, '_blank')"
+                                                                 title="انقر لفتح الصورة بالحجم الكامل">
+                                                        </div>
+
+                                                        <!-- Action -->
+                                                        <div class="card-footer bg-white p-1 text-center border-top">
+                                                            <a :href="img.url" target="_blank" class="btn btn-sm btn-link text-decoration-none py-0 fs-7 text-secondary">
+                                                                <i class="fas fa-external-link-alt me-1"></i> تكبير
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </template>
+
+                                            <!-- Uploading indicator card -->
+                                            <div class="col-sm-6 col-md-4 col-lg-3" x-show="uploadingIndex === qIndex">
+                                                <div class="card h-100 border border-dashed rounded d-flex align-items-center justify-content-center p-3 text-center bg-light" style="min-height: 170px;">
+                                                    <span class="spinner-border spinner-border-sm text-primary mb-2" role="status"></span>
+                                                    <span class="text-primary small fw-semibold">جاري رفع الصور...</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dropzone Upload Area (when no images attached yet) -->
+                                    <div x-show="!question.images || question.images.length === 0">
+                                        <label :for="'fileInput_' + qIndex"
+                                               class="question-image-dropzone d-block border border-2 border-dashed rounded-3 p-3 text-center position-relative cursor-pointer mb-0"
+                                               :class="{ 'border-primary bg-primary bg-opacity-10': activeDropIndex === qIndex }"
+                                               tabindex="0"
+                                               @dragover.prevent="activeDropIndex = qIndex"
+                                               @dragleave.prevent="activeDropIndex = null"
+                                               @drop.prevent="handleDrop(qIndex, $event)"
+                                               @paste="handleQuestionPaste(qIndex, $event)"
+                                               @keydown.enter.prevent="triggerFileInput(qIndex)">
+
+                                            <!-- Uploading Spinner -->
+                                            <div x-show="uploadingIndex === qIndex" class="py-2">
+                                                <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>
+                                                <span class="text-primary fw-bold small">جاري رفع ومعالجة الصور...</span>
+                                            </div>
+
+                                            <!-- Dropzone prompt -->
+                                            <div x-show="uploadingIndex !== qIndex">
+                                                <i class="fas fa-images text-primary fs-3 mb-2 d-block"></i>
+                                                <div class="small fw-bold text-dark mb-1">
+                                                    انقر لاختيار صورة أو أكثر من جهازك، أو اسحب الصور وأفلتها هنا
+                                                </div>
+                                                <div class="text-muted fs-7">
+                                                    يمكنك إرفاق عدة صور بالسؤال، أو نسخ أي صورة ولصقها مباشرة عبر <kbd class="px-1.5 py-0.5 bg-secondary text-white rounded">Ctrl + V</kbd>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
                                 </div>
 
                                 <!-- MCQ Type Editor (Options directly after question) -->
@@ -332,6 +447,26 @@
         border-color: rgba(129, 140, 248, 0.6) !important;
         background: rgba(129, 140, 248, 0.1);
     }
+
+    .cursor-pointer { cursor: pointer; }
+    .question-image-dropzone {
+        border-color: #cbd5e1 !important;
+        background-color: #f8fafc;
+        transition: all 0.2s ease-in-out;
+    }
+    .question-image-dropzone:hover, .question-image-dropzone:focus {
+        border-color: #6366f1 !important;
+        background-color: rgba(99, 102, 241, 0.05);
+        outline: none;
+    }
+    [data-bs-theme="dark"] .question-image-dropzone {
+        border-color: #334155 !important;
+        background-color: #1e293b;
+    }
+    [data-bs-theme="dark"] .question-image-dropzone:hover, [data-bs-theme="dark"] .question-image-dropzone:focus {
+        border-color: #818cf8 !important;
+        background-color: rgba(129, 140, 248, 0.1);
+    }
 </style>
 @endpush
 
@@ -341,6 +476,9 @@
             loading: false,
             courseId: {{ $course->id }},
             examId: {{ $exam ? $exam->id : 'null' }},
+            uploadUrl: '{{ route($routePrefix . ".exams.upload-question-image") }}',
+            activeDropIndex: null,
+            uploadingIndex: null,
             exam: {
                 title: '{{ $exam ? $exam->title : "" }}',
                 description: '{{ $exam ? $exam->description : "" }}',
@@ -357,12 +495,38 @@
             questions: JSON.parse('{!! addslashes($questionsJson) !!}'),
 
             init() {
-                // Initialize default parameters if questions list is empty
+                this.questions.forEach(q => {
+                    if (!q.images) {
+                        q.images = [];
+                    }
+                    if (q.images.length === 0 && q.image_path) {
+                        try {
+                            const parsed = typeof q.image_path === 'string' ? JSON.parse(q.image_path) : q.image_path;
+                            if (Array.isArray(parsed)) {
+                                parsed.forEach(p => {
+                                    const pathStr = (typeof p === 'object' && p !== null) ? (p.path || '') : p;
+                                    if (pathStr) {
+                                        q.images.push({ path: pathStr, url: '/storage/' + pathStr.replace(/^\//, '') });
+                                    }
+                                });
+                            } else if (typeof q.image_path === 'string') {
+                                q.images.push({ path: q.image_path, url: q.image_url || ('/storage/' + q.image_path.replace(/^\//, '')) });
+                            }
+                        } catch (e) {
+                            if (typeof q.image_path === 'string') {
+                                q.images.push({ path: q.image_path, url: q.image_url || ('/storage/' + q.image_path.replace(/^\//, '')) });
+                            }
+                        }
+                    }
+                });
             },
 
             addQuestion(type) {
                 let defaultQuestion = {
                     question_text: '',
+                    images: [],
+                    image_path: null,
+                    image_url: null,
                     question_type: type,
                     marks: 1.0,
                     explanation: '',
@@ -443,6 +607,127 @@
                 }
             },
 
+            triggerFileInput(qIndex) {
+                const el = document.getElementById('fileInput_' + qIndex);
+                if (el) {
+                    el.click();
+                }
+            },
+
+            uploadImageFiles(qIndex, fileList) {
+                if (!fileList || fileList.length === 0) return;
+
+                const validFiles = [];
+                for (let i = 0; i < fileList.length; i++) {
+                    const file = fileList[i];
+                    if (file && file.type && file.type.startsWith('image/')) {
+                        if (file.size > 10 * 1024 * 1024) {
+                            alert(`الملف ${file.name} حجمه أكبر من 10 ميجابايت.`);
+                            continue;
+                        }
+                        validFiles.push(file);
+                    }
+                }
+
+                if (validFiles.length === 0) {
+                    alert('يرجى اختيار أو لصق ملفات صور صالحة (PNG, JPG, WebP, GIF).');
+                    return;
+                }
+
+                this.uploadingIndex = qIndex;
+
+                const formData = new FormData();
+                validFiles.forEach(file => {
+                    formData.append('images[]', file);
+                });
+                formData.append('_token', '{{ csrf_token() }}');
+
+                fetch(this.uploadUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.images && data.images.length > 0) {
+                        if (!this.questions[qIndex].images) {
+                            this.questions[qIndex].images = [];
+                        }
+                        data.images.forEach(img => {
+                            this.questions[qIndex].images.push({
+                                path: img.path,
+                                url: img.url
+                            });
+                        });
+                        this.questions[qIndex].image_path = this.questions[qIndex].images.map(i => i.path);
+                        this.questions[qIndex].image_url = this.questions[qIndex].images[0].url;
+                    } else {
+                        alert('فشل رفع الصور: ' + (data.message || 'حدث خطأ أثناء الرفع.'));
+                    }
+                })
+                .catch(err => {
+                    console.error('Error uploading images:', err);
+                    alert('حدث خطأ فني أثناء رفع الصور.');
+                })
+                .finally(() => {
+                    this.uploadingIndex = null;
+                    this.activeDropIndex = null;
+                });
+            },
+
+            handleFileSelect(qIndex, event) {
+                const files = event.target.files;
+                if (files && files.length > 0) {
+                    this.uploadImageFiles(qIndex, files);
+                }
+                event.target.value = '';
+            },
+
+            handleDrop(qIndex, event) {
+                this.activeDropIndex = null;
+                const files = event.dataTransfer.files;
+                if (files && files.length > 0) {
+                    this.uploadImageFiles(qIndex, files);
+                }
+            },
+
+            handleQuestionPaste(qIndex, event) {
+                const clipboardData = event.clipboardData || window.clipboardData;
+                if (!clipboardData || !clipboardData.items) return;
+
+                const pastedFiles = [];
+                for (let i = 0; i < clipboardData.items.length; i++) {
+                    const item = clipboardData.items[i];
+                    if (item.type.indexOf('image') !== -1) {
+                        event.preventDefault();
+                        const file = item.getAsFile();
+                        if (file) {
+                            pastedFiles.push(file);
+                        }
+                    }
+                }
+
+                if (pastedFiles.length > 0) {
+                    this.uploadImageFiles(qIndex, pastedFiles);
+                }
+            },
+
+            removeSingleImage(qIndex, imgIdx) {
+                if (confirm('هل أنت متأكد من رغبتك في حذف هذه الصورة من السؤال؟')) {
+                    this.questions[qIndex].images.splice(imgIdx, 1);
+                    if (this.questions[qIndex].images.length > 0) {
+                        this.questions[qIndex].image_path = this.questions[qIndex].images.map(i => i.path);
+                        this.questions[qIndex].image_url = this.questions[qIndex].images[0].url;
+                    } else {
+                        this.questions[qIndex].image_path = null;
+                        this.questions[qIndex].image_url = null;
+                    }
+                }
+            },
+
             submitExam() {
                 if (!this.exam.title.trim()) {
                     alert('يرجى كتابة عنوان للاختبار.');
@@ -455,6 +740,18 @@
 
                 this.loading = true;
 
+                const preparedQuestions = this.questions.map(q => {
+                    const item = Object.assign({}, q);
+                    if (q.images && q.images.length > 0) {
+                        item.images = q.images.map(img => img.path);
+                        item.image_path = item.images;
+                    } else {
+                        item.images = [];
+                        item.image_path = null;
+                    }
+                    return item;
+                });
+
                 const payload = {
                     title: this.exam.title,
                     description: this.exam.description,
@@ -466,7 +763,7 @@
                     answers_visible_at: this.exam.answers_visible_at || null,
                     start_time: this.exam.start_time || null,
                     end_time: this.exam.end_time || null,
-                    questions: this.questions,
+                    questions: preparedQuestions,
                     dependent_lesson_id: this.dependent_lesson_id || null,
                     _token: '{{ csrf_token() }}'
                 };

@@ -138,11 +138,13 @@ class Course extends Model
             // 8. Delete exams (along with questions, question options, attempts, answers, and student files)
             $course->exams()->get()->each(function ($exam) {
                 $exam->questions()->get()->each(function ($question) {
-                    if ($question->image_path && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($question->image_path)) {
-                        \Illuminate\Support\Facades\Storage::disk('permanent')->delete($question->image_path);
-                    }
-                    if ($question->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($question->image_path)) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->delete($question->image_path);
+                    foreach ($question->image_paths as $path) {
+                        if ($path && \Illuminate\Support\Facades\Storage::disk('permanent')->exists($path)) {
+                            \Illuminate\Support\Facades\Storage::disk('permanent')->delete($path);
+                        }
+                        if ($path && \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                            \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
+                        }
                     }
                     $question->options()->delete();
                     $question->studentAnswers()->delete();

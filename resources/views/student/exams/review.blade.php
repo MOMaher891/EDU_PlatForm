@@ -125,6 +125,30 @@
                     <!-- Question text -->
                     <p class="text-dark fw-bold fs-6 mb-3" style="white-space: pre-line;">{{ $question->question_text }}</p>
 
+                    <!-- Question images if exists -->
+                    @if(!empty($question->image_urls))
+                    <div class="my-3">
+                        <div class="row g-2 justify-content-center">
+                            @foreach($question->image_urls as $imgIdx => $imgUrl)
+                            <div class="{{ count($question->image_urls) === 1 ? 'col-12 text-center' : 'col-sm-6 text-center' }}">
+                                <div class="border rounded p-1 bg-light position-relative h-100 d-flex flex-column align-items-center justify-content-center">
+                                    @if(count($question->image_urls) > 1)
+                                    <span class="badge bg-secondary bg-opacity-75 fs-7 position-absolute top-0 start-0 m-1">صورة {{ $imgIdx + 1 }}</span>
+                                    @endif
+                                    <a href="{{ $imgUrl }}" target="_blank" title="عرض صورة السؤال بالحجم الكامل">
+                                        <img src="{{ $imgUrl }}" 
+                                             class="img-fluid rounded shadow-sm" 
+                                             style="max-height: 300px; max-width: 100%; object-fit: contain;" 
+                                             alt="صورة السؤال">
+                                    </a>
+                                    <div class="small text-muted mt-1"><i class="fas fa-external-link-alt me-1"></i> صورة السؤال (انقر للتكبير)</div>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
                     <!-- MCQ / TrueFalse Answers review -->
                     @if($question->question_type === 'mcq' || $question->question_type === 'true_false')
                     <div class="d-flex flex-column gap-2 mb-3">

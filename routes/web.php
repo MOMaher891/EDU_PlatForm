@@ -148,6 +148,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/exam-attempts/{attempt}/review', [\App\Http\Controllers\ExamController::class, 'reviewAttempt'])->name('exam-attempts.review');
     Route::get('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'gradeAttempt'])->name('exam-attempts.grade');
     Route::post('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'saveGrade'])->name('exam-attempts.save-grade');
+    Route::post('/exams/upload-question-image', [\App\Http\Controllers\ExamController::class, 'uploadQuestionImage'])->name('exams.upload-question-image');
     
     // Prerequisite Exceptions
     Route::post('/lessons/{lesson}/exceptions', [\App\Http\Controllers\ExamController::class, 'storeException'])->name('lessons.exceptions.store');
@@ -353,6 +354,7 @@ Route::middleware(['auth', 'instructor'])->prefix('instructor')->name('instructo
     Route::post('/exams/{exam}/toggle-answers', [\App\Http\Controllers\ExamController::class, 'toggleAnswersVisibility'])->name('exams.toggle-answers');
     Route::get('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'gradeAttempt'])->name('exam-attempts.grade');
     Route::post('/exam-attempts/{attempt}/grade', [\App\Http\Controllers\ExamController::class, 'saveGrade'])->name('exam-attempts.save-grade');
+    Route::post('/exams/upload-question-image', [\App\Http\Controllers\ExamController::class, 'uploadQuestionImage'])->name('exams.upload-question-image');
     Route::get('/exams/{exam}/attempts', [\App\Http\Controllers\ExamController::class, 'examAttempts'])->name('exams.attempts');
     Route::get('/exam-attempts/{attempt}/review', [\App\Http\Controllers\ExamController::class, 'reviewAttempt'])->name('exam-attempts.review');
     

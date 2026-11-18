@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ExamController extends Controller
 {
@@ -26,6 +27,40 @@ class ExamController extends Controller
     protected function getRoutePrefix()
     {
         return request()->is('admin/*') ? 'admin' : 'instructor';
+    }
+
+    /**
+     * Normalize question images to a JSON string or null.
+     */
+    protected function normalizeQuestionImages($qData): ?string
+    {
+        $raw = $qData['images'] ?? $qData['image_path'] ?? null;
+        if (empty($raw)) {
+            return null;
+        }
+
+        $paths = [];
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $paths = is_array($decoded) ? $decoded : [$raw];
+        } elseif (is_array($raw)) {
+            foreach ($raw as $item) {
+                if (is_array($item) && !empty($item['path'])) {
+                    $paths[] = $item['path'];
+                } elseif (is_string($item) && !empty($item)) {
+                    $paths[] = $item;
+                }
+            }
+        }
+
+        $paths = array_values(array_filter($paths));
+        if (empty($paths)) {
+            return null;
+        }
+        if (count($paths) === 1) {
+            return $paths[0];
+        }
+        return json_encode($paths);
     }
 
     /**
@@ -128,6 +163,8 @@ class ExamController extends Controller
             'end_time' => 'nullable|date|after_or_equal:start_time',
             'questions' => 'required|array|min:1',
             'questions.*.question_text' => 'required|string',
+            'questions.*.image_path' => 'nullable',
+            'questions.*.images' => 'nullable|array',
             'questions.*.question_type' => 'required|in:mcq,true_false,essay',
             'questions.*.essay_submission_type' => 'nullable|required_if:questions.*.question_type,essay|in:text_only,file_only,both',
             'questions.*.marks' => 'required|numeric|min:0.1',
@@ -147,7 +184,7 @@ class ExamController extends Controller
                 $exam = Exam::create([
                     'course_id' => $course->id,
                     'title' => $validated['title'],
-                    'description' => $validated['description'],
+                    'description' => $validated['description'] ?? null,
                     'duration_minutes' => $validated['duration_minutes'],
                     'pass_percentage' => $validated['pass_percentage'],
                     'total_marks' => $totalMarks,
@@ -211,6 +248,7 @@ class ExamController extends Controller
                     $question = Question::create([
                         'exam_id' => $exam->id,
                         'question_text' => $qData['question_text'],
+                        'image_path' => $this->normalizeQuestionImages($qData),
                         'question_type' => $qData['question_type'],
                         'essay_submission_type' => $qData['question_type'] === 'essay' ? ($qData['essay_submission_type'] ?? 'text_only') : null,
                         'marks' => $qData['marks'],
@@ -263,8 +301,19 @@ class ExamController extends Controller
             ->orderBy('sort_order')
             ->get()
             ->map(function($q) {
+                $imagesList = [];
+                foreach ($q->image_paths as $idx => $path) {
+                    $imagesList[] = [
+                        'path' => $path,
+                        'url' => $q->image_urls[$idx] ?? asset('storage/' . ltrim($path, '/')),
+                    ];
+                }
+
                 $qArr = [
                     'question_text' => $q->question_text,
+                    'image_path' => $q->image_path,
+                    'image_url' => $q->image_url,
+                    'images' => $imagesList,
                     'question_type' => $q->question_type,
                     'essay_submission_type' => $q->essay_submission_type,
                     'marks' => (float) $q->marks,
@@ -298,7 +347,7 @@ class ExamController extends Controller
         return view('instructor.courses.exam_builder', [
             'course' => $exam->course,
             'exam' => $exam,
-            'questionsJson' => json_encode($questions),
+            'questionsJson' => json_encode($questions, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
             'routePrefix' => $routePrefix,
             'lessons' => $lessons,
             'currentDependentLessonId' => $currentDependentLesson ? $currentDependentLesson->id : null,
@@ -325,6 +374,8 @@ class ExamController extends Controller
             'end_time' => 'nullable|date|after_or_equal:start_time',
             'questions' => 'required|array|min:1',
             'questions.*.question_text' => 'required|string',
+            'questions.*.image_path' => 'nullable',
+            'questions.*.images' => 'nullable|array',
             'questions.*.question_type' => 'required|in:mcq,true_false,essay',
             'questions.*.essay_submission_type' => 'nullable|required_if:questions.*.question_type,essay|in:text_only,file_only,both',
             'questions.*.marks' => 'required|numeric|min:0.1',
@@ -343,7 +394,7 @@ class ExamController extends Controller
 
                 $exam->update([
                     'title' => $validated['title'],
-                    'description' => $validated['description'],
+                    'description' => $validated['description'] ?? null,
                     'duration_minutes' => $validated['duration_minutes'],
                     'pass_percentage' => $validated['pass_percentage'],
                     'total_marks' => $totalMarks,
@@ -442,6 +493,29 @@ class ExamController extends Controller
                     }
                 }
 
+                // Delete removed question images
+                $allNewImagePaths = [];
+                foreach ($validated['questions'] as $qData) {
+                    $norm = $this->normalizeQuestionImages($qData);
+                    if ($norm) {
+                        $paths = json_decode($norm, true);
+                        if (is_array($paths)) {
+                            $allNewImagePaths = array_merge($allNewImagePaths, $paths);
+                        }
+                    }
+                }
+                $allNewImagePaths = array_unique($allNewImagePaths);
+
+                foreach ($exam->questions as $oldQuestion) {
+                    foreach ($oldQuestion->image_paths as $oldPath) {
+                        if ($oldPath && !in_array($oldPath, $allNewImagePaths)) {
+                            if (Storage::disk('public')->exists($oldPath)) {
+                                Storage::disk('public')->delete($oldPath);
+                            }
+                        }
+                    }
+                }
+
                 // Clear old questions
                 $exam->questions()->delete();
 
@@ -449,6 +523,7 @@ class ExamController extends Controller
                     $question = Question::create([
                         'exam_id' => $exam->id,
                         'question_text' => $qData['question_text'],
+                        'image_path' => $this->normalizeQuestionImages($qData),
                         'question_type' => $qData['question_type'],
                         'essay_submission_type' => $qData['question_type'] === 'essay' ? ($qData['essay_submission_type'] ?? 'text_only') : null,
                         'marks' => $qData['marks'],
@@ -489,12 +564,69 @@ class ExamController extends Controller
     }
 
     /**
+     * Upload one or more images associated with a question.
+     */
+    public function uploadQuestionImage(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user->isAdmin() && !$user->isInstructor()) {
+            return response()->json(['success' => false, 'message' => 'غير مصرح لك برفع الصور.'], 403);
+        }
+
+        $uploaded = [];
+
+        if ($request->hasFile('images')) {
+            $request->validate([
+                'images' => 'required|array',
+                'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,svg|max:10240',
+            ]);
+            foreach ($request->file('images') as $file) {
+                $fileName = 'q_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('question_images', $fileName, 'public');
+                $uploaded[] = [
+                    'path' => $path,
+                    'url' => asset('storage/' . $path),
+                ];
+            }
+        } elseif ($request->hasFile('image')) {
+            $request->validate([
+                'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp,svg|max:10240',
+            ]);
+            $file = $request->file('image');
+            $fileName = 'q_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('question_images', $fileName, 'public');
+            $uploaded[] = [
+                'path' => $path,
+                'url' => asset('storage/' . $path),
+            ];
+        } else {
+            return response()->json(['success' => false, 'message' => 'يرجى تحديد صورة أو أكثر لرفعها.'], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'images' => $uploaded,
+            'image_path' => $uploaded[0]['path'] ?? null,
+            'image_url' => $uploaded[0]['url'] ?? null,
+        ]);
+    }
+
+    /**
      * Delete an exam.
      */
     public function destroy(Exam $exam)
     {
         $this->authorizeInstructor($exam->course);
         $course = $exam->course;
+
+        foreach ($exam->questions as $q) {
+            foreach ($q->image_paths as $path) {
+                if ($path && Storage::disk('public')->exists($path)) {
+                    Storage::disk('public')->delete($path);
+                }
+            }
+        }
+
         $exam->delete();
 
         return redirect()->route($this->getRoutePrefix() . '.courses.exams.index', $course)

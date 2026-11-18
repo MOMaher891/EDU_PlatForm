@@ -82,6 +82,28 @@
                     <div class="mb-4 bg-light bg-opacity-25 p-3 rounded border">
                         <h6 class="fw-bold text-secondary mb-1">نص السؤال:</h6>
                         <p class="text-dark mb-0 fs-5">{{ $answer->question->question_text }}</p>
+                        @if(!empty($answer->question->image_urls))
+                            <div class="mt-3">
+                                <div class="row g-2 justify-content-center">
+                                    @foreach($answer->question->image_urls as $imgIdx => $imgUrl)
+                                    <div class="{{ count($answer->question->image_urls) === 1 ? 'col-12 text-center' : 'col-sm-6 text-center' }}">
+                                        <div class="border rounded p-1 bg-white shadow-sm position-relative">
+                                            @if(count($answer->question->image_urls) > 1)
+                                            <span class="badge bg-secondary fs-7 position-absolute top-0 start-0 m-1">صورة {{ $imgIdx + 1 }}</span>
+                                            @endif
+                                            <a href="{{ $imgUrl }}" target="_blank" title="عرض صورة السؤال بالحجم الكامل">
+                                                <img src="{{ $imgUrl }}" 
+                                                     class="img-fluid rounded" 
+                                                     style="max-height: 280px; max-width: 100%; object-fit: contain; background: #fff;" 
+                                                     alt="صورة السؤال">
+                                            </a>
+                                            <div class="small text-muted mt-1"><i class="fas fa-external-link-alt me-1"></i> صورة السؤال (انقر للتكبير)</div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     </div>
 
                     <!-- Student response text -->

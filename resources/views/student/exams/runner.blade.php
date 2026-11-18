@@ -168,6 +168,30 @@
                         <!-- Question text -->
                         <div class="mb-4">
                             <p class="fs-5 text-white" x-text="q.question_text" style="white-space: pre-line;"></p>
+
+                            <!-- Question images gallery if available -->
+                            <template x-if="q.images && q.images.length > 0">
+                                <div class="my-3">
+                                    <div class="row g-3 justify-content-center">
+                                        <template x-for="(img, idx) in q.images" :key="idx">
+                                            <div :class="q.images.length === 1 ? 'col-12 text-center' : (q.images.length === 2 ? 'col-md-6 text-center' : 'col-md-4 col-sm-6 text-center')">
+                                                <div class="position-relative border border-secondary rounded p-2 bg-black bg-opacity-40 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center">
+                                                    <span x-show="q.images.length > 1" class="position-absolute top-0 start-0 m-1 badge bg-secondary bg-opacity-75 fs-7 font-monospace" x-text="'صورة ' + (idx + 1)"></span>
+                                                    <img :src="img.url" 
+                                                         class="img-fluid rounded" 
+                                                         :style="q.images.length === 1 ? 'max-height: 420px; max-width: 100%; object-fit: contain; cursor: zoom-in;' : 'max-height: 250px; max-width: 100%; object-fit: contain; cursor: zoom-in;'" 
+                                                         alt="صورة السؤال"
+                                                         @click="activeModalImage = img.url"
+                                                         title="انقر لتكبير الصورة بدقة كاملة">
+                                                    <div class="mt-1 small text-secondary">
+                                                        <i class="fas fa-search-plus me-1"></i> انقر للتكبير
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
                         </div>
 
                         <!-- Question Options / Answers Form inputs -->
@@ -290,6 +314,21 @@
         </div>
     </div>
 
+    <!-- In-Page Lightbox Modal for Question Images (Prevents security lockdown trigger) -->
+    <div class="lockdown-overlay" x-show="activeModalImage" style="display: none; background-color: rgba(11, 15, 25, 0.95); z-index: 10000;" @click.self="activeModalImage = null">
+        <div class="position-absolute top-0 end-0 m-4">
+            <button type="button" class="btn btn-outline-light rounded-circle p-2" @click="activeModalImage = null" style="width: 44px; height: 44px;">
+                <i class="fas fa-times fs-5"></i>
+            </button>
+        </div>
+        <div class="text-center p-3" style="max-width: 90vw; max-height: 85vh;">
+            <img :src="activeModalImage" class="img-fluid rounded border border-secondary shadow-lg" style="max-height: 80vh; max-width: 100%; object-fit: contain;" alt="صورة السؤال المكبرة">
+            <div class="mt-3 text-secondary small">
+                <kbd class="px-2 py-1 bg-secondary text-white rounded">Esc</kbd> أو انقر في أي مكان للإغلاق
+            </div>
+        </div>
+    </div>
+
     <!-- Hidden Submission Form -->
     <form id="submitExamForm" action="{{ route('student.attempts.submit', $attempt) }}" method="POST" class="d-none">
         @csrf
@@ -308,6 +347,7 @@
             saveStatus: 'متصل بالخادم وتلقي البيانات.',
             uploadingQId: null,
             isSelectingFile: false,
+            activeModalImage: null,
             
             // Core data passed from PHP Laravel controller
             questions: @json($questions),
@@ -316,6 +356,32 @@
             answers: {},
 
             initRunner() {
+                // Normalize images on each question
+                this.questions.forEach(q => {
+                    q.images = [];
+                    if (q.image_urls && q.image_urls.length > 0) {
+                        q.image_urls.forEach((url, i) => {
+                            q.images.push({ url: url, path: (q.image_paths && q.image_paths[i]) ? q.image_paths[i] : null });
+                        });
+                    } else if (q.image_path) {
+                        try {
+                            const parsed = typeof q.image_path === 'string' ? JSON.parse(q.image_path) : q.image_path;
+                            if (Array.isArray(parsed)) {
+                                parsed.forEach(p => {
+                                    const pStr = (typeof p === 'object' && p !== null) ? (p.path || '') : p;
+                                    if (pStr) q.images.push({ url: '/storage/' + pStr.replace(/^\//, ''), path: pStr });
+                                });
+                            } else if (typeof q.image_path === 'string') {
+                                q.images.push({ url: q.image_url || ('/storage/' + q.image_path.replace(/^\//, '')), path: q.image_path });
+                            }
+                        } catch (e) {
+                            if (typeof q.image_path === 'string') {
+                                q.images.push({ url: q.image_url || ('/storage/' + q.image_path.replace(/^\//, '')), path: q.image_path });
+                            }
+                        }
+                    }
+                });
+
                 // Map the pre-saved answers passed from backend
                 const preSaved = @json($savedAnswers);
                 Object.keys(preSaved).forEach(qId => {
@@ -514,6 +580,10 @@
 
                 // Keypress shortcut blocks
                 document.addEventListener('keydown', e => {
+                    if (e.key === 'Escape' && this.activeModalImage) {
+                        this.activeModalImage = null;
+                        return;
+                    }
                     if (e.key === 'F12' || e.key === 'PrintScreen' || 
                         (e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'Shift' || e.key === 'i' || e.key === 'I'))) {
                         e.preventDefault();
