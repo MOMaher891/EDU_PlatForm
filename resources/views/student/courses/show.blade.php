@@ -195,7 +195,60 @@
                                     </div>
                                 </div>
 
-                                <div class="student-curriculum-tree">
+                                <!-- Sort & Filter Bar -->
+                                <div class="curriculum-sort-filter-bar mb-3 pb-2 border-bottom">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                        <div class="d-flex align-items-center gap-2 text-muted small">
+                                            <i class="fas fa-arrow-down-short-wide text-primary" style="font-size: 0.85rem;"></i>
+                                            <span class="fw-semibold">ترتيب المحتوى:</span>
+                                        </div>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm border py-1.5 px-3 rounded-pill d-flex align-items-center gap-2 curriculum-sort-btn bg-white shadow-xs" 
+                                                    type="button" 
+                                                    data-bs-toggle="dropdown" 
+                                                    aria-expanded="false">
+                                                <i class="fas fa-filter text-primary"></i>
+                                                <span id="currentShowSortLabel" class="fw-medium">ترتيب المقرر (الافتراضي)</span>
+                                                <i class="fas fa-chevron-down text-muted fs-8"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-1" style="font-size: 0.82rem; min-width: 220px; z-index: 1050;">
+                                                <li>
+                                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5 active" onclick="applyShowCurriculumSort('default', this)">
+                                                        <i class="fas fa-list-ol text-primary" style="width: 16px;"></i>
+                                                        <span>ترتيب المقرر (الافتراضي)</span>
+                                                    </button>
+                                                </li>
+                                                <li><hr class="dropdown-divider my-1"></li>
+                                                <li>
+                                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyShowCurriculumSort('type', this)">
+                                                        <i class="fas fa-shapes text-info" style="width: 16px;"></i>
+                                                        <span>حسب النوع (فيديو، ملفات، اختبارات)</span>
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyShowCurriculumSort('date_desc', this)">
+                                                        <i class="fas fa-calendar-plus text-success" style="width: 16px;"></i>
+                                                        <span>تاريخ الرفع (الأحدث أولاً)</span>
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyShowCurriculumSort('date_asc', this)">
+                                                        <i class="fas fa-calendar-alt text-secondary" style="width: 16px;"></i>
+                                                        <span>تاريخ الرفع (الأقدم أولاً)</span>
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyShowCurriculumSort('title', this)">
+                                                        <i class="fas fa-sort-alpha-down text-warning" style="width: 16px;"></i>
+                                                        <span>أبجدياً (أ - ي)</span>
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="student-curriculum-tree" id="studentCurriculumTree">
                                     @foreach($treeData as $node)
                                     @if($node['type'] === 'folder')
                                     <x-student-folder-node :folder="$node" :isEnrolled="$isEnrolled" :paidLessonIds="$paidLessonIds" :course="$course" />
@@ -519,24 +572,32 @@
         <div class="col-lg-4">
             <!-- Purchase Card -->
             <div class="card border-0 shadow-lg sticky-top" style="top: 100px;" data-aos="fade-left">
-                <div class="card-body p-4">
+                <div class="card-body {{ $isEnrolled ? 'p-3' : 'p-4' }}">
                     @if($isEnrolled)
-                    <div class="alert alert-success border-0 mb-4">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-check-circle fa-2x me-3"></i>
-                            <div>
-                                <h6 class="fw-bold mb-1">أنت مسجل في هذا الكورس</h6>
-                                <small>يمكنك الوصول إلى جميع الدروس</small>
-                            </div>
+                    <div class="alert alert-success border-0 py-2 px-3 mb-2 rounded-3 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-check-circle text-success fs-5"></i>
+                            <span class="fw-bold small">أنت مسجل في هذا الكورس</span>
                         </div>
+                        <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-2 py-1" style="font-size: 0.72rem;">مشترك</span>
                     </div>
-                    <div class="d-grid gap-2">
-                        <a href="{{ route('student.courses.learn', $course) }}" class="btn btn-success btn-lg">
+                    <div class="d-grid mb-2">
+                        <a href="{{ route('student.courses.learn', $course) }}" class="btn btn-success fw-bold py-2 shadow-sm">
                             <i class="fas fa-play me-2"></i>
                             متابعة التعلم
                         </a>
-                        <!-- Removed certificate download button -->
                     </div>
+                    @if(isset($enrollment))
+                    <div class="pt-2 border-top">
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-1" style="font-size: 0.78rem;">
+                            <span>نسبة الإنجاز</span>
+                            <span class="fw-bold text-success">{{ round($enrollment->progress ?? 0) }}%</span>
+                        </div>
+                        <div class="progress" style="height: 5px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ round($enrollment->progress ?? 0) }}%"></div>
+                        </div>
+                    </div>
+                    @endif
                     @else
                     @if(isset($paidLessonIds) && count($paidLessonIds) > 0)
                     <div class="alert alert-success border-0 mb-4 shadow-sm">
@@ -625,7 +686,6 @@
                         </a>
                     </div>
                     @endauth
-                    @endif
 
                     <div class="guarantee-section text-center">
                         <div class="d-flex align-items-center justify-content-center text-success mb-2">
@@ -634,48 +694,39 @@
                         </div>
                         <small class="text-muted">خلال 30 يوم من تاريخ الشراء</small>
                     </div>
+                    @endif
                 </div>
             </div>
 
             <!-- Course Features -->
-            <div class="card border-0 shadow-sm mt-4" data-aos="fade-left" data-aos-delay="100">
-                <div class="card-body p-4">
-                    <h6 class="fw-bold mb-3">
-                        <i class="fas fa-gift me-2"></i>
-                        ما ستحصل عليه
+            <div class="card border-0 shadow-sm mt-3" data-aos="fade-left" data-aos-delay="100">
+                <div class="card-body p-3">
+                    <h6 class="fw-bold mb-3 small text-dark d-flex align-items-center gap-2">
+                        <i class="fas fa-book-open text-primary"></i>
+                        <span>{{ $isEnrolled ? 'محتويات الكورس' : 'ما ستحصل عليه' }}</span>
                     </h6>
-                    <ul class="list-unstyled">
-                        <li class="d-flex align-items-center mb-3">
-                            <i class="fas fa-play-circle text-primary me-3"></i>
-                            <span>{{ $totalLessons }} درس فيديو عالي الجودة</span>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="d-flex align-items-center mb-2">
+                            <i class="fas fa-play-circle text-primary me-2"></i>
+                            <span>{{ $totalLessons }} درس فيديو</span>
                         </li>
-                        <li class="d-flex align-items-center mb-3">
-                            <i class="fas fa-clock text-success me-3"></i>
-                            <span>{{ $course->getFormattedDurationHours() }} ساعة من المحتوى</span>
+                        <li class="d-flex align-items-center {{ (isset($exams) && $exams->count() > 0) ? 'mb-2' : 'mb-0' }}">
+                            <i class="fas fa-clock text-success me-2"></i>
+                            <span>{{ $course->getFormattedDurationHours() }} ساعة محتوى</span>
                         </li>
-                        <li class="d-flex align-items-center mb-3">
-                            <i class="fas fa-calendar-alt text-info me-3"></i>
-                            <span>وصول طوال العام الدراسي</span>
-                        </li>
-                        <li class="d-flex align-items-center mb-3">
-                            <i class="fas fa-clipboard-list text-warning me-3"></i>
-                            <span>امتحانات وتقييمات دورية</span>
-                        </li>
-                        <li class="d-flex align-items-center mb-3">
-                            <i class="fas fa-mobile-alt text-secondary me-3"></i>
-                            <span>متاح على جميع الأجهزة</span>
-                        </li>
+                        @if(isset($exams) && $exams->count() > 0)
                         <li class="d-flex align-items-center mb-0">
-                            <i class="fas fa-headset text-danger me-3"></i>
-                            <span>دعم فني مجاني</span>
+                            <i class="fas fa-clipboard-list text-warning me-2"></i>
+                            <span>{{ $exams->count() }} اختبار وتقييم</span>
                         </li>
+                        @endif
                     </ul>
                 </div>
             </div>
 
             <!-- Share Course -->
-            <div class="card border-0 shadow-sm mt-4" data-aos="fade-left" data-aos-delay="200">
-                <div class="card-body p-4">
+            <div class="card border-0 shadow-sm mt-3" data-aos="fade-left" data-aos-delay="200">
+                <div class="card-body p-3">
                     <h6 class="fw-bold mb-3">
                         <i class="fas fa-share-alt me-2"></i>
                         شارك الكورس
@@ -725,6 +776,20 @@
 
 @push('styles')
 <style>
+    .curriculum-sort-filter-bar {
+        border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+    .curriculum-sort-btn {
+        background: #ffffff;
+        color: #334155;
+        border-color: rgba(0, 0, 0, 0.12) !important;
+        transition: all 0.2s ease;
+    }
+    .curriculum-sort-btn:hover {
+        background: #f8fafc;
+        border-color: rgba(99, 102, 241, 0.3) !important;
+    }
+
     .course-hero {
         position: relative;
         overflow: hidden;
@@ -758,14 +823,34 @@
     }
 
     .nav-pills .nav-link {
-        color: #6c757d;
+        color: #6c757d !important;
         font-weight: 500;
         transition: all 0.3s ease;
     }
 
-    .nav-pills .nav-link.active {
-        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-        color: white;
+    .nav-pills .nav-link:hover {
+        color: var(--primary-color) !important;
+    }
+
+    .course-tabs .nav-pills .nav-link.active,
+    .course-tabs .nav-pills .nav-link.active:hover,
+    .course-tabs .nav-pills .nav-link.active:focus,
+    .nav-pills .nav-link.active,
+    .nav-pills .nav-link.active:hover,
+    .nav-pills .nav-link.active:focus {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        color: #ffffff !important;
+    }
+
+    .course-tabs .nav-pills .nav-link.active i,
+    .nav-pills .nav-link.active i {
+        color: #ffffff !important;
+    }
+
+    .course-tabs .nav-pills .nav-link.active .badge,
+    .nav-pills .nav-link.active .badge {
+        background-color: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
     }
 
     .lesson-item {
@@ -1272,6 +1357,78 @@
         const url = new URL(`{{ route('student.courses.lessons.pay.create', $course) }}`);
         selected.forEach(id => url.searchParams.append('lessons[]', id));
         window.location.href = url.toString();
+    });
+
+    // Course Details Curriculum Sorting (in-place per chapter)
+    function applyShowCurriculumSort(sortType, element) {
+        if (element) {
+            document.querySelectorAll('.curriculum-sort-filter-bar .dropdown-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            const labelText = element.querySelector('span')?.innerText;
+            const currentSortLabel = document.getElementById('currentShowSortLabel');
+            if (currentSortLabel && labelText) currentSortLabel.innerText = labelText;
+        }
+
+        localStorage.setItem('show_curriculum_sort_pref', sortType);
+
+        const treeRoot = document.getElementById('studentCurriculumTree');
+        if (!treeRoot) return;
+
+        // Collect all folder children containers and the root tree
+        const containers = Array.from(treeRoot.querySelectorAll('.folder-children-container'));
+        containers.push(treeRoot);
+
+        const typePriority = { 'video': 1, 'pdf': 2, 'image': 3, 'file': 4, 'quiz': 99 };
+
+        containers.forEach(container => {
+            const items = Array.from(container.children).filter(el => el.classList.contains('student-lesson-card'));
+            if (items.length <= 1) return;
+
+            const lastItem = items[items.length - 1];
+            const nextSibling = lastItem.nextSibling;
+
+            items.sort((a, b) => {
+                if (sortType === 'type') {
+                    const priorityA = typePriority[a.dataset.type] || 99;
+                    const priorityB = typePriority[b.dataset.type] || 99;
+                    if (priorityA !== priorityB) return priorityA - priorityB;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'date_desc') {
+                    const dateA = parseInt(a.dataset.date) || 0;
+                    const dateB = parseInt(b.dataset.date) || 0;
+                    if (dateA !== dateB) return dateB - dateA;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'date_asc') {
+                    const dateA = parseInt(a.dataset.date) || 0;
+                    const dateB = parseInt(b.dataset.date) || 0;
+                    if (dateA !== dateB) return dateA - dateB;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'title') {
+                    const titleA = a.dataset.title || '';
+                    const titleB = b.dataset.title || '';
+                    const diff = titleA.localeCompare(titleB, 'ar');
+                    if (diff !== 0) return diff;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else {
+                    // 'default' - restores original order
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                }
+            });
+
+            items.forEach(item => {
+                container.insertBefore(item, nextSibling);
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedSort = localStorage.getItem('show_curriculum_sort_pref');
+        if (savedSort && savedSort !== 'default') {
+            const targetBtn = document.querySelector(`.curriculum-sort-filter-bar button[onclick*="'${savedSort}'"]`);
+            if (targetBtn) {
+                applyShowCurriculumSort(savedSort, targetBtn);
+            }
+        }
     });
 </script>
 @endpush

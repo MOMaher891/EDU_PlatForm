@@ -802,11 +802,11 @@ class LearningInterface {
 
         if (completeBtn && incompleteBtn) {
             if (this.isCompleted) {
-                completeBtn.style.display = 'none';
-                incompleteBtn.style.display = 'block';
+                completeBtn.style.setProperty('display', 'none', 'important');
+                incompleteBtn.style.setProperty('display', 'inline-flex', 'important');
             } else {
-                completeBtn.style.display = 'block';
-                incompleteBtn.style.display = 'none';
+                completeBtn.style.setProperty('display', 'inline-flex', 'important');
+                incompleteBtn.style.setProperty('display', 'none', 'important');
             }
         }
 

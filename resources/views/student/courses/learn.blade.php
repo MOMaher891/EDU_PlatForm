@@ -14,43 +14,42 @@
         <div class="content-container">
             @if($currentLesson)
             <!-- Lesson Header -->
-            <div class="lesson-header">
+            <div class="lesson-header p-3 mb-3 bg-white border rounded-3 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <div class="lesson-title-section">
-                    <h2 class="lesson-title">{{ $currentLesson->title }}</h2>
-                    <div class="lesson-meta">
+                    <h1 class="lesson-title fw-bold text-dark mb-1" style="font-size: 1.15rem;">{{ $currentLesson->title }}</h1>
+                    <div class="lesson-meta d-flex align-items-center gap-2">
+                        <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1 font-monospace" style="font-size: 0.72rem;">
+                            الدرس {{ $currentLesson->order_index }}
+                        </span>
                         @if($currentLesson->video_duration)
-                        <span class="duration">
-                            <i class="fas fa-clock me-1"></i>
+                        <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1 font-monospace" style="font-size: 0.72rem;">
+                            <i class="fas fa-clock text-primary me-1"></i>
                             {{ gmdate('H:i:s', $currentLesson->video_duration) }}
                         </span>
                         @endif
-                        @if($currentLesson->file_size)
-                        <span class="file-size">
-                            <i class="fas fa-file me-1"></i>
+                        @if($currentLesson->file_size && !$currentLesson->hasVideo())
+                        <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1" style="font-size: 0.72rem;">
+                            <i class="fas fa-file text-info me-1"></i>
                             {{ $currentLesson->file_size_human }}
                         </span>
                         @endif
-                        <span class="lesson-number">
-                            الدرس {{ $currentLesson->order_index }}
-                        </span>
                     </div>
                 </div>
 
                 <!-- Lesson Actions -->
-                <div class="lesson-actions">
-                    <button class="action-btn bookmark-btn" title="إضافة إشارة مرجعية">
+                <div class="lesson-actions d-flex align-items-center gap-2">
+                    <button class="action-btn bookmark-btn" title="إضافة إشارة مرجعية" aria-label="إشارة مرجعية">
                         <i class="fas fa-bookmark"></i>
                     </button>
-                    <button class="action-btn note-btn" title="اسأل المدرس عن هذا الدرس" onclick="openDiscussionsTab()">
+                    <button class="action-btn note-btn" title="اسأل المدرس عن هذا الدرس" onclick="openDiscussionsTab()" aria-label="استفسار">
                         <i class="fas fa-comment-dots"></i>
                     </button>
                     @if($currentLesson->hasVideo())
-                    <button class="action-btn speed-btn" title="سرعة التشغيل">
-                        <i class="fas fa-tachometer-alt"></i>
+                    <button class="action-btn speed-btn font-monospace fw-bold" title="سرعة التشغيل" aria-label="سرعة التشغيل" style="font-size: 0.78rem;">
                         1x
                     </button>
                     @endif
-                    <button class="action-btn fullscreen-btn" title="ملء الشاشة" onclick="toggleFullscreen()">
+                    <button class="action-btn fullscreen-btn" title="ملء الشاشة" onclick="toggleFullscreen()" aria-label="ملء الشاشة">
                         <i class="fas fa-expand"></i>
                     </button>
                 </div>
@@ -242,109 +241,88 @@
                 </div>
 
                 @elseif($currentLesson->hasFile())
-                <!-- File Content -->
-                <div class="file-container position-relative">
-                    <!-- Floating Side Navigation Buttons (Next / Prev on Sides of Content) -->
-                    @if($prevLesson)
-                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}"
-                        class="floating-media-nav nav-prev"
-                        title="الدرس السابق: {{ $prevLesson->title }}"
-                        aria-label="الدرس السابق">
-                        <i class="fas fa-chevron-left"></i>
-                    </a>
-                    @else
-                    <button class="floating-media-nav nav-prev disabled" disabled title="لا يوجد درس سابق">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    @endif
-
-                    @if($nextLesson)
-                    <a href="{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}"
-                        class="floating-media-nav nav-next"
-                        title="الدرس التالي: {{ $nextLesson->title }}"
-                        aria-label="الدرس التالي">
-                        <i class="fas fa-chevron-right"></i>
-                    </a>
-                    @else
-                    <button class="floating-media-nav nav-next disabled" disabled title="لا يوجد درس تالي">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                    @endif
+                <!-- File / Image / PDF Content -->
+                <div class="file-content-wrapper mb-3">
                     @if($currentLesson->isImage())
-                    <!-- Image Display -->
-                    <div class="image-wrapper">
-                        <img src="{{ $currentLesson->file_url }}"
-                            alt="{{ $currentLesson->title }}"
-                            class="lesson-image"
-                            onclick="openImageModal(this.src)">
+                    <!-- Modern Image Viewer -->
+                    <div class="modern-image-viewer rounded-4 overflow-hidden border shadow-sm">
+                        <div class="image-stage d-flex align-items-center justify-content-center p-3 p-md-4 position-relative">
+                            <img src="{{ $currentLesson->file_url }}"
+                                alt="{{ $currentLesson->title }}"
+                                class="img-fluid rounded-3 lesson-image-display"
+                                onclick="openImageModal(this.src)"
+                                title="انقر لتكبير الصورة">
+                            <button type="button" class="image-zoom-pill position-absolute top-0 end-0 m-3 rounded-circle" onclick="openImageModal('{{ $currentLesson->file_url }}')" title="تكبير الصورة">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                        </div>
+                        <div class="image-viewer-bar px-3 py-2.5 d-flex justify-content-between align-items-center flex-wrap gap-2 border-top">
+                            <div class="d-flex align-items-center gap-2 text-muted small">
+                                <i class="fas fa-image text-warning"></i>
+                                <span class="fw-medium text-truncate" style="max-width: 250px;">{{ $currentLesson->file_name ?? $currentLesson->title }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 fs-8 d-inline-flex align-items-center gap-1.5" onclick="openImageModal('{{ $currentLesson->file_url }}')">
+                                    <i class="fas fa-search-plus"></i>
+                                    <span>تكبير</span>
+                                </button>
+                                <a href="{{ route('student.lessons.download', $currentLesson) }}" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fs-8 d-inline-flex align-items-center gap-1.5 shadow-sm">
+                                    <i class="fas fa-download"></i>
+                                    <span>تحميل</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                     @elseif($currentLesson->isPdf())
-                    <!-- PDF Display -->
-                    <div class="pdf-wrapper">
-                        <iframe src="{{ $currentLesson->file_url }}"
-                            class="pdf-viewer"
-                            frameborder="0">
-                        </iframe>
+                    <!-- Modern PDF Viewer -->
+                    <div class="modern-pdf-viewer rounded-4 overflow-hidden border shadow-sm">
+                        <div class="pdf-wrapper">
+                            <iframe src="{{ $currentLesson->file_url }}"
+                                class="pdf-viewer w-100"
+                                frameborder="0">
+                            </iframe>
+                        </div>
+                        <div class="pdf-viewer-bar px-3 py-2.5 d-flex justify-content-between align-items-center flex-wrap gap-2 border-top bg-light">
+                            <div class="d-flex align-items-center gap-2 text-muted small">
+                                <i class="fas fa-file-pdf text-danger"></i>
+                                <span class="fw-medium text-truncate" style="max-width: 250px;">{{ $currentLesson->file_name ?? $currentLesson->title }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="{{ $currentLesson->file_url }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 fs-8 d-inline-flex align-items-center gap-1.5">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    <span>فتح في نافذة جديدة</span>
+                                </a>
+                                <a href="{{ route('student.lessons.download', $currentLesson) }}" class="btn btn-sm btn-danger rounded-pill px-3 py-1 fs-8 d-inline-flex align-items-center gap-1.5 shadow-sm text-white">
+                                    <i class="fas fa-download"></i>
+                                    <span>تحميل PDF</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                     @else
-                    <!-- Other File Types -->
-                    <div class="file-preview">
-                        <div class="file-info">
-                            <i class="{{ $currentLesson->file_icon }} fa-3x text-muted mb-3"></i>
-                            <h4>{{ $currentLesson->file_name ?? basename($currentLesson->file_path) }}</h4>
-                            @if($currentLesson->file_size)
-                            <p class="text-muted">{{ $currentLesson->file_size_human }}</p>
-                            @endif
+                    <!-- Other File Types Card -->
+                    <div class="modern-file-card p-4 p-md-5 rounded-4 bg-white border shadow-sm text-center">
+                        <div class="file-icon-badge mb-3 d-inline-flex align-items-center justify-content-center rounded-circle">
+                            <i class="{{ $currentLesson->file_icon ?? 'fas fa-file-alt' }} fa-3x text-primary"></i>
                         </div>
-                        <div class="file-actions">
-                            <a href="{{ $currentLesson->file_url }}"
-                                target="_blank"
-                                class="btn btn-primary">
-                                <i class="fas fa-eye me-2"></i>
-                                عرض الملف
+                        <h4 class="fw-bold mb-1 text-dark">{{ $currentLesson->file_name ?? basename($currentLesson->file_path) }}</h4>
+                        @if($currentLesson->file_size)
+                        <p class="text-muted small mb-4 font-monospace">{{ $currentLesson->file_size_human }}</p>
+                        @else
+                        <p class="text-muted small mb-4">ملف مرفق مع الدرس</p>
+                        @endif
+                        <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                            <a href="{{ $currentLesson->file_url }}" target="_blank" class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold d-inline-flex align-items-center gap-2">
+                                <i class="fas fa-eye"></i>
+                                <span>معاينة الملف</span>
                             </a>
-                            <a href="{{ route('student.lessons.download', $currentLesson) }}"
-                                class="btn btn-outline-primary download-btn"
-                                data-lesson-id="{{ $currentLesson->id }}">
-                                <i class="fas fa-download me-2"></i>
-                                تحميل الملف
+                            <a href="{{ route('student.lessons.download', $currentLesson) }}" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm d-inline-flex align-items-center gap-2" data-lesson-id="{{ $currentLesson->id }}">
+                                <i class="fas fa-download"></i>
+                                <span>تحميل الملف</span>
                             </a>
                         </div>
                     </div>
                     @endif
-                </div>
-
-
-
-                <!-- Lesson Navigation - Under file -->
-                <div class="lesson-navigation">
-                    <button class="nav-btn prev-btn" id="prevLesson" {{ !$prevLesson ? 'disabled' : '' }}>
-                        <i class="fas fa-chevron-left"></i>
-                        الدرس السابق
-                    </button>
-
-                    <div class="lesson-actions">
-                        <button class="action-btn bookmark-btn" title="إضافة إشارة مرجعية">
-                            <i class="fas fa-bookmark"></i>
-                        </button>
-                        <button class="action-btn note-btn" title="إضافة ملاحظة" data-bs-toggle="modal" data-bs-target="#notesModal">
-                            <i class="fas fa-sticky-note"></i>
-                        </button>
-                        @if($currentLesson && $currentLesson->hasVideo())
-                        <button class="action-btn speed-btn" title="سرعة التشغيل">
-                            <i class="fas fa-tachometer-alt"></i>
-                            1x
-                        </button>
-                        @endif
-                        <button class="action-btn fullscreen-btn" title="ملء الشاشة" onclick="toggleFullscreen()">
-                            <i class="fas fa-expand"></i>
-                        </button>
-                    </div>
-
-                    <button class="nav-btn next-btn" id="nextLesson" {{ !$nextLesson ? 'disabled' : '' }}>
-                        الدرس التالي
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
                 </div>
                 @elseif($currentLesson->file_type === 'quiz' && $currentLesson->exam)
                 <!-- Quiz / Exam Content Area -->
@@ -537,55 +515,62 @@
                 @endif
             </div>
 
-            <!-- Lesson Content - Under video -->
-            @if($currentLesson->content)
-            <div class="lesson-text-content mt-4">
-                <div class="content-header">
-                    <h4>محتوى الدرس</h4>
-                </div>
-                <div class="content-body">
-                    {!! $currentLesson->content !!}
+            @if($currentLesson->file_type !== 'quiz')
+            <!-- Unified Lesson Control Bar (Directly Under Video/Content) -->
+            <div class="lesson-control-bar mt-3 mb-3 p-3 rounded-3 bg-white border shadow-sm">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <!-- Navigation Controls -->
+                    <div class="d-flex align-items-center gap-2 nav-buttons-group">
+                        <button class="btn btn-sm btn-outline-secondary px-3.5 py-2 rounded-pill fw-semibold align-items-center gap-1.5 transition-all" 
+                                id="prevLesson" 
+                                {{ !$prevLesson ? 'disabled' : '' }} 
+                                onclick="@if($prevLesson) window.location.href='{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}' @endif"
+                                style="display: inline-flex;">
+                            <i class="fas fa-chevron-right fs-8"></i>
+                            <span>الدرس السابق</span>
+                        </button>
+
+                        <button class="btn btn-sm btn-primary px-4 py-2 rounded-pill fw-bold align-items-center gap-1.5 shadow-sm transition-all" 
+                                id="nextLesson" 
+                                {{ !$nextLesson ? 'disabled' : '' }} 
+                                onclick="@if($nextLesson) window.location.href='{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}' @endif"
+                                style="display: inline-flex;">
+                            <span>الدرس التالي</span>
+                            <i class="fas fa-chevron-left fs-8"></i>
+                        </button>
+                    </div>
+
+                    <!-- Progress Status & Toggle -->
+                    <div class="d-flex align-items-center gap-2 status-buttons-group">
+                        <span id="lessonStatusBadge" class="badge {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'bg-success bg-opacity-15 text-success border border-success border-opacity-25' : 'bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25' }} px-3 py-2 rounded-pill fs-7 d-inline-flex align-items-center gap-1.5">
+                            <i class="fas {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'fa-check-circle' : 'fa-clock' }}"></i>
+                            <span id="lessonStatusText">{{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'تم إكمال الدرس' : 'قيد التقدم' }}</span>
+                        </span>
+
+                        <button id="markComplete" class="btn btn-sm btn-success px-3.5 py-2 rounded-pill fw-bold shadow-sm align-items-center gap-1.5" style="display: {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'none !important' : 'inline-flex !important' }};">
+                            <i class="fas fa-check"></i>
+                            <span>تحديد كمكتمل</span>
+                        </button>
+                        <button id="markIncomplete" class="btn btn-sm btn-outline-danger px-3.5 py-2 rounded-pill fw-semibold align-items-center gap-1.5" style="display: {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'inline-flex !important' : 'none !important' }};">
+                            <i class="fas fa-undo"></i>
+                            <span>إلغاء الإكمال</span>
+                        </button>
+                    </div>
                 </div>
             </div>
             @endif
 
-            @if($currentLesson->file_type !== 'quiz')
-            <!-- Progress Controls (Unified for all media types) -->
-            <div class="progress-controls-unified mb-4 p-4 rounded-4 shadow-sm border"
-                style="backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                    <div class="progress-status-container">
-                        <span id="lessonStatusBadge" class="badge {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'bg-success' : 'bg-warning' }} px-3 py-2 fs-6">
-                            <i class="fas {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'fa-check-circle' : 'fa-play-circle' }} me-2"></i>
-                            <span id="lessonStatusText">{{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'تم إكمال الدرس' : 'قيد التقدم' }}</span>
-                        </span>
+            <!-- Lesson Content - Under Control Bar -->
+            @if($currentLesson->content)
+            <div class="lesson-text-content mb-4 p-4 rounded-3 bg-white border shadow-sm">
+                <div class="content-header d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                        <i class="fas fa-align-left fs-7"></i>
                     </div>
-
-                    <div class="progress-actions-container">
-                        <button id="markComplete" class="btn btn-success px-4 py-2 fw-semibold" style="display: {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'none' : 'block' }}">
-                            <i class="fas fa-check me-2"></i>
-                            إكمال الدرس
-                        </button>
-                        <button id="markIncomplete" class="btn btn-outline-danger px-4 py-2 fw-semibold" style="display: {{ isset($lessonProgress[$currentLesson->id]) && $lessonProgress[$currentLesson->id] ? 'block' : 'none' }}">
-                            <i class="fas fa-undo me-2"></i>
-                            إلغاء الإكمال
-                        </button>
-                    </div>
+                    <h5 class="fw-bold mb-0 text-dark">محتوى الدرس</h5>
                 </div>
-            </div>
-
-            <!-- Simple Navigation Controls - Under video -->
-            <div class="simple-navigation mt-4">
-                <div class="nav-controls">
-                    <button class="btn btn-outline-primary" id="prevLessonBtn" {{ !$prevLesson ? 'disabled' : '' }} onclick="window.learningInterface.navigateToLesson('prev')">
-                        <i class="fas fa-chevron-left me-2"></i>
-                        الدرس السابق
-                    </button>
-
-                    <button class="btn btn-primary" id="nextLessonBtn" {{ !$nextLesson ? 'disabled' : '' }} onclick="window.learningInterface.navigateToLesson('next')">
-                        الدرس التالي
-                        <i class="fas fa-chevron-right me-2"></i>
-                    </button>
+                <div class="content-body text-secondary" style="line-height: 1.8; font-size: 0.95rem;">
+                    {!! $currentLesson->content !!}
                 </div>
             </div>
             @endif
@@ -654,28 +639,99 @@
         <!-- Course Content -->
         <div class="sidebar-content">
             <div class="content-tabs">
-                <button class="tab-btn active" data-tab="curriculum">المقرر</button>
-                <button class="tab-btn" data-tab="notes"><i class="fas fa-comments me-1"></i> الأسئلة والنقاش</button>
-                <button class="tab-btn" data-tab="resources">الموارد</button>
+                <button class="tab-btn active" data-tab="curriculum"><i class="fas fa-layer-group"></i> المقرر</button>
+                <button class="tab-btn" data-tab="notes"><i class="fas fa-comments"></i> الأسئلة والنقاش</button>
+                <button class="tab-btn" data-tab="resources"><i class="fas fa-paperclip"></i> الموارد</button>
             </div>
 
             <!-- Curriculum Tab -->
             <div class="tab-content active" data-tab="curriculum">
                 <div class="curriculum-list p-2">
-                    @foreach($folderTree as $node)
-                    @if($node['type'] === 'folder')
-                    <x-student-learn-folder-node :folder="$node" :currentLesson="$currentLesson" :lessonProgress="$lessonProgress" :course="$course" />
-                    @else
-                    <x-student-learn-lesson-node :lesson="$node" :currentLesson="$currentLesson" :lessonProgress="$lessonProgress" :course="$course" />
-                    @endif
-                    @endforeach
-
-                    @if(count($folderTree) === 0)
-                    <div class="text-center py-4 text-muted small">
-                        <i class="fas fa-folder-open fa-2x mb-2 opacity-50 text-secondary"></i>
-                        <div>لا توجد دروس متاحة حالياً.</div>
+                    @if(isset($flatLessons) && count($flatLessons) > 1)
+                    <!-- Sort & Filter Bar -->
+                    <div class="curriculum-sort-filter-bar mb-2 pb-2 border-bottom">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-1 text-muted small">
+                                <i class="fas fa-arrow-down-short-wide text-primary" style="font-size: 0.8rem;"></i>
+                                <span class="fw-semibold fs-8">ترتيب المحتوى:</span>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm border py-1 px-2.5 rounded-3 d-flex align-items-center gap-1.5 curriculum-sort-btn" 
+                                        type="button" 
+                                        data-bs-toggle="dropdown" 
+                                        aria-expanded="false" 
+                                        style="font-size: 0.76rem; font-weight: 600;">
+                                    <span id="currentSortLabel">ترتيب المقرر (الافتراضي)</span>
+                                    <i class="fas fa-chevron-down text-muted" style="font-size: 0.65rem;"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-1" style="font-size: 0.78rem; min-width: 210px; border-radius: 12px; z-index: 1050;">
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5 active" onclick="applyCurriculumSort('default', this)">
+                                            <i class="fas fa-folder-tree text-primary" style="width: 16px;"></i>
+                                            <span>ترتيب المقرر (الافتراضي)</span>
+                                        </button>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyCurriculumSort('type', this)">
+                                            <i class="fas fa-shapes text-info" style="width: 16px;"></i>
+                                            <span>حسب النوع (فيديو، ملفات، اختبارات)</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyCurriculumSort('date_desc', this)">
+                                            <i class="fas fa-calendar-plus text-success" style="width: 16px;"></i>
+                                            <span>تاريخ الرفع (الأحدث أولاً)</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyCurriculumSort('date_asc', this)">
+                                            <i class="fas fa-calendar-alt text-secondary" style="width: 16px;"></i>
+                                            <span>تاريخ الرفع (الأقدم أولاً)</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyCurriculumSort('title', this)">
+                                            <i class="fas fa-sort-alpha-down text-warning" style="width: 16px;"></i>
+                                            <span>أبجدياً (أ - ي)</span>
+                                        </button>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyCurriculumSort('uncompleted', this)">
+                                            <i class="fas fa-clock text-warning" style="width: 16px;"></i>
+                                            <span>الدروس المتبقية (غير المكتملة)</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-1.5" onclick="applyCurriculumSort('completed', this)">
+                                            <i class="fas fa-check-circle text-success" style="width: 16px;"></i>
+                                            <span>الدروس المكتملة فقط</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                     @endif
+
+                    <!-- Default Tree View -->
+                    <div id="curriculumTreeDefault">
+                        @foreach($folderTree as $node)
+                        @if($node['type'] === 'folder')
+                        <x-student-learn-folder-node :folder="$node" :currentLesson="$currentLesson" :lessonProgress="$lessonProgress" :course="$course" />
+                        @else
+                        <x-student-learn-lesson-node :lesson="$node" :currentLesson="$currentLesson" :lessonProgress="$lessonProgress" :course="$course" />
+                        @endif
+                        @endforeach
+
+                        @if(count($folderTree) === 0)
+                        <div class="text-center py-4 text-muted small">
+                            <i class="fas fa-folder-open fa-2x mb-2 opacity-50 text-secondary"></i>
+                            <div>لا توجد دروس متاحة حالياً.</div>
+                        </div>
+                        @endif
+                    </div>
                 </div>
             </div>
 
@@ -821,6 +877,92 @@
             }
         }
     }
+
+    // Curriculum Content Sorting & Filtering inside each chapter
+    function applyCurriculumSort(sortType, element) {
+        if (element) {
+            document.querySelectorAll('.curriculum-sort-filter-bar .dropdown-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            const labelText = element.querySelector('span') ? element.querySelector('span').innerText : '';
+            const currentSortLabel = document.getElementById('currentSortLabel');
+            if (currentSortLabel && labelText) currentSortLabel.innerText = labelText;
+        }
+
+        localStorage.setItem('curriculum_sort_pref', sortType);
+
+        const treeRoot = document.getElementById('curriculumTreeDefault');
+        if (!treeRoot) return;
+
+        // Collect all containers that hold lesson items:
+        // 1. Any folder's children container (.sidebar-folder-children)
+        // 2. The tree root itself (for root-level lessons)
+        const containers = Array.from(treeRoot.querySelectorAll('.sidebar-folder-children'));
+        containers.push(treeRoot);
+
+        const typePriority = { 'video': 1, 'pdf': 2, 'image': 3, 'file': 4, 'quiz': 99 };
+
+        containers.forEach(container => {
+            const items = Array.from(container.children).filter(el => el.classList.contains('lesson-item'));
+            if (items.length <= 1) return;
+
+            // Anchor point: preserve where lessons sit relative to next siblings
+            const lastItem = items[items.length - 1];
+            const nextSibling = lastItem.nextSibling;
+
+            items.sort((a, b) => {
+                if (sortType === 'type') {
+                    const priorityA = typePriority[a.dataset.type] || 99;
+                    const priorityB = typePriority[b.dataset.type] || 99;
+                    if (priorityA !== priorityB) return priorityA - priorityB;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'date_desc') {
+                    const dateA = parseInt(a.dataset.date) || 0;
+                    const dateB = parseInt(b.dataset.date) || 0;
+                    if (dateA !== dateB) return dateB - dateA;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'date_asc') {
+                    const dateA = parseInt(a.dataset.date) || 0;
+                    const dateB = parseInt(b.dataset.date) || 0;
+                    if (dateA !== dateB) return dateA - dateB;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'title') {
+                    const titleA = a.dataset.title || '';
+                    const titleB = b.dataset.title || '';
+                    const diff = titleA.localeCompare(titleB, 'ar');
+                    if (diff !== 0) return diff;
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'uncompleted') {
+                    const compA = parseInt(a.dataset.completed) || 0;
+                    const compB = parseInt(b.dataset.completed) || 0;
+                    if (compA !== compB) return compA - compB; // uncompleted (0) first
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else if (sortType === 'completed') {
+                    const compA = parseInt(a.dataset.completed) || 0;
+                    const compB = parseInt(b.dataset.completed) || 0;
+                    if (compA !== compB) return compB - compA; // completed (1) first
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                } else {
+                    // 'default' - restores original order
+                    return (parseInt(a.dataset.order) || 0) - (parseInt(b.dataset.order) || 0);
+                }
+            });
+
+            // Re-insert sorted items: moves the exact DOM element into new position without duplication
+            items.forEach(item => {
+                container.insertBefore(item, nextSibling);
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedSort = localStorage.getItem('curriculum_sort_pref');
+        if (savedSort && savedSort !== 'default') {
+            const targetBtn = document.querySelector(`.curriculum-sort-filter-bar button[onclick*="'${savedSort}'"]`);
+            if (targetBtn) {
+                applyCurriculumSort(savedSort, targetBtn);
+            }
+        }
+    });
 
     // Load sidebar collapsed state early
     (function() {
@@ -1691,39 +1833,39 @@
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
-        width: 36px;
-        height: 52px;
+        width: 38px;
+        height: 50px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #2563eb;
+        background: rgba(15, 23, 42, 0.75) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         color: #ffffff !important;
         text-decoration: none !important;
         z-index: 40;
         transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.18);
         cursor: pointer;
-        font-size: 1.15rem;
+        font-size: 1.05rem;
+        opacity: 0;
+        pointer-events: none;
     }
 
-    .floating-media-nav.nav-prev {
-        left: 0;
-        border-radius: 0 8px 8px 0;
-        border-left: none;
-    }
-
-    .floating-media-nav.nav-next {
-        right: 0;
-        border-radius: 8px 0 0 8px;
-        border-right: none;
+    .video-wrapper:hover .floating-media-nav:not(.disabled),
+    .media-wrapper:hover .floating-media-nav:not(.disabled),
+    .external-video-container:hover .floating-media-nav:not(.disabled) {
+        opacity: 0.85;
+        pointer-events: auto;
     }
 
     .floating-media-nav:hover:not(.disabled) {
-        background: #1d4ed8;
+        opacity: 1 !important;
+        background: rgba(79, 70, 229, 0.9) !important;
         color: #ffffff !important;
-        width: 42px;
-        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+        width: 44px;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
     }
 
     .floating-media-nav.nav-prev:hover:not(.disabled) {
@@ -1823,6 +1965,16 @@
             padding: 12px 15px !important;
         }
 
+        .lesson-header .lesson-title {
+            font-size: 1.05rem !important;
+            line-height: 1.4 !important;
+        }
+
+        .lesson-header .lesson-meta {
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+        }
+
         .lesson-actions {
             width: 100% !important;
             justify-content: center !important;
@@ -1835,6 +1987,74 @@
             font-size: 0.85rem !important;
             border-radius: 8px !important;
             min-width: unset !important;
+        }
+
+        /* Hide floating arrows on mobile as they collide with sidebar trigger and touch targets */
+        .floating-media-nav {
+            display: none !important;
+        }
+
+        /* Modern Image & Media Viewer Mobile Sizing */
+        .modern-image-viewer .image-stage {
+            min-height: 250px !important;
+            max-height: 420px !important;
+            padding: 10px !important;
+        }
+
+        .modern-image-viewer .lesson-image-display {
+            max-height: 380px !important;
+        }
+
+        .modern-pdf-viewer .pdf-wrapper {
+            height: 450px !important;
+        }
+
+        /* Unified Control Bar on Mobile - Touch-friendly Rows */
+        .lesson-control-bar {
+            padding: 12px !important;
+            margin-top: 12px !important;
+            margin-bottom: 12px !important;
+            border-radius: 12px !important;
+        }
+
+        .lesson-control-bar > div {
+            flex-direction: column !important;
+            gap: 10px !important;
+        }
+
+        .lesson-control-bar .nav-buttons-group {
+            width: 100% !important;
+            display: flex !important;
+            gap: 8px !important;
+        }
+
+        .lesson-control-bar .nav-buttons-group button {
+            flex: 1 1 50% !important;
+            justify-content: center !important;
+            padding: 10px 12px !important;
+            font-size: 0.86rem !important;
+        }
+
+        .lesson-control-bar .status-buttons-group {
+            width: 100% !important;
+            display: flex !important;
+            gap: 8px !important;
+            justify-content: space-between !important;
+        }
+
+        .lesson-control-bar .status-buttons-group #lessonStatusBadge {
+            flex: 0 0 auto !important;
+            padding: 8px 12px !important;
+            font-size: 0.78rem !important;
+            justify-content: center !important;
+        }
+
+        .lesson-control-bar .status-buttons-group #markComplete,
+        .lesson-control-bar .status-buttons-group #markIncomplete {
+            flex: 1 1 auto !important;
+            justify-content: center !important;
+            padding: 9px 14px !important;
+            font-size: 0.86rem !important;
         }
 
         .enhanced-video-player .video-player,
@@ -2499,81 +2719,184 @@
     }
 
     .lesson-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 20px;
-        padding-bottom: 15px;
-        border-bottom: 1px solid #e9ecef;
+        border-color: rgba(0, 0, 0, 0.08) !important;
+        transition: all 0.2s ease;
     }
 
-    .lesson-title {
-        margin: 0 0 10px 0;
-        color: #2c3e50;
-        font-size: 1.5rem;
+    [data-bs-theme="dark"] .lesson-header {
+        background: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
     }
 
-    .lesson-meta {
-        display: flex;
-        gap: 15px;
-        color: #6c757d;
-        font-size: 0.9rem;
-    }
-
-    .lesson-actions {
-        display: flex;
-        gap: 10px;
+    [data-bs-theme="dark"] .lesson-header .lesson-title {
+        color: #f1f5f9 !important;
     }
 
     .action-btn {
-        background: none;
-        border: 1px solid #dee2e6;
-        border-radius: 6px;
-        padding: 8px 12px;
-        color: #6c757d;
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: #f8fafc;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: all 0.2s ease;
+        padding: 0;
     }
 
     .action-btn:hover {
-        background: #f8f9fa;
-        color: #495057;
+        background: #ffffff;
+        color: var(--primary-color, #4f46e5);
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
     }
 
-    .file-container {
-        margin-bottom: 20px;
+    [data-bs-theme="dark"] .action-btn {
+        background: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #94a3b8 !important;
     }
 
-    .image-wrapper img {
+    [data-bs-theme="dark"] .action-btn:hover {
+        background: #1e293b !important;
+        color: #ffffff !important;
+        border-color: rgba(99, 102, 241, 0.4) !important;
+    }
+
+    /* Lesson Control Bar (Next/Prev & Progress) */
+    .lesson-control-bar {
+        border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .lesson-control-bar {
+        background: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .lesson-control-bar .badge {
+        font-size: 0.76rem !important;
+        font-weight: 600 !important;
+        border-radius: 50rem !important;
+        padding: 6px 12px !important;
+    }
+
+    .lesson-text-content {
+        border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .lesson-text-content {
+        background: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .lesson-text-content .content-header h5 {
+        color: #f1f5f9 !important;
+    }
+
+    [data-bs-theme="dark"] .lesson-text-content .content-body {
+        color: #cbd5e1 !important;
+    }
+
+    /* Modern Media / Image / PDF Viewers */
+    .modern-image-viewer {
+        background: #ffffff;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .modern-image-viewer .image-stage {
+        min-height: 400px;
+        max-height: 600px;
+        background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+        overflow: hidden;
+    }
+
+    .modern-image-viewer .lesson-image-display {
+        max-height: 540px;
         max-width: 100%;
-        border-radius: 8px;
+        object-fit: contain;
+        cursor: zoom-in;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .modern-image-viewer .lesson-image-display:hover {
+        transform: scale(1.015);
+    }
+
+    .modern-image-viewer .image-zoom-pill {
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(6px);
+        transition: all 0.2s ease;
         cursor: pointer;
     }
 
-    .pdf-wrapper {
-        width: 100%;
-        height: 600px;
-        border: 1px solid #dee2e6;
-        border-radius: 8px;
+    .modern-image-viewer .image-zoom-pill:hover {
+        background: #2563eb;
+        border-color: #3b82f6;
+        transform: scale(1.08);
     }
 
-    .pdf-viewer {
+    .modern-image-viewer .image-viewer-bar {
+        background: #f8fafc;
+        border-top-color: #e2e8f0 !important;
+    }
+
+    [data-bs-theme="dark"] .modern-image-viewer {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .modern-image-viewer .image-viewer-bar {
+        background: rgba(15, 23, 42, 0.6);
+        border-top-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .modern-pdf-viewer {
+        background: #ffffff;
+        border: 1px solid #e2e8f0 !important;
+    }
+
+    .modern-pdf-viewer .pdf-wrapper {
+        width: 100%;
+        height: 620px;
+    }
+
+    .modern-pdf-viewer .pdf-viewer {
         width: 100%;
         height: 100%;
     }
 
-    .file-preview {
-        text-align: center;
-        padding: 40px;
-        border: 2px dashed #dee2e6;
-        border-radius: 8px;
+    .modern-file-card {
+        border-color: #e2e8f0 !important;
     }
 
-    .file-actions {
-        margin-top: 20px;
-        display: flex;
-        gap: 10px;
-        justify-content: center;
+    .modern-file-card .file-icon-badge {
+        width: 76px;
+        height: 76px;
+        background: rgba(59, 130, 246, 0.1);
+    }
+
+    [data-bs-theme="dark"] .modern-pdf-viewer,
+    [data-bs-theme="dark"] .modern-file-card {
+        background: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .modern-pdf-viewer .pdf-viewer-bar {
+        background: rgba(15, 23, 42, 0.6) !important;
+        border-top-color: rgba(255, 255, 255, 0.08) !important;
     }
 
     .lesson-text-content {
@@ -2888,33 +3211,184 @@
     }
 
     .content-tabs {
-        display: flex;
-        border-bottom: 1px solid #e9ecef;
+        display: flex !important;
+        background: #f1f5f9 !important;
+        padding: 4px !important;
+        margin: 10px 12px 6px 12px !important;
+        border-radius: 12px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        gap: 4px !important;
     }
 
     .tab-btn {
-        flex: 1;
-        background: none;
-        border: none;
-        padding: 15px;
-        cursor: pointer;
-        transition: all 0.2s;
+        flex: 1 !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 7px 6px !important;
+        border-radius: 9px !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        color: #64748b !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        white-space: nowrap !important;
+        line-height: 1.2 !important;
+    }
+
+    .tab-btn:hover {
+        color: #1e293b !important;
+        background: rgba(255, 255, 255, 0.7) !important;
     }
 
     .tab-btn.active {
-        background: #007bff;
-        color: white;
+        background: linear-gradient(135deg, var(--primary-color, #4f46e5), #4338ca) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25) !important;
+    }
+
+    .tab-btn.active::after {
+        display: none !important;
+    }
+
+    .tab-btn i {
+        font-size: 0.8rem !important;
+    }
+
+    .tab-btn.active i {
+        color: #ffffff !important;
+    }
+
+    /* Dark Mode Support for Tabs */
+    [data-bs-theme="dark"] .content-tabs {
+        background: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .tab-btn {
+        color: #94a3b8 !important;
+    }
+
+    [data-bs-theme="dark"] .tab-btn:hover {
+        color: #f8fafc !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .tab-btn.active {
+        background: linear-gradient(135deg, var(--primary-color, #6366f1), #4f46e5) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35) !important;
     }
 
     .tab-content {
         display: none;
         flex: 1;
-        padding: 20px;
+        padding: 6px 8px !important;
         overflow-y: auto;
     }
 
     .tab-content.active {
         display: block;
+    }
+
+    /* Folder & Lesson Tree Refinement in Learn Page Sidebar */
+    .sidebar-folder-header {
+        padding: 6px 10px !important;
+        border-radius: 8px !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .sidebar-folder-header:hover {
+        background: rgba(99, 102, 241, 0.06) !important;
+    }
+
+    [data-bs-theme="dark"] .sidebar-folder-header:hover {
+        background: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    .folder-title {
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+    }
+
+    .curriculum-list .lesson-item {
+        padding: 8px 10px !important;
+        border-radius: 8px !important;
+        margin-bottom: 3px !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .curriculum-list .lesson-item .lesson-title {
+        font-size: 0.82rem !important;
+        font-weight: 500 !important;
+        line-height: 1.3 !important;
+    }
+
+    .curriculum-list .lesson-item .lesson-play-btn {
+        font-size: 0.88rem !important;
+        margin-left: 6px !important;
+    }
+
+    .curriculum-list .lesson-item.active {
+        background: linear-gradient(135deg, #1e293b, #28324e) !important;
+        color: #ffffff !important;
+        border-right: 3px solid #6366f1 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .curriculum-list .lesson-item:not(.active):hover {
+        background: rgba(99, 102, 241, 0.05) !important;
+    }
+
+    [data-bs-theme="dark"] .curriculum-list .lesson-item:not(.active):hover {
+        background: rgba(255, 255, 255, 0.04) !important;
+    }
+
+    /* Curriculum Sort Filter Bar */
+    .curriculum-sort-filter-bar {
+        border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .curriculum-sort-filter-bar {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .curriculum-sort-btn {
+        background: #ffffff;
+        color: #334155;
+        border-color: rgba(0, 0, 0, 0.12) !important;
+        transition: all 0.2s ease;
+    }
+
+    .curriculum-sort-btn:hover {
+        background: #f8fafc;
+        border-color: rgba(99, 102, 241, 0.3) !important;
+    }
+
+    [data-bs-theme="dark"] .curriculum-sort-btn {
+        background: #1e293b !important;
+        color: #e2e8f0 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+
+    [data-bs-theme="dark"] .curriculum-sort-btn:hover {
+        background: #28324e !important;
+    }
+
+    .curriculum-type-group-header {
+        background: rgba(99, 102, 241, 0.06);
+        border: 1px solid rgba(99, 102, 241, 0.12);
+        color: #1e293b;
+    }
+
+    [data-bs-theme="dark"] .curriculum-type-group-header {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #e2e8f0 !important;
     }
 
     /* Curriculum Styles */

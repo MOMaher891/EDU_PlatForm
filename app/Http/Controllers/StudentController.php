@@ -519,7 +519,8 @@ class StudentController extends Controller
                     'order_index' => $lesson->order_index,
                     'folder_id' => $lesson->folder_id,
                     'has_access' => $hasAccess,
-                    'is_paid' => $isPaid
+                    'is_paid' => $isPaid,
+                    'created_at_ts' => $lesson->created_at ? $lesson->created_at->timestamp : 0
                 ];
 
                 if ($lesson->folder_id && isset($foldersById[$lesson->folder_id])) {
@@ -1155,7 +1156,9 @@ class StudentController extends Controller
                 'is_locked' => $isLocked,
                 'exam_id' => $lesson->exam_id,
                 'prerequisite_exam_title' => $lesson->prerequisiteExam ? $lesson->prerequisiteExam->title : null,
-                'required_pass_percentage' => $lesson->required_pass_percentage
+                'required_pass_percentage' => $lesson->required_pass_percentage,
+                'created_at_ts' => $lesson->created_at ? $lesson->created_at->timestamp : 0,
+                'video_duration' => $lesson->video_duration
             ];
 
             if ($lesson->folder_id && isset($foldersById[$lesson->folder_id])) {

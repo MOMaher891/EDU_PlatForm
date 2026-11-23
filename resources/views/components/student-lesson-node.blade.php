@@ -5,7 +5,12 @@
     $hasAccess = $isEnrolled || $lesson['is_free'] || $isPaid;
 @endphp
 
-<div class="student-lesson-card d-flex justify-content-between align-items-center py-2.5 px-3 mb-2 rounded-3 transition-all">
+<div class="student-lesson-card d-flex justify-content-between align-items-center py-2.5 px-3 mb-2 rounded-3 transition-all"
+     data-lesson-id="{{ $lesson['id'] }}"
+     data-order="{{ $lesson['order_index'] ?? 0 }}"
+     data-type="{{ $lesson['file_type'] ?? 'file' }}"
+     data-date="{{ $lesson['created_at_ts'] ?? 0 }}"
+     data-title="{{ $lesson['title'] ?? '' }}">
     <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-grow-1">
         <div class="lesson-type-squircle">
             @if($lesson['file_type'] == 'video')
