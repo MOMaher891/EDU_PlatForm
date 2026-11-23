@@ -572,7 +572,7 @@
         <div class="col-lg-4">
             <!-- Purchase Card -->
             <div class="card border-0 shadow-lg sticky-top" style="top: 100px;" data-aos="fade-left">
-                <div class="card-body {{ $isEnrolled ? 'p-3' : 'p-4' }}">
+                <div class="card-body p-3.5">
                     @if($isEnrolled)
                     <div class="alert alert-success border-0 py-2 px-3 mb-2 rounded-3 d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-2">
@@ -600,99 +600,104 @@
                     @endif
                     @else
                     @if(isset($paidLessonIds) && count($paidLessonIds) > 0)
-                    <div class="alert alert-success border-0 mb-4 shadow-sm">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-unlock-alt fa-2x me-3 text-success"></i>
-                            <div>
-                                <h6 class="fw-bold mb-1">لديك دروس مشتراة</h6>
-                                <small class="text-muted">لقد قمت بشراء {{ count($paidLessonIds) }} من الدروس بنجاح</small>
+                    <div class="alert alert-success border-0 py-2 px-2.5 mb-2 rounded-3 shadow-xs">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-success bg-opacity-20 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                    <i class="fas fa-unlock-alt text-success fs-8"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-success" style="font-size: 0.82rem;">لديك دروس مشتراة</h6>
+                                    <small class="text-muted" style="font-size: 0.72rem;">تم شراء {{ count($paidLessonIds) }} من الدروس</small>
+                                </div>
                             </div>
+                            <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">متاح</span>
                         </div>
                     </div>
-                    <div class="d-grid gap-2 mb-4">
-                        <a href="{{ route('student.courses.learn', ['course' => $course->id, 'lesson' => $paidLessonIds[0] ?? null]) }}" class="btn btn-success btn-lg">
-                            <i class="fas fa-play me-2"></i>
+                    <div class="d-grid mb-2.5">
+                        <a href="{{ route('student.courses.learn', ['course' => $course->id, 'lesson' => $paidLessonIds[0] ?? null]) }}" class="btn btn-sm btn-success fw-bold py-2 shadow-xs">
+                            <i class="fas fa-play me-1.5 fs-8"></i>
                             مشاهدة الدروس المشتراة
                         </a>
                     </div>
-                    <hr class="my-4">
+                    <hr class="my-2.5 opacity-25">
                     @endif
 
-                    <div class="price-section text-center mb-4">
+                    <div class="price-section text-center mb-2.5">
                         @if($course->getEffectivePrice() == 0)
-                        <h2 class="display-4 fw-bold text-success mb-2">مجاني</h2>
+                        <h2 class="h3 fw-bold text-success mb-1">مجاني</h2>
                         @else
-                        <h2 class="display-4 fw-bold text-primary mb-2">{{ \App\Models\Setting::formatPrice($course->getEffectivePrice()) }}</h2>
+                        <h2 class="fw-bold text-primary mb-1 font-monospace" style="font-size: 2rem; letter-spacing: -0.5px;">{{ \App\Models\Setting::formatPrice($course->getEffectivePrice()) }}</h2>
                         @if($course->discount_price)
-                        <div class="mb-2">
-                            <span class="text-muted text-decoration-line-through fs-4">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
-                            <span class="badge bg-danger ms-2 fs-6">
+                        <div class="mb-1 d-flex align-items-center justify-content-center gap-2">
+                            <span class="text-muted text-decoration-line-through small">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
+                            <span class="badge bg-danger rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
                                 خصم {{ round((($course->price - $course->discount_price) / $course->price) * 100) }}%
                             </span>
                         </div>
                         @endif
                         @endif
-                        <p class="text-muted mb-0">سعر لمرة واحدة • وصول طوال العام الدراسي</p>
+                        <p class="text-muted small mb-0" style="font-size: 0.75rem;">سعر لمرة واحدة • وصول طوال العام الدراسي</p>
                     </div>
 
                     @auth
                     @if(isset($pendingCoursePayment) && $pendingCoursePayment)
-                    <div class="pending-status-card p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 mb-3 shadow-sm text-center">
-                        <i class="fas fa-hourglass-half fa-2x mb-2 text-warning d-block"></i>
-                        <h6 class="fw-bold mb-1 text-dark">طلب التحاقك قيد المراجعة</h6>
-                        <p class="small text-muted mb-2">تم استلام إيصال التحويل البنكي وهو بانتظار مراجعة وتأكيد المدرس لتفعيل اشتراكك في الكورس.</p>
-                        <a href="{{ $pendingCoursePayment->attachment_url }}" target="_blank" class="btn btn-sm btn-outline-warning text-dark">
-                            <i class="fas fa-receipt me-1"></i> عرض إيصال التحويل المرفوع
+                    <div class="pending-status-card p-2.5 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 mb-2.5 shadow-xs text-center">
+                        <i class="fas fa-hourglass-half mb-1 text-warning fs-5"></i>
+                        <h6 class="fw-bold mb-1 text-dark small">طلب التحاقك قيد المراجعة</h6>
+                        <p class="small text-muted mb-2" style="font-size: 0.75rem;">تم استلام إيصال التحويل وهو بانتظار تأكيد المدرس لتفعيل اشتراكك.</p>
+                        <a href="{{ $pendingCoursePayment->attachment_url }}" target="_blank" class="btn btn-sm btn-outline-warning text-dark py-1 px-2.5" style="font-size: 0.78rem;">
+                            <i class="fas fa-receipt me-1"></i> عرض إيصال التحويل
                         </a>
                     </div>
-                    <div class="d-grid gap-2 mb-3">
-                        <button class="btn btn-secondary btn-lg" disabled>
-                            <i class="fas fa-clock me-2"></i> بانتظار موافقة المدرس
+                    <div class="d-grid gap-2 mb-2.5">
+                        <button class="btn btn-secondary py-2 fw-semibold" disabled style="font-size: 0.88rem;">
+                            <i class="fas fa-clock me-1.5"></i> بانتظار موافقة المدرس
                         </button>
-                        <a href="#" id="proceedLessonsBtn" class="btn btn-outline-success btn-lg">
-                            <i class="fas fa-list-check me-2"></i>
+                        <a href="#" id="proceedLessonsBtn" class="btn btn-outline-success py-1.5" style="font-size: 0.88rem;">
+                            <i class="fas fa-list-check me-1.5"></i>
                             شراء دروس محددة
                         </a>
-                        <button class="btn btn-outline-primary">
-                            <i class="fas fa-heart me-2"></i>
+                        <button class="btn btn-outline-secondary py-1.5" style="font-size: 0.88rem;">
+                            <i class="fas fa-heart text-danger me-1.5"></i>
                             إضافة للمفضلة
                         </button>
                     </div>
                     @else
-                    <div class="d-grid gap-2 mb-3">
-                        <a href="{{ route('student.courses.pay.create', $course) }}" class="btn btn-primary btn-lg">
-                            <i class="fas fa-shopping-cart me-2"></i>
+                    <div class="d-grid gap-2 mb-2.5">
+                        <a href="{{ route('student.courses.pay.create', $course) }}" class="btn btn-primary fw-bold py-2 shadow-sm" style="font-size: 0.95rem;">
+                            <i class="fas fa-shopping-cart me-1.5"></i>
                             {{ $course->getEffectivePrice() == 0 ? 'التسجيل المجاني' : 'شراء الكورس الآن' }}
                         </a>
-                        <a href="#" id="proceedLessonsBtn" class="btn btn-outline-success btn-lg">
-                            <i class="fas fa-list-check me-2"></i>
+                        <a href="#" id="proceedLessonsBtn" class="btn btn-outline-success fw-semibold py-1.5" style="font-size: 0.88rem;">
+                            <i class="fas fa-list-check me-1.5"></i>
                             شراء دروس محددة
                         </a>
-                        <button class="btn btn-outline-primary">
-                            <i class="fas fa-heart me-2"></i>
+                        <button class="btn btn-outline-secondary py-1.5" style="font-size: 0.88rem;">
+                            <i class="fas fa-heart text-danger me-1.5"></i>
                             إضافة للمفضلة
                         </button>
                     </div>
                     @endif
                     @else
-                    <div class="d-grid gap-2 mb-3">
-                        <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
-                            <i class="fas fa-sign-in-alt me-2"></i>
+                    <div class="d-grid gap-2 mb-2.5">
+                        <a href="{{ route('login') }}" class="btn btn-primary fw-bold py-2" style="font-size: 0.95rem;">
+                            <i class="fas fa-sign-in-alt me-1.5"></i>
                             سجل دخولك للشراء
                         </a>
-                        <a href="{{ route('register') }}" class="btn btn-outline-primary">
-                            <i class="fas fa-user-plus me-2"></i>
+                        <a href="{{ route('register') }}" class="btn btn-outline-primary py-1.5" style="font-size: 0.88rem;">
+                            <i class="fas fa-user-plus me-1.5"></i>
                             إنشاء حساب جديد
                         </a>
                     </div>
                     @endauth
 
-                    <div class="guarantee-section text-center">
-                        <div class="d-flex align-items-center justify-content-center text-success mb-2">
-                            <i class="fas fa-shield-alt me-2"></i>
-                            <small class="fw-semibold">ضمان استرداد المال</small>
+                    <div class="guarantee-section text-center pt-2 border-top">
+                        <div class="d-flex align-items-center justify-content-center text-muted small" style="font-size: 0.76rem;">
+                            <i class="fas fa-shield-alt text-success me-1.5"></i>
+                            <span class="fw-semibold text-dark me-1">ضمان استرداد المال</span>
+                            <span>• خلال 30 يوم</span>
                         </div>
-                        <small class="text-muted">خلال 30 يوم من تاريخ الشراء</small>
                     </div>
                     @endif
                 </div>
