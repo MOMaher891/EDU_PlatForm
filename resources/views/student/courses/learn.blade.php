@@ -3352,31 +3352,49 @@
     .curriculum-sort-filter-bar {
         border-color: rgba(0, 0, 0, 0.08) !important;
     }
-
-    [data-bs-theme="dark"] .curriculum-sort-filter-bar {
-        border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-
     .curriculum-sort-btn {
-        background: #ffffff;
-        color: #334155;
-        border-color: rgba(0, 0, 0, 0.12) !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        font-weight: 500;
         transition: all 0.2s ease;
     }
-
+    .curriculum-sort-btn span {
+        color: #0f172a !important;
+    }
+    .curriculum-sort-btn i.fa-chevron-down {
+        color: #64748b !important;
+    }
     .curriculum-sort-btn:hover {
-        background: #f8fafc;
-        border-color: rgba(99, 102, 241, 0.3) !important;
+        background: #f8fafc !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
     }
 
-    [data-bs-theme="dark"] .curriculum-sort-btn {
+    [data-bs-theme="dark"] .curriculum-sort-filter-bar,
+    .dark .curriculum-sort-filter-bar {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-bs-theme="dark"] .curriculum-sort-btn,
+    .dark .curriculum-sort-btn {
         background: #1e293b !important;
-        color: #e2e8f0 !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
     }
-
-    [data-bs-theme="dark"] .curriculum-sort-btn:hover {
-        background: #28324e !important;
+    [data-bs-theme="dark"] .curriculum-sort-btn span,
+    .dark .curriculum-sort-btn span {
+        color: #f8fafc !important;
+    }
+    [data-bs-theme="dark"] .curriculum-sort-btn i.fa-chevron-down,
+    .dark .curriculum-sort-btn i.fa-chevron-down {
+        color: #94a3b8 !important;
+    }
+    [data-bs-theme="dark"] .curriculum-sort-btn:hover,
+    .dark .curriculum-sort-btn:hover {
+        background: #28334e !important;
+        color: #ffffff !important;
+        border-color: rgba(99, 102, 241, 0.45) !important;
     }
 
     .curriculum-type-group-header {
