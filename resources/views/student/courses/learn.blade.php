@@ -512,6 +512,32 @@
                         </div>
                     </div>
                 </div>
+                @elseif($currentLesson->file_type === 'quiz')
+                <!-- Fallback when quiz lesson has no linked exam -->
+                <div class="quiz-container my-3 mx-auto position-relative" style="max-width: 760px;">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden exam-hero-card">
+                        <div class="card-body p-4 p-md-5 text-center">
+                            <div class="exam-icon-badge mb-3 d-inline-flex align-items-center justify-content-center">
+                                <i class="fas fa-unlink fa-2x text-warning"></i>
+                            </div>
+                            <h4 class="fw-bold mb-2 exam-main-title">هذا الدرس غير مربوط باختبار حالياً</h4>
+                            <p class="text-muted mb-0">
+                                تم إنشاء الدرس بنوع «اختبار» ولكن لم يتم ربطه باختبار منشأ بعد. يرجى اختيار الاختبار من إعدادات الدرس في مستكشف ملفات الكورس، أو إنشاء الاختبار من صفحة إدارة الامتحانات.
+                            </p>
+                        </div>
+                        <div class="card-footer py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2 exam-card-footer border-top">
+                            <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" id="prevLesson" {{ !$prevLesson ? 'disabled' : '' }} onclick="@if($prevLesson) window.location.href='{{ route('student.courses.learn', [$course, 'lesson' => $prevLesson->id]) }}' @endif">
+                                <i class="fas fa-chevron-right"></i>
+                                <span>الدرس السابق</span>
+                            </button>
+                            <span class="text-muted small">الدرس {{ $currentLesson->order_index }}</span>
+                            <button type="button" class="btn btn-sm btn-primary px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" id="nextLesson" {{ !$nextLesson ? 'disabled' : '' }} onclick="@if($nextLesson) window.location.href='{{ route('student.courses.learn', [$course, 'lesson' => $nextLesson->id]) }}' @endif">
+                                <span>الدرس التالي</span>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 

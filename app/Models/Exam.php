@@ -70,6 +70,11 @@ class Exam extends Model
         return $this->belongsTo(Course::class);
     }
 
+    public function quizLesson()
+    {
+        return $this->hasOne(Lesson::class, 'exam_id');
+    }
+
     public function questions()
     {
         return $this->hasMany(Question::class)->orderBy('sort_order');

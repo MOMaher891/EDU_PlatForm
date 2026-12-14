@@ -68,9 +68,26 @@
                         <input type="number" class="form-control font-monospace" id="examPass" x-model.number="exam.pass_percentage" min="1" max="100" required>
                     </div>
 
+                    <!-- Target Folder -->
+                    <div class="mb-3">
+                        <label for="folderId" class="form-label fw-bold">
+                            <i class="fas fa-folder-open text-warning me-1"></i>
+                            مكان الاختبار (المجلد / الفصل)
+                        </label>
+                        <select class="form-select" id="folderId" x-model="folder_id" style="font-family: 'Cairo', sans-serif;">
+                            <option value="">-- المجلد الرئيسي للكورس (بدون مجلد) --</option>
+                            @foreach(($folders ?? []) as $folder)
+                                <option value="{{ $folder['id'] }}">{{ $folder['label'] }}</option>
+                            @endforeach
+                        </select>
+                        <small class="text-secondary d-block mt-1 fs-7">
+                            اختر المجلد (مثل Chapter 1 أو Chapter 2) الذي سيظهر بداخله هذا الاختبار للطلاب.
+                        </small>
+                    </div>
+
                     <!-- Dependent Lesson (Prerequisite) -->
                     <div class="mb-3">
-                        <label for="dependentLessonId" class="form-label fw-bold text-dark">الدرس الذي يعتمد على هذا الاختبار</label>
+                        <label for="dependentLessonId" class="form-label fw-bold">الدرس الذي يعتمد على هذا الاختبار</label>
                         <select class="form-select" id="dependentLessonId" x-model="dependent_lesson_id" style="font-family: 'Cairo', sans-serif;">
                             <option value="">-- لا يوجد (اختبار حر غير معتمد على الدروس السابقة) --</option>
                             @foreach($lessons as $l)
@@ -492,6 +509,7 @@
                 start_time: '{{ $exam && $exam->start_time ? $exam->start_time->format("Y-m-d\TH:i") : "" }}',
                 end_time: '{{ $exam && $exam->end_time ? $exam->end_time->format("Y-m-d\TH:i") : "" }}',
             },
+            folder_id: '{{ $currentFolderId ?? "" }}',
             dependent_lesson_id: '{{ $currentDependentLessonId ?? "" }}',
             questions: JSON.parse('{!! addslashes($questionsJson) !!}'),
 
@@ -784,6 +802,7 @@
                     start_time: this.exam.start_time || null,
                     end_time: this.exam.end_time || null,
                     questions: preparedQuestions,
+                    folder_id: this.folder_id || null,
                     dependent_lesson_id: this.dependent_lesson_id || null,
                     _token: '{{ csrf_token() }}'
                 };

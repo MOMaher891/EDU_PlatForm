@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\CourseFolder;
 use App\Models\Exam;
 use App\Models\Question;
 use App\Models\QuestionOption;
@@ -64,13 +65,76 @@ class ExamController extends Controller
     }
 
     /**
+     * Build an indented flat list of course folders for select dropdowns.
+     */
+    protected function getCourseFoldersHierarchy(int $courseId): array
+    {
+        $allFolders = CourseFolder::where('course_id', $courseId)
+            ->orderBy('order_index')
+            ->get()
+            ->groupBy('parent_id');
+
+        $result = [];
+        $traverse = function ($parentId, $depth) use (&$traverse, &$result, $allFolders) {
+            foreach ($allFolders->get($parentId, collect()) as $folder) {
+                $prefix = $depth > 0 ? str_repeat('── ', $depth) : '';
+                $result[] = [
+                    'id' => $folder->id,
+                    'title' => $folder->title,
+                    'label' => $prefix . $folder->title,
+                ];
+                $traverse($folder->id, $depth + 1);
+            }
+        };
+
+        $traverse(null, 0);
+        return $result;
+    }
+
+    /**
+     * Ensure folder_id belongs to the given course, or return null.
+     */
+    protected function resolveTargetFolderId(?int $folderId, int $courseId): ?int
+    {
+        if (!$folderId) {
+            return null;
+        }
+
+        $exists = CourseFolder::where('id', $folderId)
+            ->where('course_id', $courseId)
+            ->exists();
+
+        return $exists ? $folderId : null;
+    }
+
+    /**
      * List all exams system-wide for the Admin panel.
      */
     public function adminIndex(Request $request)
     {
-        $exams = Exam::with(['course'])->withCount('questions')->latest()->paginate(15);
+        $query = Exam::with(['course', 'quizLesson.folder'])->withCount('questions');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhereHas('course', fn($cq) => $cq->where('title', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('course_id')) {
+            $query->where('course_id', $request->course_id);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_published', $request->status === 'published');
+        }
+
+        $exams = $query->latest()->paginate(15)->withQueryString();
+        $courses = Course::orderBy('title')->get(['id', 'title']);
         $routePrefix = 'admin';
-        return view('admin.exams.index', compact('exams', 'routePrefix'));
+
+        return view('admin.exams.index', compact('exams', 'courses', 'routePrefix'));
     }
 
     /**
@@ -139,6 +203,8 @@ class ExamController extends Controller
             'questionsJson' => json_encode([]),
             'routePrefix' => $routePrefix,
             'lessons' => $lessons,
+            'folders' => $this->getCourseFoldersHierarchy($course->id),
+            'currentFolderId' => null,
             'currentDependentLessonId' => null,
         ]);
     }
@@ -174,12 +240,14 @@ class ExamController extends Controller
             'questions.*.options.*.is_correct' => 'boolean',
             'questions.*.tf_correct' => 'nullable|string|in:true,false',
             'dependent_lesson_id' => 'nullable|integer|exists:lessons,id',
+            'folder_id' => 'nullable|integer|exists:course_folders,id',
         ]);
 
         try {
             DB::transaction(function() use ($validated, $course, $request) {
                 // Compute total marks
                 $totalMarks = collect($validated['questions'])->sum('marks');
+                $selectedFolderId = $this->resolveTargetFolderId($validated['folder_id'] ?? null, $course->id);
 
                 $exam = Exam::create([
                     'course_id' => $course->id,
@@ -201,16 +269,18 @@ class ExamController extends Controller
                 if ($depLessonId) {
                     $depLesson = Lesson::where('id', $depLessonId)->where('course_id', $course->id)->first();
                     if ($depLesson) {
+                        $targetFolderId = $selectedFolderId ?? $depLesson->folder_id;
+
                         // Shift order index of other lessons in target folder
                         Lesson::where('course_id', $course->id)
-                            ->where('folder_id', $depLesson->folder_id)
+                            ->where('folder_id', $targetFolderId)
                             ->where('order_index', '>=', $depLesson->order_index)
                             ->increment('order_index');
 
                         // Create quiz lesson
                         Lesson::create([
                             'course_id' => $course->id,
-                            'folder_id' => $depLesson->folder_id,
+                            'folder_id' => $targetFolderId,
                             'title' => $exam->title,
                             'file_type' => 'quiz',
                             'exam_id' => $exam->id,
@@ -227,12 +297,14 @@ class ExamController extends Controller
                         ]);
                     }
                 } else {
-                    // Standalone exam (not dependent on any previous lessons and doesn't gate any lesson)
-                    $lastLesson = Lesson::where('course_id', $course->id)->orderByDesc('order_index')->first();
-                    $nextOrder = $lastLesson ? $lastLesson->order_index + 1 : 1;
+                    // Standalone exam placed in the selected folder (or root if null)
+                    $maxOrder = Lesson::where('course_id', $course->id)
+                        ->where('folder_id', $selectedFolderId)
+                        ->max('order_index');
+                    $nextOrder = $maxOrder !== null ? $maxOrder + 1 : 1;
                     Lesson::create([
                         'course_id' => $course->id,
-                        'folder_id' => $lastLesson ? $lastLesson->folder_id : null,
+                        'folder_id' => $selectedFolderId,
                         'title' => $exam->title,
                         'file_type' => 'quiz',
                         'exam_id' => $exam->id,
@@ -343,6 +415,7 @@ class ExamController extends Controller
             ->get();
             
         $currentDependentLesson = Lesson::where('prerequisite_exam_id', $exam->id)->first();
+        $quizLesson = Lesson::where('exam_id', $exam->id)->first();
 
         return view('instructor.courses.exam_builder', [
             'course' => $exam->course,
@@ -350,6 +423,8 @@ class ExamController extends Controller
             'questionsJson' => json_encode($questions, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
             'routePrefix' => $routePrefix,
             'lessons' => $lessons,
+            'folders' => $this->getCourseFoldersHierarchy($exam->course_id),
+            'currentFolderId' => $quizLesson ? $quizLesson->folder_id : null,
             'currentDependentLessonId' => $currentDependentLesson ? $currentDependentLesson->id : null,
         ]);
     }
@@ -385,12 +460,14 @@ class ExamController extends Controller
             'questions.*.options.*.is_correct' => 'boolean',
             'questions.*.tf_correct' => 'nullable|string|in:true,false',
             'dependent_lesson_id' => 'nullable|integer|exists:lessons,id',
+            'folder_id' => 'nullable|integer|exists:course_folders,id',
         ]);
 
         try {
             DB::transaction(function() use ($validated, $exam, $request) {
                 // Compute total marks
                 $totalMarks = collect($validated['questions'])->sum('marks');
+                $selectedFolderId = $this->resolveTargetFolderId($validated['folder_id'] ?? null, $exam->course_id);
 
                 $exam->update([
                     'title' => $validated['title'],
@@ -423,17 +500,18 @@ class ExamController extends Controller
                 if ($depLessonId) {
                     $depLesson = Lesson::where('id', $depLessonId)->where('course_id', $exam->course_id)->first();
                     if ($depLesson) {
+                        $targetFolderId = $selectedFolderId ?? $depLesson->folder_id;
                         if ($quizLesson) {
                             // If folder or order changed, reposition it
-                            if ($quizLesson->folder_id !== $depLesson->folder_id || $quizLesson->order_index >= $depLesson->order_index) {
+                            if ($quizLesson->folder_id !== $targetFolderId || $quizLesson->order_index >= $depLesson->order_index) {
                                 // Shift other lessons in target folder
                                 Lesson::where('course_id', $exam->course_id)
-                                    ->where('folder_id', $depLesson->folder_id)
+                                    ->where('folder_id', $targetFolderId)
                                     ->where('order_index', '>=', $depLesson->order_index)
                                     ->increment('order_index');
 
                                 $quizLesson->update([
-                                    'folder_id' => $depLesson->folder_id,
+                                    'folder_id' => $targetFolderId,
                                     'title' => $validated['title'],
                                     'order_index' => $depLesson->order_index
                                 ]);
@@ -445,13 +523,13 @@ class ExamController extends Controller
                         } else {
                             // Create new quiz lesson
                             Lesson::where('course_id', $exam->course_id)
-                                ->where('folder_id', $depLesson->folder_id)
+                                ->where('folder_id', $targetFolderId)
                                 ->where('order_index', '>=', $depLesson->order_index)
                                 ->increment('order_index');
 
                             Lesson::create([
                                 'course_id' => $exam->course_id,
-                                'folder_id' => $depLesson->folder_id,
+                                'folder_id' => $targetFolderId,
                                 'title' => $validated['title'],
                                 'file_type' => 'quiz',
                                 'exam_id' => $exam->id,
@@ -470,17 +548,27 @@ class ExamController extends Controller
                     }
                 } else {
                     if ($quizLesson) {
-                        $quizLesson->update([
+                        $updateData = [
                             'title' => $validated['title'],
+                            'folder_id' => $selectedFolderId,
                             'prerequisite_exam_id' => null,
                             'is_prerequisite_mandatory' => false
-                        ]);
+                        ];
+                        if ($quizLesson->folder_id !== $selectedFolderId) {
+                            $maxOrder = Lesson::where('course_id', $exam->course_id)
+                                ->where('folder_id', $selectedFolderId)
+                                ->max('order_index');
+                            $updateData['order_index'] = $maxOrder !== null ? $maxOrder + 1 : 1;
+                        }
+                        $quizLesson->update($updateData);
                     } else {
-                        $lastLesson = Lesson::where('course_id', $exam->course_id)->orderByDesc('order_index')->first();
-                        $nextOrder = $lastLesson ? $lastLesson->order_index + 1 : 1;
+                        $maxOrder = Lesson::where('course_id', $exam->course_id)
+                            ->where('folder_id', $selectedFolderId)
+                            ->max('order_index');
+                        $nextOrder = $maxOrder !== null ? $maxOrder + 1 : 1;
                         Lesson::create([
                             'course_id' => $exam->course_id,
-                            'folder_id' => $lastLesson ? $lastLesson->folder_id : null,
+                            'folder_id' => $selectedFolderId,
                             'title' => $validated['title'],
                             'file_type' => 'quiz',
                             'exam_id' => $exam->id,
