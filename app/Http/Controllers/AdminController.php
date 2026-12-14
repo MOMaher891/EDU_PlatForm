@@ -356,7 +356,7 @@ class AdminController extends Controller
     public function courses(Request $request)
     {
         try {
-            $query = Course::with(['instructor', 'category']);
+            $query = Course::with(['instructor', 'category'])->withCount('enrollments');
 
             if ($request->filled('search')) {
                 $query->where(function ($q) use ($request) {
