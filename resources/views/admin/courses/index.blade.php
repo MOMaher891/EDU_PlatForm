@@ -3,612 +3,557 @@
 @section('title', 'إدارة الكورسات')
 
 @section('content')
+@php
+    $levelLabels = [
+        'beginner' => 'مبتدئ',
+        'intermediate' => 'متوسط',
+        'advanced' => 'متقدم',
+    ];
+@endphp
 <div class="admin-courses-page">
-    <!-- Page Header -->
-    <div class="page-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <h1 class="page-title">
-                        <i class="fas fa-book me-3"></i>
-                        إدارة الكورسات
-                    </h1>
-                    <p class="page-subtitle">إدارة وتنظيم جميع الكورسات في المنصة</p>
-                </div>
-                <div class="col-md-6 text-end">
-                    <a href="{{ route('admin.courses.create') }}" class="btn btn-primary btn-lg">
-                        <i class="fas fa-plus me-2"></i>
-                        إضافة كورس جديد
-                    </a>
-                </div>
+    <div class="container-fluid py-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">الرئيسية</a></li>
+                <li class="breadcrumb-item active" aria-current="page">إدارة الكورسات</li>
+            </ol>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold page-heading mb-1">
+                    <i class="fas fa-book-open text-primary me-2"></i>
+                    إدارة الكورسات
+                </h1>
+                <p class="text-muted mb-0">تنظيم ومتابعة الكورسات، المدربين، الأسعار، وعدد الطلاب المسجلين.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.courses.create') }}" class="btn btn-primary px-3 shadow-sm">
+                    <i class="fas fa-plus-circle me-1"></i>
+                    إضافة كورس جديد
+                </a>
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    لوحة التحكم
+                </a>
             </div>
         </div>
-    </div>
 
-    <div class="container-fluid">
-        <!-- Statistics Cards -->
-        <div class="row mb-4">
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card stats-primary" data-aos="fade-up">
-                    <div class="stats-icon">
+        <!-- Compact Statistics Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="stat-pill-card">
+                    <div class="stat-pill-icon bg-primary bg-opacity-10 text-primary">
                         <i class="fas fa-book"></i>
                     </div>
-                    <div class="stats-content">
-                        <h3 class="stats-number">{{ $courses->total() }}</h3>
-                        <p class="stats-label">إجمالي الكورسات</p>
+                    <div>
+                        <div class="stat-pill-value">{{ $courses->total() }}</div>
+                        <div class="stat-pill-label">إجمالي الكورسات</div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card stats-success" data-aos="fade-up" data-aos-delay="100">
-                    <div class="stats-icon">
+            <div class="col-6 col-xl-3">
+                <div class="stat-pill-card">
+                    <div class="stat-pill-icon bg-success bg-opacity-10 text-success">
                         <i class="fas fa-check-circle"></i>
                     </div>
-                    <div class="stats-content">
-                        <h3 class="stats-number">{{ $courses->where('is_published', true)->count() }}</h3>
-                        <p class="stats-label">الكورسات المنشورة</p>
+                    <div>
+                        <div class="stat-pill-value">{{ $courses->where('is_published', true)->count() }}</div>
+                        <div class="stat-pill-label">المنشورة (في الصفحة)</div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card stats-warning" data-aos="fade-up" data-aos-delay="200">
-                    <div class="stats-icon">
+            <div class="col-6 col-xl-3">
+                <div class="stat-pill-card">
+                    <div class="stat-pill-icon bg-warning bg-opacity-10 text-warning">
                         <i class="fas fa-clock"></i>
                     </div>
-                    <div class="stats-content">
-                        <h3 class="stats-number">{{ $courses->where('is_published', false)->count() }}</h3>
-                        <p class="stats-label">الكورسات المسودة</p>
+                    <div>
+                        <div class="stat-pill-value">{{ $courses->where('is_published', false)->count() }}</div>
+                        <div class="stat-pill-label">المسودات (في الصفحة)</div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card stats-info" data-aos="fade-up" data-aos-delay="300">
-                    <div class="stats-icon">
+            <div class="col-6 col-xl-3">
+                <div class="stat-pill-card">
+                    <div class="stat-pill-icon bg-info bg-opacity-10 text-info">
                         <i class="fas fa-star"></i>
                     </div>
-                    <div class="stats-content">
-                        <h3 class="stats-number">{{ $courses->where('is_featured', true)->count() }}</h3>
-                        <p class="stats-label">الكورسات المميزة</p>
+                    <div>
+                        <div class="stat-pill-value">{{ $courses->where('is_featured', true)->count() }}</div>
+                        <div class="stat-pill-label">المميزة (في الصفحة)</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Filters and Search -->
-        <div class="filters-section mb-4" data-aos="fade-up">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <form method="GET" action="{{ route('admin.courses.index') }}" class="row g-3">
-                        <div class="col-md-3">
-                            <label class="form-label">البحث</label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="fas fa-search"></i>
-                                </span>
-                                <input type="text" class="form-control" name="search"
-                                       value="{{ request('search') }}"
-                                       placeholder="البحث في عنوان الكورس">
-                            </div>
+        <!-- Filters -->
+        <div class="card border-0 shadow-sm courses-card mb-4">
+            <div class="card-body p-3">
+                <form method="GET" action="{{ route('admin.courses.index') }}" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label for="search" class="form-label small text-muted mb-1">بحث</label>
+                        <div class="input-group">
+                            <span class="input-group-text filter-input-addon"><i class="fas fa-search"></i></span>
+                            <input type="text" id="search" class="form-control filter-control" name="search"
+                                   value="{{ request('search') }}"
+                                   placeholder="ابحث بعنوان الكورس...">
                         </div>
+                    </div>
 
-                        <div class="col-md-2">
-                            <label class="form-label">التصنيف</label>
-                            <select class="form-select" name="category">
-                                <option value="">جميع التصنيفات</option>
-                                @foreach($categories as $category)
-                                    <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
-                                        {{ $category->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                    <div class="col-md-3">
+                        <label for="category" class="form-label small text-muted mb-1">التصنيف</label>
+                        <select id="category" class="form-select filter-control" name="category">
+                            <option value="">جميع التصنيفات</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                        <div class="col-md-2">
-                            <label class="form-label">الحالة</label>
-                            <select class="form-select" name="status">
-                                <option value="">جميع الحالات</option>
-                                <option value="published" {{ request('status') == 'published' ? 'selected' : '' }}>منشور</option>
-                                <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>مسودة</option>
-                            </select>
-                        </div>
+                    <div class="col-md-2">
+                        <label for="status" class="form-label small text-muted mb-1">الحالة</label>
+                        <select id="status" class="form-select filter-control" name="status">
+                            <option value="">جميع الحالات</option>
+                            <option value="published" {{ request('status') == 'published' ? 'selected' : '' }}>منشور</option>
+                            <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>مسودة</option>
+                        </select>
+                    </div>
 
-                        <div class="col-md-2">
-                            <label class="form-label">المستوى</label>
-                            <select class="form-select" name="level">
-                                <option value="">جميع المستويات</option>
-                                <option value="beginner" {{ request('level') == 'beginner' ? 'selected' : '' }}>مبتدئ</option>
-                                <option value="intermediate" {{ request('level') == 'intermediate' ? 'selected' : '' }}>متوسط</option>
-                                <option value="advanced" {{ request('level') == 'advanced' ? 'selected' : '' }}>متقدم</option>
-                            </select>
-                        </div>
+                    <div class="col-md-2">
+                        <label for="level" class="form-label small text-muted mb-1">المستوى</label>
+                        <select id="level" class="form-select filter-control" name="level">
+                            <option value="">جميع المستويات</option>
+                            <option value="beginner" {{ request('level') == 'beginner' ? 'selected' : '' }}>مبتدئ</option>
+                            <option value="intermediate" {{ request('level') == 'intermediate' ? 'selected' : '' }}>متوسط</option>
+                            <option value="advanced" {{ request('level') == 'advanced' ? 'selected' : '' }}>متقدم</option>
+                        </select>
+                    </div>
 
-                        <div class="col-md-3">
-                            <label class="form-label">&nbsp;</label>
-                            <div class="d-grid">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-filter me-1"></i>
-                                    تطبيق
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary filter-btn flex-grow-1">
+                            <i class="fas fa-filter me-1"></i>
+                            تصفية
+                        </button>
+                        @if(request()->hasAny(['search', 'category', 'status', 'level']))
+                            <a href="{{ route('admin.courses.index') }}" class="btn btn-outline-secondary filter-btn" title="إعادة تعيين">
+                                <i class="fas fa-undo"></i>
+                            </a>
+                        @endif
+                    </div>
+                </form>
             </div>
         </div>
 
         <!-- Courses Table -->
-        <div class="courses-table-section" data-aos="fade-up">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white">
-                    <div class="row align-items-center">
-                        <div class="col-md-6">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-list me-2"></i>
-                                قائمة الكورسات
-                            </h5>
-                        </div>
-                        <div class="col-md-6 text-end">
-                            <div class="table-actions">
-                                <button class="btn btn-outline-primary btn-sm" onclick="exportCourses()">
-                                    <i class="fas fa-download me-1"></i>
-                                    تصدير
-                                </button>
-                                <button class="btn btn-outline-secondary btn-sm" onclick="bulkActions()">
-                                    <i class="fas fa-tasks me-1"></i>
-                                    إجراءات مجمعة
-                                </button>
+        <div class="card border-0 shadow-sm courses-card">
+            <div class="card-header courses-card-header py-3 px-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h5 class="mb-0 fw-semibold">
+                        <i class="fas fa-list-ul text-primary me-2"></i>
+                        قائمة الكورسات
+                        <span class="badge bg-primary bg-opacity-10 text-primary ms-2">{{ $courses->total() }}</span>
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="exportCourses()">
+                            <i class="fas fa-download me-1"></i> تصدير
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="bulkActions()">
+                            <i class="fas fa-tasks me-1"></i> إجراءات مجمعة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                @if($courses->count() > 0)
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 courses-table">
+                            <thead>
+                                <tr>
+                                    <th width="44" class="text-center ps-3">
+                                        <input class="form-check-input" type="checkbox" id="selectAll">
+                                    </th>
+                                    <th class="text-start">الكورس</th>
+                                    <th class="text-start">المدرب والتصنيف</th>
+                                    <th class="text-center">السعر</th>
+                                    <th class="text-center">الطلاب</th>
+                                    <th class="text-center">الحالة</th>
+                                    <th class="text-center">تاريخ الإنشاء</th>
+                                    <th class="text-center pe-3">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($courses as $course)
+                                    <tr class="course-row" data-course-id="{{ $course->id }}">
+                                        <td class="text-center ps-3">
+                                            <input class="form-check-input course-checkbox" type="checkbox" value="{{ $course->id }}">
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="course-thumb flex-shrink-0">
+                                                    @if($course->thumbnail)
+                                                        <img src="{{ $course->thumbnail_url }}" alt="{{ $course->title }}">
+                                                    @else
+                                                        <div class="course-thumb-placeholder">
+                                                            <i class="fas fa-book"></i>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <a href="{{ route('admin.courses.show', $course) }}" class="course-name fw-bold text-decoration-none d-block mb-1" dir="auto">
+                                                        {{ $course->title }}
+                                                    </a>
+                                                    <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">
+                                                            {{ $levelLabels[$course->level] ?? $course->level }}
+                                                        </span>
+                                                        <span class="text-muted">
+                                                            <i class="far fa-clock me-1"></i>{{ $course->duration_hours }} ساعة
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <img src="https://ui-avatars.com/api/?name={{ urlencode($course->instructor->name) }}&background=6366f1&color=fff&size=24"
+                                                     alt="{{ $course->instructor->name }}" class="rounded-circle" width="24" height="24">
+                                                <span class="fw-medium small">{{ $course->instructor->name }}</span>
+                                            </div>
+                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                                                {{ $course->category->name }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            @if($course->discount_price)
+                                                <div class="fw-bold text-success mb-1">
+                                                    {{ \App\Models\Setting::formatPrice($course->discount_price) }}
+                                                </div>
+                                                <div class="d-inline-flex align-items-center gap-1 small">
+                                                    <span class="text-decoration-line-through text-muted">
+                                                        {{ \App\Models\Setting::formatPrice($course->price) }}
+                                                    </span>
+                                                    <span class="badge bg-danger bg-opacity-10 text-danger">
+                                                        -{{ $course->getDiscountPercentage() }}%
+                                                    </span>
+                                                </div>
+                                            @elseif((float)$course->price == 0)
+                                                <span class="badge bg-success bg-opacity-10 text-success">مجاني</span>
+                                            @else
+                                                <span class="fw-bold">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-primary bg-opacity-10 text-primary px-2 py-1">
+                                                <i class="fas fa-user-graduate me-1"></i>
+                                                {{ $course->enrollments_count ?? 0 }} طالب
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-inline-flex flex-column align-items-center gap-1">
+                                                @if($course->is_published)
+                                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                                        <i class="fas fa-check-circle me-1"></i>منشور
+                                                    </span>
+                                                @else
+                                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                                                        <i class="fas fa-edit me-1"></i>مسودة
+                                                    </span>
+                                                @endif
+                                                @if($course->is_featured)
+                                                    <span class="badge bg-primary bg-opacity-10 text-primary">
+                                                        <i class="fas fa-star me-1"></i>مميز
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="small text-muted font-monospace">{{ $course->created_at->format('Y/m/d') }}</span>
+                                        </td>
+                                        <td class="text-center pe-3 text-nowrap">
+                                            <div class="d-inline-flex align-items-center gap-1">
+                                                <a href="{{ route('admin.courses.show', $course) }}"
+                                                   class="btn btn-sm btn-outline-primary px-2"
+                                                   data-bs-toggle="tooltip" title="عرض التفاصيل">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ route('admin.courses.edit', $course) }}"
+                                                   class="btn btn-sm btn-outline-secondary px-2"
+                                                   data-bs-toggle="tooltip" title="تعديل">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-danger px-2"
+                                                        onclick="deleteCourse({{ $course->id }})"
+                                                        data-bs-toggle="tooltip" title="حذف">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="card-footer courses-card-footer py-3 px-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <p class="mb-0 text-muted small">
+                                عرض {{ $courses->firstItem() ?? 0 }} إلى {{ $courses->lastItem() ?? 0 }}
+                                من أصل {{ $courses->total() }} كورس
+                            </p>
+                            <div>
+                                {{ $courses->appends(request()->query())->links('pagination::bootstrap-5') }}
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="card-body p-0">
-                    @if($courses->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th width="50" class="text-center">
-                                            <div class="form-check d-inline-block">
-                                                <input class="form-check-input" type="checkbox" id="selectAll">
-                                            </div>
-                                        </th>
-                                        <th class="text-start">الكورس</th>
-                                        <th class="text-start">المدرب</th>
-                                        <th class="text-center">التصنيف</th>
-                                        <th class="text-center">السعر</th>
-                                        <th class="text-center">الطلاب</th>
-                                        <th class="text-center">الحالة</th>
-                                        <th class="text-center">تاريخ الإنشاء</th>
-                                        <th width="120" class="text-center">الإجراءات</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($courses as $course)
-                                        <tr class="course-row" data-course-id="{{ $course->id }}">
-                                            <td class="text-center">
-                                                <div class="form-check d-inline-block">
-                                                    <input class="form-check-input course-checkbox" type="checkbox" value="{{ $course->id }}">
-                                                </div>
-                                            </td>
-                                            <td class="text-start">
-                                                <div class="course-info">
-                                                    <div class="course-thumbnail">
-                                                        @if($course->thumbnail)
-                                                            <img src="{{ $course->thumbnail_url }}"
-                                                                 alt="{{ $course->title }}" class="rounded">
-                                                        @else
-                                                            <div class="course-thumbnail-placeholder rounded">
-                                                                <i class="fas fa-book"></i>
-                                                            </div>
-                                                        @endif
-                                                    </div>
-                                                    <div class="course-details">
-                                                        <h6 class="course-title">{{ $course->title }}</h6>
-                                                        <p class="course-description">{{ Str::limit($course->short_description, 50) }}</p>
-                                                        <div class="course-meta">
-                                                            <span class="badge bg-secondary">{{ $course->level }}</span>
-                                                            <span class="text-muted small">{{ $course->duration_hours }} ساعة</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="text-start">
-                                                <div class="instructor-info">
-                                                    <img src="https://ui-avatars.com/api/?name={{ urlencode($course->instructor->name) }}&background=6366f1&color=fff&size=32"
-                                                         alt="{{ $course->instructor->name }}" class="rounded-circle">
-                                                    <span class="fw-semibold">{{ $course->instructor->name }}</span>
-                                                </div>
-                                            </td>
-                                            <td class="text-center">
-                                                <span class="badge bg-info">{{ $course->category->name }}</span>
-                                            </td>
-                                            <td class="text-center">
-                                                @if($course->discount_price)
-                                                    <div class="price-info">
-                                                        <span class="text-decoration-line-through text-muted small">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
-                                                        <br>
-                                                        <span class="text-success fw-bold">{{ \App\Models\Setting::formatPrice($course->discount_price) }}</span>
-                                                        <span class="badge bg-danger ms-1 small">{{ $course->getDiscountPercentage() }}%</span>
-                                                    </div>
-                                                @else
-                                                    <span class="fw-bold">{{ \App\Models\Setting::formatPrice($course->price) }}</span>
-                                                @endif
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="enrollment-info">
-                                                    <span class="fw-bold">{{ $course->enrollments_count ?? 0 }}</span>
-                                                    <br>
-                                                    <small class="text-muted">طالب</small>
-                                                </div>
-                                            </td>
-                                            <td class="text-center">
-                                                @if($course->is_published)
-                                                    <span class="badge bg-success d-inline-block mb-1">منشور</span>
-                                                @else
-                                                    <span class="badge bg-warning d-inline-block mb-1">مسودة</span>
-                                                @endif
-                                                @if($course->is_featured)
-                                                    <br>
-                                                    <span class="badge bg-primary">مميز</span>
-                                                @endif
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="date-info">
-                                                    <div class="fw-bold">{{ $course->created_at->format('Y/m/d') }}</div>
-                                                    <small class="text-muted">{{ $course->created_at->format('H:i') }}</small>
-                                                </div>
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="action-buttons justify-content-center">
-                                                    <a href="{{ route('admin.courses.show', $course) }}"
-                                                       class="btn btn-sm btn-outline-primary"
-                                                       data-bs-toggle="tooltip" title="عرض التفاصيل">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                    <a href="{{ route('admin.courses.edit', $course) }}"
-                                                       class="btn btn-sm btn-outline-warning"
-                                                       data-bs-toggle="tooltip" title="تعديل">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
-                                                    <button type="button"
-                                                            class="btn btn-sm btn-outline-danger"
-                                                            onclick="deleteCourse({{ $course->id }})"
-                                                            data-bs-toggle="tooltip" title="حذف">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                @else
+                    <div class="text-center py-5 px-3">
+                        <div class="empty-courses-icon mx-auto mb-3">
+                            <i class="fas fa-book-open fa-2x text-primary"></i>
                         </div>
-
-                        <!-- Pagination -->
-                        <div class="card-footer bg-white py-3">
-                            <div class="row align-items-center">
-                                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-                                    <p class="mb-0 text-muted">
-                                        عرض {{ $courses->firstItem() ?? 0 }} إلى {{ $courses->lastItem() ?? 0 }}
-                                        من أصل {{ $courses->total() }} كورس
-                                    </p>
-                                </div>
-                                <div class="col-md-6 d-flex justify-content-center justify-content-md-end">
-                                    {{ $courses->appends(request()->query())->links('pagination::bootstrap-5') }}
-                                </div>
-                            </div>
-                        </div>
-                    @else
-                        <div class="text-center py-5">
-                            <i class="fas fa-book fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">لا توجد كورسات</h5>
-                            <p class="text-muted">لم يتم إنشاء أي كورس بعد</p>
-                            <a href="{{ route('admin.courses.create') }}" class="btn btn-primary">
-                                <i class="fas fa-plus me-1"></i>
-                                إضافة كورس جديد
-                            </a>
-                        </div>
-                    @endif
-                </div>
+                        <h5 class="fw-semibold mb-1">لا توجد كورسات مطابقة</h5>
+                        <p class="text-muted small mb-3">لم يتم العثور على كورسات بالمعايير المحددة.</p>
+                        <a href="{{ route('admin.courses.create') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i>
+                            إضافة كورس جديد
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
 </div>
 
 <style>
-
-
-.page-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 2rem 0;
-    margin-bottom: 2rem;
+.admin-courses-page {
+    min-height: 100vh;
 }
 
-.page-title {
-    font-size: 2rem;
-    font-weight: 700;
-    margin: 0;
+.page-heading {
+    color: #0f172a;
 }
 
-.page-subtitle {
-    margin: 0.5rem 0 0 0;
-    opacity: 0.9;
-}
-
-.stats-card {
-    background: white;
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    display: flex;
-    align-items: center;
-    transition: transform 0.3s ease;
-}
-
-[data-bs-theme="dark"] .stats-card {
-    background: #1e293b;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-}
-
-.stats-card:hover {
-    transform: translateY(-5px);
-}
-
-.stats-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: white;
-    margin-left: 1rem;
-}
-
-.stats-primary .stats-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
-.stats-success .stats-icon { background: linear-gradient(135deg, #10b981, #059669); }
-.stats-warning .stats-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
-.stats-info .stats-icon { background: linear-gradient(135deg, #06b6d4, #0891b2); }
-
-.stats-number {
-    font-size: 2rem;
-    font-weight: 700;
-    margin: 0;
-    color: var(--dark-color);
-}
-
-[data-bs-theme="dark"] .stats-number {
+[data-bs-theme="dark"] .page-heading {
     color: #f8fafc;
 }
 
-.stats-label {
-    margin: 0;
-    color: #6c757d;
-    font-size: 0.9rem;
-}
-
-[data-bs-theme="dark"] .stats-label {
-    color: #94a3b8;
-}
-
-.course-info {
+.stat-pill-card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 1rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease;
 }
 
-.course-thumbnail {
+.stat-pill-card:hover {
+    transform: translateY(-2px);
+}
+
+[data-bs-theme="dark"] .stat-pill-card {
+    background: #1e293b;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.stat-pill-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
     flex-shrink: 0;
 }
 
-.course-thumbnail img {
-    width: 60px;
-    height: 40px;
+.stat-pill-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+}
+
+[data-bs-theme="dark"] .stat-pill-value {
+    color: #f8fafc;
+}
+
+.stat-pill-label {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+[data-bs-theme="dark"] .stat-pill-label {
+    color: #94a3b8;
+}
+
+.courses-card {
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+[data-bs-theme="dark"] .courses-card {
+    background-color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.courses-card-header,
+.courses-card-footer {
+    background-color: transparent;
+    border-color: rgba(0, 0, 0, 0.07);
+}
+
+[data-bs-theme="dark"] .courses-card-header,
+[data-bs-theme="dark"] .courses-card-footer {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.courses-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+[data-bs-theme="dark"] .courses-table thead th {
+    background-color: #0f172a;
+    color: #94a3b8;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.courses-table tbody td {
+    padding: 0.95rem 0.75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+[data-bs-theme="dark"] .courses-table tbody td {
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.course-thumb img {
+    width: 64px;
+    height: 44px;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: 8px;
     display: block;
 }
 
-.course-thumbnail-placeholder {
-    width: 60px;
-    height: 40px;
-    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+.course-thumb-placeholder {
+    width: 64px;
+    height: 44px;
+    border-radius: 8px;
+    background: #e2e8f0;
     color: #64748b;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
-    flex-shrink: 0;
 }
 
-[data-bs-theme="dark"] .course-thumbnail-placeholder {
-    background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+[data-bs-theme="dark"] .course-thumb-placeholder {
+    background: #334155;
     color: #94a3b8;
 }
 
-.course-title {
-    font-weight: 600;
-    margin: 0 0 0.25rem 0;
-    color: var(--dark-color);
-    line-height: 1.4;
+.course-name {
+    color: #0f172a;
+    transition: color 0.15s ease;
 }
 
-.course-description {
-    margin: 0 0 0.25rem 0;
-    color: #6c757d;
-    font-size: 0.8rem;
+.course-name:hover {
+    color: #4f46e5;
 }
 
-.course-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.instructor-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.instructor-info img {
-    width: 32px;
-    height: 32px;
-    object-fit: cover;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 0.35rem;
-}
-
-.action-buttons .btn {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-}
-
-.price-info {
-    line-height: 1.3;
-}
-
-.enrollment-info {
-    line-height: 1.3;
-}
-
-.date-info {
-    line-height: 1.3;
-}
-
-.table th {
-    font-weight: 600;
-    border-bottom: 2px solid #dee2e6;
-    background: #f8f9fa;
-}
-
-[data-bs-theme="dark"] .table th {
-    background: #1e293b;
+[data-bs-theme="dark"] .course-name {
     color: #f8fafc;
-    border-bottom: 2px solid #334155;
 }
 
-.table td {
-    vertical-align: middle;
+[data-bs-theme="dark"] .course-name:hover {
+    color: #818cf8;
 }
 
-.table td .form-check, .table th .form-check {
-    display: inline-flex !important;
+.filter-control,
+.filter-input-addon,
+.filter-btn {
+    min-height: 40px;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    line-height: 1.5;
+    font-size: 0.875rem;
+}
+
+.courses-table .form-check-input {
+    border-color: #94a3b8;
+    cursor: pointer;
+}
+
+[data-bs-theme="dark"] .courses-table .form-check-input {
+    border-color: #64748b;
+    background-color: #0f172a;
+}
+
+.empty-courses-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(13, 110, 253, 0.1);
+    display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0;
-    padding: 0;
-    width: 1.25rem;
-    height: 1.25rem;
 }
 
-.table td .form-check-input, .table th .form-check-input {
-    margin: 0 !important;
-    float: none !important;
-}
-
-.badge {
-    font-size: 0.75rem;
-    padding: 0.35rem 0.65rem;
-    border-radius: 6px;
-}
-
-/* Custom Pagination Styles */
 .pagination {
     margin: 0;
-    display: flex;
     gap: 4px;
 }
 
-.pagination .page-item .page-link {
-    border-radius: 8px !important;
-    border: 1px solid #e2e8f0;
-    color: #4f46e5;
-    padding: 6px 12px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    box-shadow: none;
-}
-
-.pagination .page-item.active .page-link {
-    background-color: #4f46e5 !important;
-    border-color: #4f46e5 !important;
-    color: white !important;
-}
-
-.pagination .page-item .page-link:hover {
-    background-color: #f1f5f9;
-    border-color: #cbd5e1;
-}
-
-.pagination .page-item.disabled .page-link {
-    color: #94a3b8;
-    background-color: #f8fafc;
-    border-color: #e2e8f0;
-}
-
-/* Fix for Laravel's SVG chevron arrow icons overflowing */
 .pagination svg, nav svg {
     width: 16px !important;
     height: 16px !important;
     vertical-align: middle;
 }
-
-@media (max-width: 768px) {
-    .course-info {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-    }
-
-    .action-buttons {
-        justify-content: center;
-    }
-}
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize tooltips
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // Select all functionality
     const selectAll = document.getElementById('selectAll');
     const courseCheckboxes = document.querySelectorAll('.course-checkbox');
 
-    selectAll.addEventListener('change', function() {
-        courseCheckboxes.forEach(checkbox => {
-            checkbox.checked = this.checked;
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            courseCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
         });
-    });
 
-    courseCheckboxes.forEach(checkbox => {
-        checkbox.addEventListener('change', function() {
-            if (!this.checked) {
-                selectAll.checked = false;
-            } else {
-                const allChecked = Array.from(courseCheckboxes).every(cb => cb.checked);
-                selectAll.checked = allChecked;
-            }
+        courseCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (!this.checked) {
+                    selectAll.checked = false;
+                } else {
+                    selectAll.checked = Array.from(courseCheckboxes).every(cb => cb.checked);
+                }
+            });
         });
-    });
+    }
 });
 
 function deleteCourse(courseId) {
@@ -616,19 +561,19 @@ function deleteCourse(courseId) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = `/admin/courses/${courseId}`;
-        
+
         const token = document.createElement('input');
         token.type = 'hidden';
         token.name = '_token';
         token.value = '{{ csrf_token() }}';
         form.appendChild(token);
-        
+
         const method = document.createElement('input');
         method.type = 'hidden';
         method.name = '_method';
         method.value = 'DELETE';
         form.appendChild(method);
-        
+
         document.body.appendChild(form);
         form.submit();
     }
