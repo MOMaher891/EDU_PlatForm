@@ -70,8 +70,8 @@ class ExamController extends Controller
     protected function getCourseFoldersHierarchy(int $courseId): array
     {
         $allFolders = CourseFolder::where('course_id', $courseId)
-            ->orderBy('order_index')
             ->get()
+            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
             ->groupBy('parent_id');
 
         $result = [];

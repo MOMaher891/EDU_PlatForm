@@ -139,16 +139,19 @@ class LessonPaymentController extends Controller
             ->toArray();
 
         // Build hierarchical folder and lesson tree for student to choose lessons to buy
-        $folders = \App\Models\CourseFolder::where('course_id', $course->id)
-            ->orderBy('order_index')
-            ->get();
+        $allFolders = \App\Models\CourseFolder::where('course_id', $course->id)
+            ->get()
+            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+        $folders = \App\Models\CourseFolder::filterPublished($allFolders);
+        $publishedFolderIds = $folders->pluck('id')->all();
 
-        // Only get active lessons that are not free (since free lessons don't need purchase)
+        // Only get active lessons that are not free and not inside draft folders
         $lessons = \App\Models\Lesson::where('course_id', $course->id)
             ->where('is_active', true)
             ->orderBy('order_index')
             ->get()
-            ->filter(fn($l) => !$l->is_free);
+            ->filter(fn($l) => !$l->is_free && (!$l->folder_id || in_array($l->folder_id, $publishedFolderIds)));
 
         $foldersById = [];
         $treeData = [];

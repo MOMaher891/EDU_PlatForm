@@ -15,11 +15,13 @@ class CourseFolder extends Model
         'parent_id',
         'title',
         'order_index',
-        'price'
+        'price',
+        'is_published'
     ];
 
     protected $casts = [
-        'price' => 'decimal:2'
+        'price' => 'decimal:2',
+        'is_published' => 'boolean'
     ];
 
     /**
@@ -81,5 +83,24 @@ class CourseFolder extends Model
     public function lessons()
     {
         return $this->hasMany(Lesson::class, 'folder_id')->orderBy('order_index');
+    }
+
+    /**
+     * Filter out unpublished (draft) folders and any descendants of unpublished folders.
+     */
+    public static function filterPublished($folders)
+    {
+        $byId = $folders->keyBy('id');
+
+        return $folders->filter(function ($folder) use ($byId) {
+            $current = $folder;
+            while ($current) {
+                if ($current->is_published === false) {
+                    return false;
+                }
+                $current = $current->parent_id ? $byId->get($current->parent_id) : null;
+            }
+            return true;
+        })->values();
     }
 }

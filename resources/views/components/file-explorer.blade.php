@@ -144,19 +144,18 @@
                             <template x-for="folder in currentFolders" :key="folder.id">
                                 <div class="col">
                                     <div class="folder-grid-card h-100" 
-                                         :class="draggedItem && draggedItem.type === 'folder' && draggedItem.id === folder.id ? 'dragging' : ''"
+                                         :class="[draggedItem && draggedItem.type === 'folder' && draggedItem.id === folder.id ? 'dragging' : '', dragOverFolderId === folder.id ? 'drag-target-node' : '', folder.is_published === false ? 'opacity-75' : '']"
                                          draggable="true"
                                          @dragstart="dragStart($event, 'folder', folder)"
                                          @dragend="dragEnd()"
                                          @dragover.prevent="dragOverNode(folder.id)"
                                          @dragleave="dragLeaveNode()"
                                          @drop.stop="dropOnNode(folder.id)"
-                                         :class="dragOverFolderId === folder.id ? 'drag-target-node' : ''"
                                          @click="selectFolder(folder.id)"
                                          @contextmenu.prevent="showContextMenu($event, 'folder', folder)">
                                          
                                         <div class="d-flex align-items-center justify-content-between w-100">
-                                            <i class="fas fa-folder fa-2x text-warning"></i>
+                                            <i class="fas fa-folder fa-2x" :class="folder.is_published === false ? 'text-secondary' : 'text-warning'"></i>
                                             <!-- Context Button -->
                                             <div class="dropdown" @click.stop>
                                                 <button class="card-action-btn" data-bs-toggle="dropdown" aria-label="خيارات إضافية" title="خيارات">
@@ -164,14 +163,27 @@
                                                 </button>
                                                 <ul class="dropdown-menu shadow border-0">
                                                     <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openRenameFolderModal(folder)"><i class="fas fa-edit me-2"></i>تعديل الاسم</a></li>
+                                                    <li>
+                                                        <a class="dropdown-item py-2" href="javascript:void(0)" @click="toggleFolderPublish(folder)">
+                                                            <i class="fas me-2" :class="folder.is_published !== false ? 'fa-eye-slash text-warning' : 'fa-eye text-success'"></i>
+                                                            <span x-text="folder.is_published !== false ? 'تحويل لمسودة (إخفاء)' : 'نشر المجلد (إظهار)'"></span>
+                                                        </a>
+                                                    </li>
                                                     <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" @click="confirmDelete('folder', folder)"><i class="fas fa-trash me-2"></i>حذف المجلد</a></li>
                                                 </ul>
                                             </div>
                                         </div>
                                         <span class="folder-title mt-2 text-truncate w-100" x-text="folder.title"></span>
-                                        <template x-if="folder.price && parseFloat(folder.price) > 0">
-                                            <span class="badge bg-primary bg-opacity-10 text-primary mt-1 align-self-start" x-text="folder.price + ' ' + currency"></span>
-                                        </template>
+                                        <div class="d-flex flex-wrap gap-1 mt-1 align-self-start">
+                                            <template x-if="folder.is_published === false">
+                                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                                                    <i class="fas fa-eye-slash me-1"></i>مسودة
+                                                </span>
+                                            </template>
+                                            <template x-if="folder.price && parseFloat(folder.price) > 0">
+                                                <span class="badge bg-primary bg-opacity-10 text-primary" x-text="folder.price + ' ' + currency"></span>
+                                            </template>
+                                        </div>
                                     </div>
                                 </div>
                             </template>
@@ -252,9 +264,12 @@
                                             @contextmenu.prevent="showContextMenu($event, 'folder', folder)">
                                             
                                             <td>
-                                                <div class="d-flex align-items-center">
-                                                    <i class="fas fa-folder text-warning fa-lg me-2"></i>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="fas fa-folder fa-lg" :class="folder.is_published === false ? 'text-secondary' : 'text-warning'"></i>
                                                     <span class="fw-bold" x-text="folder.title"></span>
+                                                    <template x-if="folder.is_published === false">
+                                                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">مسودة</span>
+                                                    </template>
                                                 </div>
                                             </td>
                                             <td>مجلد</td>
@@ -275,6 +290,12 @@
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                                                         <li><a class="dropdown-item py-2" href="javascript:void(0)" @click="openRenameFolderModal(folder)"><i class="fas fa-edit me-2"></i>تعديل الاسم</a></li>
+                                                        <li>
+                                                            <a class="dropdown-item py-2" href="javascript:void(0)" @click="toggleFolderPublish(folder)">
+                                                                <i class="fas me-2" :class="folder.is_published !== false ? 'fa-eye-slash text-warning' : 'fa-eye text-success'"></i>
+                                                                <span x-text="folder.is_published !== false ? 'تحويل لمسودة (إخفاء)' : 'نشر المجلد (إظهار)'"></span>
+                                                            </a>
+                                                        </li>
                                                         <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" @click="confirmDelete('folder', folder)"><i class="fas fa-trash me-2"></i>حذف المجلد</a></li>
                                                     </ul>
                                                 </div>
@@ -370,6 +391,12 @@
                         <i class="fas fa-edit me-2"></i>تغيير الاسم
                     </a>
                 </li>
+                <li>
+                    <a class="context-item py-2 px-3" href="javascript:void(0)" @click="toggleFolderPublish(contextMenu.item); contextMenu.visible = false">
+                        <i class="fas me-2" :class="contextMenu.item.is_published !== false ? 'fa-eye-slash text-warning' : 'fa-eye text-success'"></i>
+                        <span x-text="contextMenu.item.is_published !== false ? 'تحويل لمسودة (إخفاء)' : 'نشر المجلد (إظهار)'"></span>
+                    </a>
+                </li>
             </template>
             <template x-if="contextMenu.type === 'file'">
                                                 <li>
@@ -422,6 +449,11 @@
                                 <input type="number" class="form-control" id="newFolderPrice" step="0.01" min="0" x-model="modalForms.folder.price" placeholder="0.00">
                                 <div class="form-text text-muted">اتركه فارغاً لكي لا يكون المجلد قابلاً للشراء كباقة واحدة.</div>
                             </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="newFolderPublished" x-model="modalForms.folder.is_published">
+                                <label class="form-check-label fw-bold" for="newFolderPublished">نشر المجلد (ظاهر للطلاب)</label>
+                                <div class="form-text text-muted">عند إيقاف التفعيل يصبح المجلد «مسودة» ومخفياً عن الطلاب.</div>
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
@@ -456,6 +488,11 @@
                                 <label for="renameFolderPrice" class="form-label fw-bold">سعر المجلد كامل (اختياري - كباقة {{ $currencyLabel }})</label>
                                 <input type="number" class="form-control" id="renameFolderPrice" step="0.01" min="0" x-model="modalForms.rename.price" placeholder="0.00">
                                 <div class="form-text text-muted">اتركه فارغاً لكي لا يكون المجلد قابلاً للشراء كباقة واحدة.</div>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="renameFolderPublished" x-model="modalForms.rename.is_published">
+                                <label class="form-check-label fw-bold" for="renameFolderPublished">نشر المجلد (ظاهر للطلاب)</label>
+                                <div class="form-text text-muted">عند إيقاف التفعيل يصبح المجلد «مسودة» ومخفياً عن الطلاب.</div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -1340,8 +1377,8 @@ function fileExplorer(courseId, csrfToken, currency) {
 
         // Modal and forms state
         modalForms: {
-            folder: { title: '', parent_id: null, price: '' },
-            rename: { id: null, type: 'folder', title: '', price: '' },
+            folder: { title: '', parent_id: null, price: '', is_published: true },
+            rename: { id: null, type: 'folder', title: '', price: '', is_published: true },
             file: {
                 id: null,
                 title: '',
@@ -1692,6 +1729,7 @@ function fileExplorer(courseId, csrfToken, currency) {
         openCreateFolderModal() {
             this.modalForms.folder.title = '';
             this.modalForms.folder.price = '';
+            this.modalForms.folder.is_published = true;
             this.modalForms.folder.parent_id = this.currentFolderId;
             const modal = new bootstrap.Modal(document.getElementById('createFolderModal'));
             modal.show();
@@ -1710,7 +1748,8 @@ function fileExplorer(courseId, csrfToken, currency) {
                 body: JSON.stringify({
                     title: this.modalForms.folder.title,
                     parent_id: this.currentFolderId,
-                    price: this.modalForms.folder.price
+                    price: this.modalForms.folder.price,
+                    is_published: this.modalForms.folder.is_published ? 1 : 0
                 })
             })
             .then(res => res.json())
@@ -1733,6 +1772,7 @@ function fileExplorer(courseId, csrfToken, currency) {
             this.modalForms.rename.id = folder.id;
             this.modalForms.rename.title = folder.title;
             this.modalForms.rename.price = folder.price || '';
+            this.modalForms.rename.is_published = folder.is_published !== false;
             const modal = new bootstrap.Modal(document.getElementById('renameFolderModal'));
             modal.show();
         },
@@ -1749,13 +1789,40 @@ function fileExplorer(courseId, csrfToken, currency) {
                 },
                 body: JSON.stringify({
                     title: this.modalForms.rename.title,
-                    price: this.modalForms.rename.price
+                    price: this.modalForms.rename.price,
+                    is_published: this.modalForms.rename.is_published ? 1 : 0
                 })
             })
             .then(res => res.json())
             .then(data => {
                 modal.hide();
                 this.fetchTree();
+            })
+            .catch(err => console.error(err))
+            .finally(() => this.loading = false);
+        },
+
+        toggleFolderPublish(folder) {
+            this.loading = true;
+            const nextState = folder.is_published === false ? 1 : 0;
+
+            fetch(`/api/folders/${folder.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': this.csrfToken
+                },
+                body: JSON.stringify({
+                    is_published: nextState
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    this.fetchTree();
+                } else {
+                    alert('تعذر تحديث حالة المجلد');
+                }
             })
             .catch(err => console.error(err))
             .finally(() => this.loading = false);

@@ -473,15 +473,20 @@ class StudentController extends Controller
                 }
             }
 
-            // Build hierarchical folder and lesson tree for student
-            $folders = \App\Models\CourseFolder::where('course_id', $course->id)
-                ->orderBy('order_index')
-                ->get();
+            // Build hierarchical folder and lesson tree for student (published folders only, sorted naturally by title)
+            $allFolders = \App\Models\CourseFolder::where('course_id', $course->id)
+                ->get()
+                ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
+            $folders = \App\Models\CourseFolder::filterPublished($allFolders);
+            $publishedFolderIds = $folders->pluck('id')->all();
 
             $lessons = \App\Models\Lesson::where('course_id', $course->id)
                 ->where('is_active', true)
                 ->orderBy('order_index')
-                ->get();
+                ->get()
+                ->filter(fn($lesson) => !$lesson->folder_id || in_array($lesson->folder_id, $publishedFolderIds))
+                ->values();
 
             $foldersById = [];
             $treeData = [];
@@ -1113,15 +1118,20 @@ class StudentController extends Controller
      */
     private function buildStudentFolderTree(Course $course, $accessibleLessonIds, $isAdminOrInstructorOrEnrolled, \App\Models\User $student)
     {
-        $folders = \App\Models\CourseFolder::where('course_id', $course->id)
-            ->orderBy('order_index')
-            ->get();
+        $allFolders = \App\Models\CourseFolder::where('course_id', $course->id)
+            ->get()
+            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+        $folders = \App\Models\CourseFolder::filterPublished($allFolders);
+        $publishedFolderIds = $folders->pluck('id')->all();
 
         $lessonsQuery = Lesson::where('course_id', $course->id)
             ->where('is_active', true)
             ->orderBy('order_index');
 
-        $lessons = $lessonsQuery->get();
+        $lessons = $lessonsQuery->get()
+            ->filter(fn($lesson) => !$lesson->folder_id || in_array($lesson->folder_id, $publishedFolderIds))
+            ->values();
 
         if (!$isAdminOrInstructorOrEnrolled) {
             $lessons = $lessons->filter(function ($lesson) use ($accessibleLessonIds) {

@@ -31,10 +31,11 @@ class CourseFolderController extends Controller
         }
 
         try {
-            // 1. Fetch folders and lessons sorted by order_index
+            // 1. Fetch folders sorted naturally ascending by title, and lessons sorted by order_index
             $folders = CourseFolder::where('course_id', $course->id)
-                ->orderBy('order_index')
-                ->get();
+                ->get()
+                ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
             $lessons = Lesson::where('course_id', $course->id)
                 ->orderBy('order_index')
@@ -51,6 +52,7 @@ class CourseFolderController extends Controller
                     'title' => $folder->title,
                     'parent_id' => $folder->parent_id,
                     'price' => $folder->price,
+                    'is_published' => (bool) ($folder->is_published ?? true),
                     'order_index' => $folder->order_index,
                     'children' => []
                 ];
@@ -121,7 +123,8 @@ class CourseFolderController extends Controller
             'title' => 'required|string|max:255',
             'parent_id' => 'nullable|integer|exists:course_folders,id',
             'price' => 'nullable|numeric|min:0',
-            'order_index' => 'nullable|integer'
+            'order_index' => 'nullable|integer',
+            'is_published' => 'nullable|boolean'
         ]);
 
         // If parent_id is supplied, verify it belongs to this course
@@ -139,6 +142,7 @@ class CourseFolderController extends Controller
             'parent_id' => $request->parent_id,
             'title' => $request->title,
             'price' => $request->price,
+            'is_published' => $request->has('is_published') ? $request->boolean('is_published') : true,
             'order_index' => $request->order_index ?? 0
         ]);
 
@@ -160,14 +164,23 @@ class CourseFolderController extends Controller
         }
 
         $request->validate([
-            'title' => 'required|string|max:255',
-            'price' => 'nullable|numeric|min:0'
+            'title' => 'sometimes|required|string|max:255',
+            'price' => 'nullable|numeric|min:0',
+            'is_published' => 'sometimes|boolean'
         ]);
 
-        $folder->update([
-            'title' => $request->title,
-            'price' => $request->price
-        ]);
+        $updateData = [];
+        if ($request->has('title')) {
+            $updateData['title'] = $request->title;
+        }
+        if ($request->exists('price')) {
+            $updateData['price'] = $request->price;
+        }
+        if ($request->has('is_published')) {
+            $updateData['is_published'] = $request->boolean('is_published');
+        }
+
+        $folder->update($updateData);
 
         return response()->json([
             'success' => true,
