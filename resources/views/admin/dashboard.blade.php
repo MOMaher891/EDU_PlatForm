@@ -112,20 +112,12 @@
                             </div>
                             <div class="flex-grow-1">
                                 <h3 class="fw-bold mb-1">
-                                    @if($currency === 'USD')
-                                        $<span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span>
-                                    @elseif($currency === 'EUR')
-                                        €<span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span>
-                                    @elseif($currency === 'GBP')
-                                        £<span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span>
-                                    @else
-                                        <span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span> <small class="fs-6 fw-normal">{{ $currency === 'EGP' ? 'ج.م' : ($currency === 'SAR' ? 'ر.س' : $currency) }}</small>
-                                    @endif
+                                    <span class="counter" data-decimals="1" data-target="{{ $totalRevenue }}">0</span> <small class="fs-6 fw-normal">ج.م</small>
                                 </h3>
                                 <p class="text-muted mb-0">إجمالي الإيرادات</p>
                                 <small class="text-success">
                                     <i class="fas fa-arrow-up me-1"></i>
-                                    +{{ \App\Models\Setting::formatPrice($monthlyStats['revenue']) }} هذا الشهر
+                                    +{{ number_format((float)$monthlyStats['revenue'], 1) }} ج.م هذا الشهر
                                 </small>
                             </div>
                         </div>
