@@ -39,8 +39,7 @@ class AdminController extends Controller
             $totalUsers = User::count();
             $totalCourses = Course::count();
             $totalEnrollments = CourseEnrollment::count();
-            $totalRevenue = (float) Payment::where('status', 'completed')->sum('amount')
-                + (float) \App\Models\Order::where('status', 'PAID')->sum('total_amount');
+            $totalRevenue = $this->calculateTotalRevenue();
 
             // Recent activities
             $recentUsers = User::latest()->take(5)->get();
@@ -57,10 +56,7 @@ class AdminController extends Controller
                 'users' => User::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
                 'courses' => Course::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
                 'enrollments' => CourseEnrollment::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
-                'revenue' => (float) Payment::where('status', 'completed')
-                    ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('amount')
-                    + (float) \App\Models\Order::where('status', 'PAID')
-                    ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('total_amount')
+                'revenue' => $this->calculateTotalRevenue(now()->month, now()->year)
             ];
 
             // Top courses
@@ -94,6 +90,72 @@ class AdminController extends Controller
 
             return redirect()->back()->with('error', 'حدث خطأ أثناء تحميل لوحة التحكم. يرجى المحاولة مرة أخرى.');
         }
+    }
+
+    /**
+     * Calculate total platform revenue (online + manual) in the default currency,
+     * optionally filtered by month and year, avoiding double-counting.
+     */
+    private function calculateTotalRevenue(?int $month = null, ?int $year = null): float
+    {
+        $defaultCurrency = Setting::getCached()->default_currency ?? 'EGP';
+
+        $applyDateFilter = function ($query) use ($month, $year) {
+            if ($month !== null && $year !== null) {
+                $query->whereMonth('created_at', $month)->whereYear('created_at', $year);
+            }
+            return $query;
+        };
+
+        // 1. Completed Payments (courses / manual / gateways, excluding online LessonPayment duplicates)
+        $payments = $applyDateFilter(Payment::where('status', 'completed'))
+            ->get(['amount', 'currency', 'transaction_data']);
+
+        $paymentsRevenue = 0.0;
+        foreach ($payments as $payment) {
+            $payableType = $payment->transaction_data['payable_type'] ?? null;
+            if ($payableType === LessonPayment::class || $payableType === 'App\Models\LessonPayment') {
+                continue;
+            }
+            $paymentsRevenue += Setting::convert((float) $payment->amount, $payment->currency ?? $defaultCurrency, $defaultCurrency);
+        }
+
+        // 2. Paid Orders (online payment gateways)
+        $orders = $applyDateFilter(Order::where('status', 'PAID'))
+            ->get(['total_amount', 'currency']);
+
+        $ordersRevenue = 0.0;
+        foreach ($orders as $order) {
+            $ordersRevenue += Setting::convert((float) $order->total_amount, $order->currency ?? $defaultCurrency, $defaultCurrency);
+        }
+
+        // 3. Approved LessonPayments (manual receipts + fallback online without PAID order)
+        $lessonPayments = $applyDateFilter(LessonPayment::where('status', 1))
+            ->get(['id', 'total_cost', 'attachment_path']);
+
+        $lessonPaymentsRevenue = 0.0;
+        foreach ($lessonPayments as $lp) {
+            $attachmentPath = (string) $lp->attachment_path;
+            $isOnline = str_starts_with($attachmentPath, 'gateway:') || str_contains($attachmentPath, 'pending_online');
+
+            if ($isOnline) {
+                $lpOrderExists = Order::where('status', 'PAID')
+                    ->where(function ($q) {
+                        $q->where('payable_type', LessonPayment::class)
+                          ->orWhere('payable_type', 'App\Models\LessonPayment');
+                    })
+                    ->where('payable_id', $lp->id)
+                    ->exists();
+
+                if ($lpOrderExists) {
+                    continue;
+                }
+            }
+
+            $lessonPaymentsRevenue += (float) $lp->total_cost;
+        }
+
+        return $paymentsRevenue + $ordersRevenue + $lessonPaymentsRevenue;
     }
 
     // Users Management
